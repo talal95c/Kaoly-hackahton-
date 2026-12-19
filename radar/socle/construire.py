@@ -14,9 +14,9 @@ import json
 import os
 import sys
 import time
+from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
-from typing import Callable
 
 import duckdb
 
@@ -330,7 +330,8 @@ def _interventions(con, trace: _Traceur) -> None:
                 WHEN t.n_planning = 1 THEN 'initiales partagées, départagé par le planning du jour'
                 ELSE 'initiales partagées, départagé par le métier (type de machine)' END AS technicien_resolution,
            i.date_demande, i.date_intervention, i.debut_intervention,
-           CASE WHEN i.duree_brute >= 0 THEN i.duree_brute END AS duree_min, i.duree_brute, i.trajet_min,
+           CASE WHEN i.duree_brute >= 0 THEN i.duree_brute END AS duree_min, i.duree_brute,
+           abs(i.duree_brute) AS duree_facturable, i.trajet_min,
            i.statut, i.resultat, i.code_panne, i.compte_rendu, i.rapport, i.intervention_origine,
            coalesce(f.formule, 'HORS CONTRAT') AS formule_a_date, f.contrat_id AS contrat_id_a_date, i.contrat_id_saisi,
            i.canal, i.nb_equipements, i.date_saisie, i.src_fichier, i.src_ligne
@@ -406,7 +407,7 @@ def _facturation(con, trace: _Traceur, dref: date, tmp_dir: Path) -> None:
                    min(source) AS pieces_source
             FROM pieces_posees GROUP BY intervention_id
         )
-        SELECT i.intervention_id, i.site, i.type, i.formule_a_date, i.duree_min, pj.pieces_json, i.statut,
+        SELECT i.intervention_id, i.site, i.type, i.formule_a_date, i.duree_facturable, pj.pieces_json, i.statut,
                pj.pieces_source
         FROM interventions i LEFT JOIN pj USING (intervention_id)
         WHERE i.statut IN ('terminee', 'client_absent')""").fetchall()
@@ -469,7 +470,7 @@ def _facturation(con, trace: _Traceur, dref: date, tmp_dir: Path) -> None:
         FROM factures WHERE intervention_id IS NOT NULL GROUP BY intervention_id
     )
     SELECT i.intervention_id, i.site, i.client_id, i.type, i.statut, i.formule_a_date, i.date_intervention,
-           i.technicien_id, i.duree_min,
+           i.technicien_id, i.duree_facturable,
            c.total AS montant_attendu_ht, c.deplacement, c.main_oeuvre_h, c.main_oeuvre, c.pieces, c.controle,
            c.pieces_source, c.regle, c.detail,
            f.intervention_id IS NOT NULL AS facturee, f.par AS facturee_par, f.facture_id, coalesce(f.nb_factures, 0)
@@ -479,6 +480,18 @@ def _facturation(con, trace: _Traceur, dref: date, tmp_dir: Path) -> None:
             AND i.date_intervention BETWEEN DATE '{dref}' - INTERVAL {R.DELAI_FACTURATION_JOURS} DAY AND DATE '{dref}')
                AS encore_facturable,
            CAST(i.date_intervention + INTERVAL {R.DELAI_FACTURATION_JOURS} DAY AS DATE) AS date_limite_facturation,
+           CASE
+             WHEN c.total > 0 AND f.intervention_id IS NULL
+                  AND i.date_intervention >= DATE '{dref}' - INTERVAL {R.DELAI_FACTURATION_JOURS} DAY
+                  THEN 'encore_facturable'
+             WHEN c.total > 0 AND f.intervention_id IS NULL THEN 'jamais_facturee'
+             WHEN f.par = 'reference' AND i.formule_a_date <> 'HORS CONTRAT' AND f.ht_ref - c.total > 0.05
+                  THEN 'facturee_a_tort_contrat'
+             WHEN f.par = 'reference' AND c.pieces_source = 'texte_libre' AND f.ht_ref - c.total < -0.05
+                  THEN 'pieces_non_facturees'
+             WHEN f.intervention_id IS NOT NULL AND f.ht - c.total < -0.05 THEN 'sous_facturee'
+             WHEN f.intervention_id IS NOT NULL AND f.ht - c.total > 0.05 THEN 'sur_facturee'
+           END AS anomalie,
            i.src_fichier, i.src_ligne
     FROM interventions i JOIN _calc c USING (intervention_id)
     LEFT JOIN f ON f.intervention_id = i.intervention_id
@@ -526,8 +539,8 @@ def construire(chemin_db: str, dossier_data: str = "data", date_reference: date 
         construit_le = datetime.now().replace(microsecond=0)
         vals = ", ".join(f"('{t}', {n})" for t, n in lignes.items())
         con.execute(f"""CREATE OR REPLACE TABLE socle_meta AS
-            SELECT objet, lignes, DATE '{date_reference}' AS date_reference,
-                   TIMESTAMP '{construit_le}' AS construit_le, {duree} AS duree_construction_s
+            SELECT objet, CAST(lignes AS BIGINT) AS lignes, DATE '{date_reference}' AS date_reference,
+                   TIMESTAMP '{construit_le}' AS construit_le, CAST({duree} AS DOUBLE) AS duree_construction_s
             FROM (VALUES {vals}) t(objet, lignes)""")
         con.execute("CHECKPOINT")
     finally:
@@ -538,38 +551,42 @@ def construire(chemin_db: str, dossier_data: str = "data", date_reference: date 
             "construit_le": construit_le.isoformat(), "tables": lignes, "traces": trace.evenements}
 
 
+ENTETE_VUES = """# Socle Radar — contrat des tables
+
+Généré par `uv run python -m radar.socle.construire --vues` (colonnes et types : `DESCRIBE`).
+Ouvrir : `from radar.socle import connexion; con = connexion()` (lecture seule ; `var/socle.duckdb` ou
+`$RADAR_SOCLE`). Date de référence : 1er décembre 2026 (`socle_meta`). Sites : `'paris'` | `'lyon'`.
+Toutes les tables ont `src_fichier` + `src_ligne` (ligne du fichier brut, en-tête = 1 ; JSONL : 1re ligne = 1) :
+c'est la preuve à citer.
+
+## Pièges traités
+
+- Lyon : `;`, BOM, décimales à virgule, dates `13/07/22` / `13/07/2022`, durées `1h16` : tout est typé ici.
+- `interventions` : 326 doublons Paris retirés. Durée négative : `duree_min` NULL, `duree_brute` garde la saisie,
+  `duree_facturable` = |durée| (les factures réelles confirment un signe inversé). `formule_a_date` = contrat
+  actif à la date de la DEMANDE (logique a1). Lyon : `equipement_id` NULL si texte libre ; `type_equipement`
+  est alors déduit du texte et `equipement_id_probable` = la seule machine de ce type chez le client.
+- Techniciens lyonnais : initiales → matricule (site, dates d'emploi, planning du jour, puis métier vs type de
+  machine). DDE souvent non résolu (deux frigoristes) : `technicien_id` NULL, voir `technicien_candidats`.
+- `pieces_posees` : à Lyon, si le bon n'a rien dans pieces_utilisees, réf. du texte libre (bons `resolu`
+  seulement, réf. au catalogue) → `source='texte_libre'`. Dans un bon « pièce à commander », la réf. citée est la
+  pièce manquante : jamais comptée.
+- `factures` : 1 721 factures lyonnaises sans bon, 1 582 rattachées (même client, 0-90 j, montant)
+  → `rapprochement='client_date_montant'`. `facturation.facturee` les inclut ; `ecart` = facturé − attendu ;
+  `anomalie` ∈ encore_facturable | jamais_facturee | facturee_a_tort_contrat | pieces_non_facturees |
+  sous_facturee | sur_facturee. Novembre 2026 n'est pas fini de facturer : encore facturable, pas perdu.
+- `clients.groupe_id` relie les doublons (SIRET sans espaces, sinon nom normalisé + CP). `machines.charge_kg`
+  NULL sur une bonne partie de Lyon : `teq_co2` et `frequence_controle_mois` alors NULL.
+
+## Tables
+"""
+
+
 def ecrire_vues(chemin_db: str, chemin_md: str | Path = RACINE / "radar" / "socle" / "VUES.md") -> None:
     """Régénère VUES.md (colonnes et types exacts, via DESCRIBE)."""
     con = duckdb.connect(chemin_db, read_only=True)
     lignes = dict(con.execute("SELECT objet, lignes FROM socle_meta").fetchall())
-    out = [
-        "# Socle Radar — contrat des tables (généré par `python -m radar.socle.construire --vues`)",
-        "",
-        "Ouvrir : `from radar.socle import connexion; con = connexion()` (lecture seule, `var/socle.duckdb` ou "
-        "`$RADAR_SOCLE`). Date de référence : 1er décembre 2026 (table `socle_meta`). Toutes les tables ont "
-        "`src_fichier` + `src_ligne` (ligne du fichier brut, en-tête = 1 ; JSONL : 1re ligne = 1) : c'est la preuve.",
-        "Sites : `'paris'` | `'lyon'`. Clés : `client_id`, `equipement_id`, `contrat_id`, `intervention_id` "
-        "(INT-IDF-… / LYaa-…), `facture_id`, matricule `Exxx`.",
-        "",
-        "## Pièges traités",
-        "",
-        "- Lyon : `;`, BOM, décimales à virgule, dates `13/07/22` et `13/07/2022`, durées `1h16` → tout est typé ici.",
-        "- `interventions` : 326 doublons Paris retirés ; durées négatives → `duree_min` NULL (`duree_brute` garde la"
-        " saisie ; la règle facture alors 1 h minimum). `formule_a_date` = contrat actif à la date de la DEMANDE.",
-        "- Techniciens lyonnais : initiales → matricule (site, dates d'emploi, planning du jour, métier vs type de "
-        "machine) ; `technicien_ambigu`, `technicien_candidats`, `technicien_resolution` expliquent le choix.",
-        "- `pieces_posees` : à Lyon, quand le bon n'a rien dans pieces_utilisees, les réf. du texte libre (bons "
-        "`resolu` seulement, réf. au catalogue) → `source='texte_libre'`. Dans un bon « pièce à commander », la réf."
-        " est la pièce manquante : jamais comptée.",
-        "- `factures` : 1 721 factures lyonnaises sans bon ; rattachées par client + 0-90 jours + montant "
-        "(`rapprochement='client_date_montant'`). `facturation.facturee` inclut ces rapprochements. Novembre 2026 "
-        "n'est pas fini de facturer : `encore_facturable`, pas perdu.",
-        "- `clients.groupe_id` relie les doublons (SIRET sans espaces, sinon nom normalisé + CP) ; `machines.charge_kg`"
-        " NULL pour une bonne partie de Lyon (t éq. CO2 et fréquence alors NULL).",
-        "",
-        "## Tables",
-        "",
-    ]
+    out = [ENTETE_VUES]
     for t in TABLES:
         cols = con.execute(f"DESCRIBE {t}").fetchall()
         out.append(f"### `{t}` — {lignes.get(t, _n(con, t)):,} lignes".replace(",", " "))

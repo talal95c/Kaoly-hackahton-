@@ -58,9 +58,30 @@ class ActionResume(BaseModel):
     origine_terrain: bool = Field(default=False, description="Action née d'un geste de technicien")
 
 
+class TotalGroupe(BaseModel):
+    """Un total de la file : par module, par statut ou par nature de montant."""
+
+    cle: str
+    libelle: str
+    actions: int
+    montant: float = Field(description="Somme des montants (HT ou TTC selon le module)")
+    contribution: float = Field(description="Part qui va au résultat (marge pour un devis) ; trésorerie pour M7")
+    attendu: float = Field(description="Contribution pondérée par la probabilité d'aboutir")
+
+
+class Totaux(BaseModel):
+    """Les montants de la file, sur le filtre courant. Le résultat (ponctuel, récurrent) et la trésorerie (M7)
+    sont des natures différentes : à ne pas additionner."""
+
+    par_module: list[TotalGroupe]
+    par_statut: list[TotalGroupe]
+    par_nature: list[TotalGroupe]
+
+
 class PageActions(BaseModel):
     total: int
     montant_total: float
+    totaux: Totaux
     page: int
     taille: int
     elements: list[ActionResume]
@@ -96,35 +117,6 @@ class ModuleEtat(BaseModel):
     validees: int
     montant_valide: float
     montant_encaisse: float
-
-
-class LigneCompteur(BaseModel):
-    module: str
-    code: str
-    nom: str
-    nature_montant: NatureMontant
-    actions: int
-    detecte: float
-    attendu: float = Field(description="Détecté pondéré par la probabilité d'aboutir de chaque action")
-    valide: float
-    encaisse: float
-
-
-class TotalCompteur(BaseModel):
-    detecte: float
-    attendu: float
-    valide: float
-    encaisse: float
-
-
-class Compteur(BaseModel):
-    """Ne mélange jamais le résultat (récurrent + ponctuel) avec la trésorerie de M7."""
-
-    objectif_annuel: float = Field(description="Objectif du tribunal, lu dans la configuration")
-    date_reference: date
-    lignes: list[LigneCompteur]
-    resultat: TotalCompteur
-    tresorerie: TotalCompteur
 
 
 class EnvoiDemo(BaseModel):

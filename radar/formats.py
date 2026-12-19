@@ -64,6 +64,8 @@ _VARIABLE = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
 
 
 def remplir(gabarit: str, faits: dict[str, Valeur]) -> str:
-    """Remplace chaque {{fait}} par sa valeur formatée. Une variable inconnue reste telle quelle :
+    """Remplace chaque {{fait}} par sa valeur formatée. Une variable inconnue ou sans valeur reste telle quelle :
     le contrôleur la verra et rejettera le document."""
-    return _VARIABLE.sub(lambda m: formater_fait(m.group(1), faits[m.group(1)]) if m.group(1) in faits else m.group(0), gabarit)
+    return _VARIABLE.sub(
+        lambda m: formater_fait(m.group(1), faits[m.group(1)]) if faits.get(m.group(1)) is not None else m.group(0), gabarit
+    )

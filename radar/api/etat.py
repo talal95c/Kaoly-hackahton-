@@ -27,6 +27,7 @@ class Etat:
         self._con = duckdb.connect(str(self._chemin), read_only=True)
         self.flux: dict[str, dict] = {}
         self._derniere_relance = 0.0
+        self._precedent: Path | None = None
         self._charger_brouillons()
 
     # ---------- socle ----------
@@ -61,7 +62,11 @@ class Etat:
             if not ligne.strip():
                 continue
             e = json.loads(ligne)
-            self.journal.ajouter(e["type"], e.get("action_id"), e.get("acteur", "radar"), e.get("donnees", {}))
+            h = e.get("horodatage")
+            self.journal.ajouter(
+                e["type"], e.get("action_id"), e.get("acteur", "radar"), e.get("donnees", {}),
+                horodatage=datetime.fromisoformat(h) if h else None,
+            )
             n += 1
         self.journal.ajouter("brouillons_charges", donnees={"evenements": n, "fichier": "radar/redaction/brouillons.jsonl"})
 
@@ -73,6 +78,7 @@ class Etat:
                 if not f["fini"]:
                     return ident, True
             if time.monotonic() - self._derniere_relance < config.DELAI_RELANCE_S and self.flux:
+                # Relance trop rapprochée : on renvoie l'exécution qui vient de finir (son flux rejoue ses vraies traces).
                 return list(self.flux)[-1], True
             self._derniere_relance = time.monotonic()
             ident = datetime.now(UTC).strftime("%H%M%S%f")
@@ -91,11 +97,13 @@ class Etat:
             )
             con = duckdb.connect(str(nouveau), read_only=True)
             with self._verrou:
-                ancien, ancien_chemin = self._con, self._chemin
+                ancien_chemin = self._chemin
                 self._con, self._chemin = con, nouveau
-            ancien.close()
-            if ancien_chemin != Path(config.CHEMIN_SOCLE):
-                ancien_chemin.unlink(missing_ok=True)
+            # L'ancienne connexion n'est pas fermée : des requêtes en cours peuvent encore la lire.
+            # Le ramasse-miettes la fermera ; on garde au plus les deux derniers fichiers.
+            if ancien_chemin != Path(config.CHEMIN_SOCLE) and self._precedent is not None:
+                self._precedent.unlink(missing_ok=True)
+            self._precedent = ancien_chemin if ancien_chemin != Path(config.CHEMIN_SOCLE) else None
             self.journal.ajouter("execution", donnees={"execution": ex.model_dump(mode="json")})
             flux["traces"].append(
                 {
@@ -108,6 +116,8 @@ class Etat:
                 }
             )
         except Exception as e:
+            for suffixe in ("", ".wal", ".tmp"):
+                Path(str(nouveau) + suffixe).unlink(missing_ok=True)
             flux["traces"].append({"execution_id": ident, "type": "erreur", "detail": str(e)[:300]})
         finally:
             flux["fini"] = True

@@ -2,17 +2,21 @@
 import type {
   ActionDetail,
   Architecture,
-  Compteur,
+  ConfirmationPlaque,
+  Dictee,
   DocumentModifie,
   EnvoiDemo,
   Execution,
   FilTerrain,
   FiltresActions,
   Geste,
+  LecturePlaque,
   Meta,
   ModuleEtat,
   PageActions,
+  PhotoTest,
   PieceCatalogue,
+  ReponseConfirmationPlaque,
   ReponseGeste,
   ReponseRelance,
   Technicien,
@@ -55,7 +59,7 @@ async function requete<T>(chemin: string, init?: RequestInit): Promise<T> {
   try {
     reponse = await fetch(`/api${chemin}`, {
       ...init,
-      headers: { Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
+      headers: { Accept: "application/json", ...(typeof init?.body === "string" ? { "Content-Type": "application/json" } : {}), ...init?.headers },
     });
   } catch {
     throw new ErreurApi(0, "Impossible de joindre le serveur de Radar. Vérifiez la connexion puis réessayez.");
@@ -101,7 +105,6 @@ export const api = {
     requete<ActionDetail>(`/actions/${idUrl(id)}/${verbe}`, { method: "POST" }),
   modifierDocument: (id: string, doc: DocumentModifie) =>
     requete<ActionDetail>(`/actions/${idUrl(id)}/document`, { method: "PUT", body: JSON.stringify(doc) }),
-  compteur: () => requete<Compteur>("/compteur"),
   boiteEnvoi: () => requete<EnvoiDemo[]>("/boite-envoi"),
   architecture: () => requete<Architecture>("/architecture"),
   executions: () => requete<Execution[]>("/executions"),
@@ -112,6 +115,50 @@ export const api = {
     requete<FilTerrain>(`/terrain/fil${chaineRequete({ technicien_id: technicienId, jour })}`),
   pieces: (q: string) => requete<PieceCatalogue[]>(`/terrain/pieces${chaineRequete({ q })}`),
   geste: (geste: Geste) => requete<ReponseGeste>("/terrain/gestes", { method: "POST", body: JSON.stringify(geste) }),
+  photosTest: () => requete<PhotoTest[]>("/terrain/photos-test"),
+  /** Photo prise sur le téléphone (fichier) ou photo de test du serveur (identifiant). */
+  lirePlaque: (planifId: string, technicienId: string, source: { photo: Blob } | { photoTest: string }) => {
+    const corps = new FormData();
+    corps.set("planif_id", planifId);
+    corps.set("technicien_id", technicienId);
+    if ("photo" in source) corps.set("photo", source.photo, source.photo instanceof File ? source.photo.name : "plaque.jpg");
+    else corps.set("photo_test", source.photoTest);
+    return requete<LecturePlaque>("/terrain/plaque", { method: "POST", body: corps });
+  },
+  confirmerPlaque: (c: ConfirmationPlaque) =>
+    requete<ReponseConfirmationPlaque>("/terrain/plaque/confirmer", { method: "POST", body: JSON.stringify(c) }),
+  dictee: (planifId: string, technicienId: string, audio: Blob, nomFichier: string) => {
+    const corps = new FormData();
+    corps.set("planif_id", planifId);
+    corps.set("technicien_id", technicienId);
+    corps.set("audio", audio, nomFichier);
+    return requete<Dictee>("/terrain/dictee", { method: "POST", body: corps });
+  },
+  /** L'essentiel de la carte dit à voix haute : renvoie un fichier audio. */
+  voix: async (planifId: string, technicienId: string): Promise<Blob> => {
+    let reponse: Response;
+    try {
+      reponse = await fetch(`/api/terrain/voix${chaineRequete({ planif_id: planifId, technicien_id: technicienId })}`);
+    } catch {
+      throw new ErreurApi(0, "Impossible de joindre le serveur de Radar. Vérifiez la connexion puis réessayez.");
+    }
+    const type = reponse.headers.get("content-type") ?? "";
+    if (!reponse.ok) {
+      let detail: string | undefined;
+      if (type.includes("json")) {
+        try {
+          detail = detailLisible(await reponse.json());
+        } catch {
+          detail = undefined;
+        }
+      }
+      throw new ErreurApi(reponse.status, detail ?? messageParStatut(reponse.status));
+    }
+    if (!type.startsWith("audio/") && !type.includes("octet-stream")) {
+      throw new ErreurApi(reponse.status, "Le serveur n'a pas renvoyé de son.");
+    }
+    return reponse.blob();
+  },
 };
 
 export function messageErreur(erreur: unknown): string {

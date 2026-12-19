@@ -9,3 +9,6 @@ export const ECRANS: (ModuleEcran & { dossier: string })[] = Object.entries(trou
   .sort((a, b) => a.ecran.ordre - b.ecran.ordre);
 
 export const ECRANS_BUREAU = ECRANS.filter((e) => e.ecran.navigation === "bureau");
+
+/** La file d'actions du bureau si elle existe (/file), sinon la page de secours. */
+export const CHEMIN_FILE = ECRANS.some((e) => e.ecran.chemin === "/file") ? "/file" : "/secours/file";

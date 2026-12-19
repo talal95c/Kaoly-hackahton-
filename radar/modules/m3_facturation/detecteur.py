@@ -53,7 +53,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
     for v in visites:
         bon = v["intervention_id"]
         posees = pieces.get(bon, [])
-        calcul = facturation_attendue(v["site"], v["type"], v["formule_a_date"], v["duree_min"], posees, v["statut"])
+        calcul = facturation_attendue(v["site"], v["type"], v["formule_a_date"], v["duree_facturable"], posees, v["statut"])
         montant = calcul.total
         if montant <= 0:
             continue
@@ -72,7 +72,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     "Bon": bon,
                     "Date": str(jour),
                     "Type": v["type"],
-                    "Durée (min)": v["duree_min"],
+                    "Durée (min)": v["duree_min"] if v["duree_min"] is not None else v["duree_facturable"],
                     "Technicien": v["technicien_brut"],
                     "Formule à la date": v["formule_a_date"],
                     "Compte rendu": v["compte_rendu"],
@@ -100,8 +100,10 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 ligne=None,
                 table="factures",
                 cle=bon,
-                libelle="Aucune facture ne porte ce bon, et aucune ne lui correspond par client, date et montant",
-                extrait={"Factures trouvées": 0},
+                libelle="Aucune facture ne porte ce bon, ni directement ni par rapprochement client, date et montant",
+                extrait={"Bon recherché": bon},
+                negative=True,
+                requete=f"SELECT count(*) FROM factures WHERE intervention_id = '{bon}'",
             )
         )
         if v["c_fichier"]:

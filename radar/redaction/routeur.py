@@ -15,8 +15,8 @@ from typing import Protocol
 
 from radar import config
 
-# Tarifs publics en dollars par million de jetons (entrée, sortie) — source : ai.google.dev/gemini-api/docs/pricing,
-# relevés le 19 décembre 2026 (voir orchestration/notes-infra.md). Convertis en euros au taux ci-dessous.
+# Tarifs publics en dollars par million de jetons (entrée, sortie), dans tarifs.json avec leur source.
+# Un modèle absent du fichier a un coût « non mesuré » (None), jamais 0.
 TARIFS_USD_PAR_MILLION: dict[str, tuple[float, float]] = {}
 USD_EN_EUR = float(os.environ.get("RADAR_USD_EUR", "0.92"))
 
@@ -44,8 +44,10 @@ class ReponseIA:
     duree_ms: int
 
     @property
-    def cout_eur(self) -> float:
-        entree, sortie = TARIFS_USD_PAR_MILLION.get(self.modele, (0.0, 0.0))
+    def cout_eur(self) -> float | None:
+        if self.modele not in TARIFS_USD_PAR_MILLION:
+            return None
+        entree, sortie = TARIFS_USD_PAR_MILLION[self.modele]
         return round((self.jetons_entree * entree + self.jetons_sortie * sortie) / 1_000_000 * USD_EN_EUR, 6)
 
 
@@ -63,7 +65,9 @@ class ClientGemini:
     def __init__(self, cle: str):
         from google import genai
 
-        self._client = genai.Client(api_key=cle)
+        from google.genai import types
+
+        self._client = genai.Client(api_key=cle, http_options=types.HttpOptions(timeout=config.DELAI_IA_S * 1000))
 
     def generer(self, modele: str, systeme: str, contenu: str) -> ReponseIA:
         from google.genai import errors, types
@@ -86,7 +90,7 @@ class ClientGemini:
             )
         except errors.APIError as e:  # 429 : quota par minute ou par jour
             if getattr(e, "code", None) == 429:
-                raise QuotaAtteint(str(e)[:200]) from e
+                raise QuotaAtteint("quota du fournisseur atteint") from e
             raise
         usage = r.usage_metadata
         return ReponseIA(

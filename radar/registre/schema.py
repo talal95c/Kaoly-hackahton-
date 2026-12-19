@@ -61,7 +61,7 @@ def schema_execution() -> str:
     l.append("  gabarit --> journal")
     l.append('  humain(["Validation humaine<br/>valider, modifier, ignorer"])')
     l.append("  journal --> file[File d'actions] --> humain --> journal")
-    l.append("  journal --> compteur[Compteur face à l'objectif]")
+    l.append("  journal --> totaux[Totaux de la file<br/>par module et par statut]")
     l.append("  journal --> boite[Boîte d'envoi de démonstration]")
     l.append("  journal --> fil[Fil du technicien]")
     l.append("  fil -->|gestes de terrain| journal")

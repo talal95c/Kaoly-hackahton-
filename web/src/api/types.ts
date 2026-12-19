@@ -199,28 +199,6 @@ export interface components {
       montant_valide: number;
       montant_encaisse: number;
     };
-    LigneCompteur: {
-      module: string;
-      code: string;
-      nom: string;
-      nature_montant: "recurrent_annuel" | "ponctuel" | "tresorerie";
-      actions: number;
-      detecte: number;
-      valide: number;
-      encaisse: number;
-    };
-    TotalCompteur: {
-      detecte: number;
-      valide: number;
-      encaisse: number;
-    };
-    Compteur: {
-      objectif_annuel: number;
-      date_reference: string;
-      lignes: components["schemas"]["LigneCompteur"][];
-      resultat: components["schemas"]["TotalCompteur"];
-      tresorerie: components["schemas"]["TotalCompteur"];
-    };
     EnvoiDemo: {
       action_id: string;
       module: string;
@@ -327,13 +305,61 @@ export interface components {
       designation: string;
       prix_vente_ht: number;
     };
+    PiecePosee: {
+      ref_piece: string;
+      quantite?: number;
+    };
     Geste: {
       planif_id: string;
       technicien_id: string;
-      type: "piece_posee" | "devis_demande" | "controle_fait";
+      type: "piece_posee" | "devis_demande" | "controle_fait" | "compte_rendu";
       ref_piece?: string | null;
       quantite?: number;
       note?: string | null;
+      pieces?: components["schemas"]["PiecePosee"][];
+    };
+    LecturePlaque: {
+      fluide: string | null;
+      charge_kg: number | null;
+      annee: number | null;
+      marque?: string | null;
+      modele?: string | null;
+      numero_serie?: string | null;
+      confiance?: number | null;
+      modele_ia?: string | null;
+      duree_ms?: number | null;
+    };
+    ConfirmationPlaque: {
+      planif_id: string;
+      technicien_id: string;
+      fluide: string | null;
+      charge_kg: number | null;
+      annee: number | null;
+    };
+    ReponseConfirmationPlaque: {
+      signaux: components["schemas"]["Signal"][];
+      geste?: components["schemas"]["GesteFait"] | null;
+      action?: components["schemas"]["ActionResume"] | null;
+    };
+    PhotoTest: {
+      id: string;
+      url: string;
+      legende: string;
+      source: string;
+      licence: string;
+    };
+    PieceDictee: {
+      ref: string | null;
+      designation: string;
+      quantite: number;
+      prix_vente_ht: number | null;
+      trouvee_au_catalogue: boolean;
+    };
+    Dictee: {
+      transcription: string;
+      pieces: components["schemas"]["PieceDictee"][];
+      modele_ia?: string | null;
+      duree_ms?: number | null;
     };
     ReponseGeste: {
       geste: components["schemas"]["GesteFait"];

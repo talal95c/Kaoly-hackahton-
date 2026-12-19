@@ -17,7 +17,7 @@ from radar import config
 from radar.api import schemas as s
 from radar.api.etat import Etat
 from radar.contrats import Action, Document, Execution
-from radar.redaction import appels_du_jour, document_gabarit, rediger, routeur
+from radar.redaction import RedactionEchouee, appels_du_jour, document_gabarit, rediger, routeur
 from radar.registre import modules
 from radar.registre import schema as schema_registre
 
@@ -58,10 +58,15 @@ def _detail(e: Etat, action_id: str) -> s.ActionDetail:
     preuves = []
     for p in a.preuves:
         ligne: dict = {}
+        if p.negative and p.requete:
+            # Preuve d'absence : la requête est rejouée en direct ; elle doit compter 0 ligne.
+            (n,) = cur.execute(p.requete).fetchall()[0]
+            preuves.append(s.PreuveRelue(**p.model_dump(), trouvee=n == 0, ligne_socle={"lignes trouvées": n}))
+            continue
         if p.table in tables and p.ligne is not None:
             # La preuve est relue en direct dans le socle, par fichier et numéro de ligne.
             res = cur.execute(f'SELECT * FROM "{p.table}" WHERE src_fichier = ? AND src_ligne = ? LIMIT 1', [p.fichier, p.ligne])
-            valeurs = res.fetchone()
+            valeurs = (res.fetchall() or [None])[0]
             if valeurs:
                 ligne = {d[0]: (v if isinstance(v, (int, float, bool)) or v is None else str(v)) for d, v in zip(res.description, valeurs)}
         preuves.append(s.PreuveRelue(**p.model_dump(), trouvee=bool(ligne), ligne_socle=ligne))
@@ -99,6 +104,11 @@ def meta(requete: Request) -> s.Meta:
     )
 
 
+def _contribution(a: Action) -> float:
+    """Ce que l'action apporte au résultat : la marge d'un devis, ou tout le montant."""
+    return a.montant if a.contribution_resultat is None else a.contribution_resultat
+
+
 def _montants_par_statut(e: Etat) -> dict[str, dict[str, float]]:
     """Par module : montants validés et encaissés, lus dans le journal puis chiffrés dans le socle."""
     statuts = e.journal.statuts()
@@ -106,8 +116,8 @@ def _montants_par_statut(e: Etat) -> dict[str, dict[str, float]]:
     res: dict[str, dict[str, float]] = {}
     if not bouges:
         return res
-    lignes = e.curseur().execute("SELECT id, module, montant FROM actions WHERE id IN (SELECT unnest(?))", [bouges]).fetchall()
-    lignes += [(a.id, a.module, a.montant) for a in e.journal.actions_terrain() if a.id in bouges]
+    lignes = e.curseur().execute("SELECT id, module, contribution FROM actions WHERE id IN (SELECT unnest(?))", [bouges]).fetchall()
+    lignes += [(a.id, a.module, _contribution(a)) for a in e.journal.actions_terrain() if a.id in bouges]
     for ident, mod, montant in lignes:
         r = res.setdefault(mod, {"valide": 0.0, "encaisse": 0.0, "validees": 0})
         r["valide"] += montant
@@ -117,16 +127,55 @@ def _montants_par_statut(e: Etat) -> dict[str, dict[str, float]]:
     return res
 
 
+LIBELLES_STATUT = {
+    "a_valider": "À valider",
+    "validee": "Validées",
+    "deposee": "Validées, dans la boîte d'envoi",
+    "encaissee": "Encaissées ou signées",
+    "ignoree": "Ignorées",
+}
+LIBELLES_NATURE = {
+    "ponctuel": "Gagné une fois",
+    "recurrent_annuel": "Récurrent, par an",
+    "tresorerie": "Trésorerie à encaisser",
+}
+
+
+def _totaux(lignes: list[tuple], statuts: dict) -> s.Totaux:
+    """Totaux de la file par module, statut et nature, sur les lignes (id, module, nature, montant, contribution, proba)."""
+    def grouper(cle_de, libelle_de) -> list[s.TotalGroupe]:
+        acc: dict[str, list[float]] = {}
+        for ident, mod, nature, montant, contribution, proba in lignes:
+            cle = cle_de(ident, mod, nature)
+            g = acc.setdefault(cle, [0, 0.0, 0.0, 0.0])
+            g[0] += 1
+            g[1] += montant
+            g[2] += contribution
+            g[3] += contribution * proba
+        return [
+            s.TotalGroupe(cle=k, libelle=libelle_de(k), actions=int(v[0]), montant=round(v[1], 2), contribution=round(v[2], 2), attendu=round(v[3], 2))
+            for k, v in acc.items()
+        ]
+
+    mods = modules()
+    par_module = grouper(lambda i, m, n: m, lambda k: f"{mods[k].manifeste.code} {mods[k].manifeste.nom}" if k in mods else k)
+    par_module.sort(key=lambda g: mods[g.cle].manifeste.ordre if g.cle in mods else 99)
+    par_statut = grouper(lambda i, m, n: statuts.get(i, "a_valider"), lambda k: LIBELLES_STATUT.get(k, k))
+    par_statut.sort(key=lambda g: list(LIBELLES_STATUT).index(g.cle) if g.cle in LIBELLES_STATUT else 99)
+    par_nature = grouper(lambda i, m, n: n, lambda k: LIBELLES_NATURE.get(k, k))
+    return s.Totaux(par_module=par_module, par_statut=par_statut, par_nature=par_nature)
+
+
 def _detecte(e: Etat) -> dict[str, tuple[int, float, float]]:
     d = {
         m: (n, tot or 0.0, att or 0.0)
         for m, n, tot, att in e.curseur()
-        .execute("SELECT module, count(*), sum(montant), sum(montant * probabilite) FROM actions GROUP BY 1")
+        .execute("SELECT module, count(*), sum(contribution), sum(contribution * probabilite) FROM actions GROUP BY 1")
         .fetchall()
     }
     for a in e.journal.actions_terrain():
         n, tot, att = d.get(a.module, (0, 0.0, 0.0))
-        d[a.module] = (n + 1, tot + a.montant, att + a.montant * a.probabilite)
+        d[a.module] = (n + 1, tot + _contribution(a), att + _contribution(a) * a.probabilite)
     return d
 
 
@@ -185,15 +234,18 @@ def lire_actions(
             cond.append("recherche LIKE ?")
             params.append(f"%{mot}%")
     if statut == "a_valider":
-        cond.append("id NOT IN (SELECT unnest(?))")
+        cond.append("id NOT IN (SELECT unnest(?::VARCHAR[]))")
         params.append([a for a, st in statuts.items() if st != "a_valider"])
     elif statut:
-        cond.append("id IN (SELECT unnest(?))")
+        cond.append("id IN (SELECT unnest(?::VARCHAR[]))")
         params.append([a for a, st in statuts.items() if st == statut])
     ordre = {"score": "score DESC, montant DESC", "montant": "montant DESC", "echeance": "echeance ASC NULLS LAST, score DESC"}[tri]
     where = " AND ".join(cond)
     cur = e.curseur()
-    total, somme = cur.execute(f"SELECT count(*), coalesce(sum(montant), 0) FROM actions WHERE {where}", params).fetchone()
+    total, somme = cur.execute(f"SELECT count(*), coalesce(sum(montant), 0) FROM actions WHERE {where}", params).fetchall()[0]
+    groupes = cur.execute(
+        f"SELECT id, module, nature_montant, montant, contribution, probabilite FROM actions WHERE {where}", params
+    ).fetchall()
 
     # Les actions nées d'un geste de terrain vivent dans le journal : elles passent en tête de la première page.
     def garde(a: Action) -> bool:
@@ -209,9 +261,11 @@ def lire_actions(
     elements = [_resume(Action.model_validate_json(j), statuts, origines) for (j,) in lignes]
     if page == 1:
         elements = [_resume(a, statuts, origines, terrain=True) for a in terrain] + elements
+    groupes += [(a.id, a.module, a.nature_montant, a.montant, _contribution(a), a.probabilite) for a in terrain]
     return s.PageActions(
         total=total + len(terrain),
         montant_total=round(somme + sum(a.montant for a in terrain), 2),
+        totaux=_totaux(groupes, statuts),
         page=page,
         taille=taille,
         elements=elements,
@@ -224,9 +278,13 @@ def lire_action(requete: Request, action_id: str) -> s.ActionDetail:
 
 
 def _document_courant(e: Etat, a: Action) -> Document:
-    """Le document du journal, sinon une rédaction (cache, modèle ou gabarit) inscrite au journal."""
-    mod = modules()[a.module]
-    return e.journal.document(a.id) or rediger(a, mod.manifeste, mod.redaction, e.journal)
+    """Exactement le document affiché à l'utilisateur : celui du journal, sinon le gabarit du module.
+    Valider n'appelle jamais le modèle : on ne dépose que ce qui a été lu."""
+    doc = e.journal.document(a.id)
+    if doc is None:
+        doc = document_gabarit(a, modules()[a.module].redaction)
+        e.journal.ajouter("redigee", a.id, "radar", {"document": doc.model_dump(mode="json")})
+    return doc
 
 
 @app.post("/api/actions/{action_id}/valider", response_model=s.ActionDetail)
@@ -280,7 +338,9 @@ def regenerer(requete: Request, action_id: str) -> s.ActionDetail:
     try:
         rediger(a, mod.manifeste, mod.redaction, e.journal, forcer=True)
     except routeur.QuotaAtteint as err:
-        raise HTTPException(429, f"Le modèle n'est pas disponible pour l'instant ({err}). Le gabarit du module reste utilisable.") from err
+        raise HTTPException(429, f"Le modèle n'est pas disponible pour l'instant ({err}). Le document actuel reste utilisable.") from err
+    except RedactionEchouee as err:
+        raise HTTPException(502, str(err)) from err
     return _detail(e, action_id)
 
 
@@ -306,47 +366,7 @@ def modifier_document(requete: Request, action_id: str, corps: s.DocumentModifie
     return _detail(e, action_id)
 
 
-# ---------------------------------------------------------------- compteur et boîte d'envoi
-@app.get("/api/compteur", response_model=s.Compteur)
-def compteur(requete: Request) -> s.Compteur:
-    e = etat(requete)
-    detecte, bouges = _detecte(e), _montants_par_statut(e)
-    lignes = []
-    for ident, mod in modules().items():
-        n, tot, att = detecte.get(ident, (0, 0.0, 0.0))
-        b = bouges.get(ident, {})
-        lignes.append(
-            s.LigneCompteur(
-                module=ident,
-                code=mod.manifeste.code,
-                nom=mod.manifeste.nom,
-                nature_montant=mod.manifeste.nature_montant,
-                actions=n,
-                detecte=round(tot, 2),
-                attendu=round(att, 2),
-                valide=round(b.get("valide", 0.0), 2),
-                encaisse=round(b.get("encaisse", 0.0), 2),
-            )
-        )
-
-    def total(garde) -> s.TotalCompteur:
-        ls = [li for li in lignes if garde(li)]
-        return s.TotalCompteur(
-            detecte=round(sum(li.detecte for li in ls), 2),
-            attendu=round(sum(li.attendu for li in ls), 2),
-            valide=round(sum(li.valide for li in ls), 2),
-            encaisse=round(sum(li.encaisse for li in ls), 2),
-        )
-
-    return s.Compteur(
-        objectif_annuel=config.OBJECTIF_ANNUEL,
-        date_reference=config.date_reference(),
-        lignes=lignes,
-        resultat=total(lambda li: li.nature_montant != "tresorerie"),
-        tresorerie=total(lambda li: li.nature_montant == "tresorerie"),
-    )
-
-
+# ---------------------------------------------------------------- boîte d'envoi
 @app.get("/api/boite-envoi", response_model=list[s.EnvoiDemo])
 def boite_envoi(requete: Request) -> list[s.EnvoiDemo]:
     e = etat(requete)
@@ -455,15 +475,23 @@ async def flux_execution(requete: Request, execution_id: str) -> StreamingRespon
     flux = e.flux[execution_id]
 
     async def emettre():
-        envoyes = 0
+        envoyes, attente = 0, 0.0
+        yield "retry: 86400000\n\n"  # pas de reconnexion automatique : le flux a une fin
         while True:
             traces = flux["traces"]
             while envoyes < len(traces):
-                yield f"data: {json.dumps(traces[envoyes], ensure_ascii=False, default=str)}\n\n"
+                trace = traces[envoyes]
+                evenement = "fin" if trace.get("type") in ("fin", "erreur") else "message"
+                yield f"event: {evenement}\ndata: {json.dumps(trace, ensure_ascii=False, default=str)}\n\n"
                 envoyes += 1
+                attente = 0.0
             if flux["fini"] and envoyes >= len(flux["traces"]):
                 break
             await asyncio.sleep(0.1)  # on attend la prochaine trace réelle du calcul en cours
+            attente += 0.1
+            if attente >= 15:
+                yield ": ping\n\n"  # garde la connexion ouverte derrière le proxy
+                attente = 0.0
 
     return StreamingResponse(emettre(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 

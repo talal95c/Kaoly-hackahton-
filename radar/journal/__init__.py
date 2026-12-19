@@ -53,9 +53,14 @@ class Journal:
 
     # ---------- écriture ----------
     def ajouter(
-        self, type: str, action_id: str | None = None, acteur: str = "radar", donnees: dict[str, Any] | None = None
+        self,
+        type: str,
+        action_id: str | None = None,
+        acteur: str = "radar",
+        donnees: dict[str, Any] | None = None,
+        horodatage: datetime | None = None,
     ) -> Evenement:
-        ev = Evenement(horodatage=datetime.now(UTC), action_id=action_id, type=type, acteur=acteur, donnees=donnees or {})
+        ev = Evenement(horodatage=horodatage or datetime.now(UTC), action_id=action_id, type=type, acteur=acteur, donnees=donnees or {})
         with self._verrou:
             cur = self._base.execute(
                 "INSERT INTO evenements(horodatage, action_id, type, acteur, donnees) VALUES (?,?,?,?,?)",

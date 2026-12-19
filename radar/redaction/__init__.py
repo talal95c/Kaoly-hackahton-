@@ -17,6 +17,10 @@ from radar.journal import Journal
 from radar.redaction import routeur
 from radar.formats import formater_fait, remplir
 
+class RedactionEchouee(Exception):
+    """Le modèle a répondu, mais aucune rédaction n'a passé le contrôleur (ou le fournisseur est en panne)."""
+
+
 SYSTEME = """Tu rédiges des documents professionnels en français pour Brévane Froid & Cuisine (froid commercial et \
 cuisines professionnelles, agences de Paris et de Lyon). Ton sobre, courtois, direct, sans formule creuse.
 
@@ -99,8 +103,11 @@ def rediger(
                 if forcer:
                     raise
                 break
-            except Exception as e:  # panne du fournisseur : on le note et on sert le gabarit
+            except Exception as e:  # panne ou délai dépassé : repli sur le modèle de masse, sinon gabarit
                 journal.ajouter("erreur_ia", action.id, f"ia:{modele}", {"modele": modele, "erreur": str(e)[:300]})
+                if modele != config.MODELES["masse"]:
+                    modele = config.MODELES["masse"]
+                    continue
                 break
             try:
                 brut = json.loads(rep.texte)
@@ -110,7 +117,7 @@ def rediger(
                 objet, corps = "", ""
                 verdict = controler("{{reponse_illisible}}", "", action.faits)
             journal.ajouter(
-                "appel_ia",
+                "appel_ia_precalcule" if precalcule else "appel_ia",
                 action.id,
                 f"ia:{modele}",
                 {
@@ -155,6 +162,9 @@ def rediger(
             else "Aucun modèle n'est configuré sur ce serveur."
         )
     if doc is None:
+        if forcer:
+            # « Régénérer » n'écrase jamais un document existant par un gabarit : on garde le précédent.
+            raise RedactionEchouee("Le modèle n'a pas produit de document conforme : le document précédent est conservé.")
         doc = document_gabarit(action, consigne)
     journal.ajouter("redigee", action.id, f"ia:{doc.modele}" if doc.origine == "ia" else "radar", {"document": doc.model_dump(mode="json")})
     return doc

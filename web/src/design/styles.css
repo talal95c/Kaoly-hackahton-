@@ -148,6 +148,26 @@ textarea {
 .pousse {
   margin-left: auto;
 }
+.bloc {
+  display: block;
+}
+.texte-alerte {
+  color: var(--alerte);
+}
+.texte-attention {
+  color: var(--attention);
+}
+.texte-succes {
+  color: var(--succes);
+}
+.lien-bouton {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* ---------- Bouton ---------- */
 .bouton {

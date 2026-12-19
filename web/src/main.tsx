@@ -4,7 +4,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-do
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ErreurApi } from "./api/client";
 import { EtatVide, FournisseurToasts } from "./design";
-import { ECRANS } from "./coquille/decouverte";
+import { CHEMIN_FILE, ECRANS } from "./coquille/decouverte";
 import { MiseEnPageBureau, MiseEnPageTerrain } from "./coquille/MisesEnPage";
 import { FournisseurRelance } from "./coquille/relance";
 import type { DefinitionEcran } from "./coquille/ecran";
@@ -35,11 +35,16 @@ function Introuvable() {
       <EtatVide
         centre
         titre="Cette page n'existe pas"
-        texte="Le lien est peut-être ancien. La file d'actions reste accessible."
+        texte="Le lien est peut-être ancien."
         action={
-          <Link to="/file" className="bouton bouton--principal">
-            Ouvrir la file d'actions
-          </Link>
+          <div className="rang">
+            <Link to={CHEMIN_FILE} className="bouton bouton--principal">
+              Ouvrir la file d'actions
+            </Link>
+            <Link to="/terrain" className="bouton">
+              Version technicien
+            </Link>
+          </div>
         }
       />
     </div>

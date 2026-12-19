@@ -36,6 +36,11 @@ class Preuve(BaseModel):
     cle: str = Field(description="Identifiant de la ligne (n° de bon, n° de facture, equipement_id…)")
     libelle: str = Field(description="Ce que prouve cette ligne, en français, pour l'écran")
     extrait: dict[str, Valeur] = Field(default_factory=dict, description="Colonnes utiles → valeur")
+    negative: bool = Field(
+        default=False,
+        description="Preuve d'absence : `requete` doit rendre 0 ligne dans le socle (ex. aucune facture pour ce bon)",
+    )
+    requete: str | None = Field(default=None, description="Pour une preuve d'absence : SELECT count(*) relu en direct")
 
 
 class LigneCalcul(BaseModel):
@@ -65,6 +70,10 @@ class Action(BaseModel):
     montant: float = Field(description="Montant en euros, calculé par les règles")
     unite_montant: Literal["HT", "TTC"] = "HT"
     nature_montant: NatureMontant
+    contribution_resultat: float | None = Field(
+        default=None,
+        description="Part du montant qui va au résultat (marge d'un devis). None : tout le montant y va.",
+    )
     probabilite: float = Field(default=1.0, ge=0, le=1, description="Chance d'aboutir, mesurée sur l'historique")
     echeance: date | None = None
     echeance_libelle: str | None = Field(default=None, description="ex. 'Règle des 6 semaines'")

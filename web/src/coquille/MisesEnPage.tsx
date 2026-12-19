@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-
 import { useMeta } from "../api/hooks";
 import { Bouton, Icone } from "../design";
 import { formatDate } from "../format";
-import { ECRANS_BUREAU } from "./decouverte";
+import { CHEMIN_FILE, ECRANS_BUREAU } from "./decouverte";
 import { useRelance } from "./relance";
 import "./coquille.css";
 
@@ -25,17 +25,17 @@ function RechercheGlobale() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
-  const [texte, setTexte] = useState(pathname === "/file" ? params.get("q") ?? "" : "");
+  const [texte, setTexte] = useState(pathname === CHEMIN_FILE ? params.get("q") ?? "" : "");
   useEffect(() => {
-    if (pathname === "/file") setTexte(params.get("q") ?? "");
+    if (pathname === CHEMIN_FILE) setTexte(params.get("q") ?? "");
   }, [pathname, params]);
   const soumettre = (e: FormEvent) => {
     e.preventDefault();
-    const suite = new URLSearchParams(pathname === "/file" ? params : undefined);
+    const suite = new URLSearchParams(pathname === CHEMIN_FILE ? params : undefined);
     if (texte.trim()) suite.set("q", texte.trim());
     else suite.delete("q");
     suite.delete("page");
-    navigate(`/file${suite.toString() ? `?${suite}` : ""}`);
+    navigate(`${CHEMIN_FILE}${suite.toString() ? `?${suite}` : ""}`);
   };
   return (
     <form role="search" onSubmit={soumettre} className="coquille__recherche">
@@ -97,7 +97,7 @@ export function MiseEnPageTerrain({ children }: { children: ReactNode }) {
     <div className="terrain-coquille">
       <header className="terrain-coquille__entete">
         <Marque sousTitre="Technicien" />
-        <Link to="/file" className="terrain-coquille__bureau">
+        <Link to={CHEMIN_FILE} className="terrain-coquille__bureau">
           Bureau
         </Link>
       </header>

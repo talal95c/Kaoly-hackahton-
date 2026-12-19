@@ -19,14 +19,16 @@ def date_reference() -> date:
     return date.fromisoformat(os.environ.get("RADAR_DATE_REFERENCE", "2026-12-01"))
 
 
-# Objectif fixé par le tribunal (plan de sauvegarde) : résultat supplémentaire par an, en euros.
-OBJECTIF_ANNUEL = float(os.environ.get("RADAR_OBJECTIF_ANNUEL", "1000000"))
-
 # Routeur de modèles : deux niveaux, déclarés par chaque module dans son manifeste.
 MODELES = {
-    "masse": os.environ.get("RADAR_MODELE_MASSE", "gemini-flash-lite-latest"),
-    "argumente": os.environ.get("RADAR_MODELE_ARGUMENTE", "gemini-pro-latest"),
+    # Testés par un appel réel le 19 décembre 2026 (orchestration/notes-infra.md) : les alias « -latest » et Pro
+    # ne sont pas ouverts à notre clé. Flash-Lite répond en moins d'une seconde ; Flash raisonne mieux mais met
+    # de 20 à 40 s : il rédige à l'avance les documents argumentés, et le direct retombe sur Flash-Lite.
+    "masse": os.environ.get("RADAR_MODELE_MASSE", "gemini-3.5-flash-lite"),
+    "argumente": os.environ.get("RADAR_MODELE_ARGUMENTE", "gemini-3.8-flash"),
 }
+# Délai maximal d'un appel au modèle (secondes), puis repli sur le modèle de masse.
+DELAI_IA_S = int(os.environ.get("RADAR_DELAI_IA", "40"))
 # L'application est publique : plafond d'appels au modèle par jour, au-delà on sert les gabarits.
 PLAFOND_IA_QUOTIDIEN = int(os.environ.get("RADAR_PLAFOND_IA", "300"))
 # Délai minimal entre deux « Relancer Radar » (secondes).

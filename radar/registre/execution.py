@@ -38,6 +38,7 @@ def _ecrire_actions(con: duckdb.DuckDBPyConnection, actions: list[Action]) -> No
             for a in actions:
                 d = a.model_dump(mode="json")
                 ligne = {c: d[c] for c in COLONNES}
+                ligne["contribution"] = a.montant if a.contribution_resultat is None else a.contribution_resultat
                 ligne["recherche"] = " ".join(
                     str(x).lower() for x in (a.id, a.titre, a.client_nom, a.client_id, a.machine_id, a.resume) if x
                 )
@@ -49,7 +50,7 @@ def _ecrire_actions(con: duckdb.DuckDBPyConnection, actions: list[Action]) -> No
                 columns={{id:'VARCHAR', module:'VARCHAR', type_action:'VARCHAR', titre:'VARCHAR', resume:'VARCHAR',
                 site:'VARCHAR', client_id:'VARCHAR', client_nom:'VARCHAR', machine_id:'VARCHAR', technicien_id:'VARCHAR',
                 montant:'DOUBLE', unite_montant:'VARCHAR', nature_montant:'VARCHAR', probabilite:'DOUBLE',
-                echeance:'DATE', echeance_libelle:'VARCHAR', score:'DOUBLE', recherche:'VARCHAR', json:'VARCHAR'}})"""
+                echeance:'DATE', echeance_libelle:'VARCHAR', score:'DOUBLE', contribution:'DOUBLE', recherche:'VARCHAR', json:'VARCHAR'}})"""
         )
 
 
@@ -66,7 +67,10 @@ def executer(
     t0 = time.monotonic()
 
     def trace(d: dict) -> None:
-        etape = EtapeExecution(**{k: d.get(k) for k in EtapeExecution.model_fields if d.get(k) is not None})
+        champs = {k: d.get(k) for k in EtapeExecution.model_fields if d.get(k) is not None}
+        if "duree_ms" in champs:
+            champs["duree_ms"] = int(round(champs["duree_ms"]))
+        etape = EtapeExecution(**champs)
         execution.etapes.append(etape)
         if etape.etape == "lecture" and etape.lignes:
             execution.lignes_lues += etape.lignes

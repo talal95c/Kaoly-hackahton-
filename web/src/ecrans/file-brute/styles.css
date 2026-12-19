@@ -1,0 +1,243 @@
+.texte-alerte {
+  color: var(--alerte);
+}
+.texte-attention {
+  color: var(--attention);
+}
+.file-total {
+  font-size: var(--t-s);
+  color: var(--encre-2);
+  white-space: nowrap;
+}
+.file-total strong {
+  color: var(--encre);
+  font-size: var(--t-l);
+}
+.file-modules {
+  display: flex;
+  gap: var(--e-2);
+  flex-wrap: wrap;
+}
+.pastille-module {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--rayon-l);
+  border: 1px solid var(--ligne);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--t-s);
+}
+.pastille-module:hover {
+  border-color: var(--accent-ligne);
+}
+.pastille-module--active {
+  border-color: var(--accent);
+  background: var(--accent-pale);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pastille-module__nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pastille-module__chiffres {
+  font-size: var(--t-xs);
+  color: var(--encre-3);
+}
+.file-barre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+.file-statuts {
+  display: flex;
+  gap: var(--e-1);
+  border-bottom: 1px solid var(--ligne);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.file-controles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px 170px;
+  gap: var(--e-2);
+}
+.file-liste {
+  overflow: hidden;
+  transition: opacity var(--duree);
+}
+.file-liste--rafraichit {
+  opacity: 0.65;
+}
+.file-lignes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.file-lignes li + li .ligne-action {
+  border-top: 1px solid var(--ligne);
+}
+.ligne-action {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 2.4fr) minmax(0, 1.1fr) 140px 150px 170px;
+  gap: var(--e-3);
+  align-items: start;
+  padding: var(--e-3) var(--e-4);
+  color: var(--encre);
+  text-decoration: none;
+  font-size: var(--t-s);
+}
+a.ligne-action:hover {
+  background: #fafaf8;
+}
+a.ligne-action:hover .ligne-action__titre {
+  color: var(--accent-fort);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ligne-action--entete {
+  font-size: var(--t-xs);
+  color: var(--encre-3);
+  font-weight: 560;
+  border-bottom: 1px solid var(--ligne);
+  padding-top: var(--e-2);
+  padding-bottom: var(--e-2);
+}
+.ligne-action--entete .droite {
+  text-align: right;
+}
+.ligne-action__principal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ligne-action__titre {
+  font-weight: 620;
+  font-size: var(--t-m);
+  line-height: 1.3;
+}
+.ligne-action__resume {
+  color: var(--encre-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ligne-action__meta {
+  display: flex;
+  gap: var(--e-2);
+  color: var(--encre-3);
+  font-size: var(--t-xs);
+  flex-wrap: wrap;
+}
+.ligne-action__client {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ligne-action__client-nom {
+  overflow-wrap: anywhere;
+}
+.ligne-action__montant {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-weight: 620;
+}
+.ligne-action__montant > span:first-child {
+  font-size: var(--t-m);
+}
+.ligne-action__montant .discret {
+  font-weight: 400;
+}
+.ligne-action__echeance {
+  display: flex;
+  flex-direction: column;
+}
+.ligne-action__etat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.file-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1180px) {
+  .ligne-action {
+    grid-template-columns: 44px minmax(0, 1fr) 130px 150px;
+    grid-template-areas:
+      "module principal montant etat"
+      "module client echeance etat";
+  }
+  .ligne-action__module {
+    grid-area: module;
+  }
+  .ligne-action__principal {
+    grid-area: principal;
+  }
+  .ligne-action__client {
+    grid-area: client;
+    flex-direction: row;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .ligne-action__montant {
+    grid-area: montant;
+  }
+  .ligne-action__echeance {
+    grid-area: echeance;
+    align-items: flex-end;
+    text-align: right;
+  }
+  .ligne-action__etat {
+    grid-area: etat;
+  }
+  .ligne-action--entete {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .file-controles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .file-controles__recherche {
+    grid-column: 1 / -1;
+  }
+  .ligne-action {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "module principal principal"
+      "module client montant"
+      "module etat echeance";
+    padding: var(--e-3);
+  }
+  .ligne-action__etat {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .pastille-module {
+    min-height: 44px;
+  }
+  .file-modules {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(-1 * var(--e-3));
+    padding: 0 var(--e-3);
+  }
+}

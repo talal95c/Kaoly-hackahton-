@@ -17,8 +17,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY . .
 COPY --from=web /web/dist ./web/dist
-# Socle de données DuckDB construit à la fabrication de l'image
-RUN mkdir -p var && uv run --no-dev python -m radar.socle.construire
+# Socle DuckDB + détecteurs exécutés à la fabrication de l image : démarrage immédiat
+RUN mkdir -p var && uv run --no-dev python -m radar.registre.execution
 ENV PORT=8000
 EXPOSE 8000
 CMD ["sh", "-c", "uv run --no-dev uvicorn radar.api.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
