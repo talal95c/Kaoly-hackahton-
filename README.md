@@ -68,6 +68,7 @@ flowchart LR
   bruts -->|lecture, normalisation Lyon,<br/>rapprochement Paris–Lyon| socle
   regles["Règles en code pur<br/>grille 2026, contrats, garanties,<br/>fluides, règlement UE 2024/573"]
   subgraph detecteurs["Détecteurs — un dossier par module, découvert par le registre"]
+    m1["M1 Devis le jour même"]
     m2["M2 R404A"]
     m3["M3 Tout facturer"]
     m5["M5 Contrats"]
@@ -82,7 +83,7 @@ flowchart LR
   ia_argumente["gemini-3.8-flash<br/>M2, M5<br/>documents argumentés : modèle fort,<br/>rédigés à l'avance, repli sur le modèle rapide"]
   routeur -->|argumente| ia_argumente
   ia_argumente -->|texte à variables, jamais de chiffre| controleur
-  ia_masse["gemini-3.5-flash-lite<br/>M3, M7<br/>documents courts et nombreux : rapide, peu cher"]
+  ia_masse["gemini-3.5-flash-lite<br/>M1, M3, M7<br/>documents courts et nombreux : rapide, peu cher"]
   routeur -->|masse| ia_masse
   ia_masse -->|texte à variables, jamais de chiffre| controleur
   controleur{"Contrôleur déterministe<br/>tout nombre, date, identifiant<br/>doit être un fait calculé"}
