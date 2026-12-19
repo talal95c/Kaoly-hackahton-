@@ -369,7 +369,7 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <div ref={hero}>
-          <Gradient variant="silk" colors={GRADIENT_COLORS.blue} dither={0.45} speed={0.8} className="l-hero">
+          <Gradient variant="silk" colors={GRADIENT_COLORS.blue} dither={0} speed={0.8} className="l-hero">
             <motion.div className="l-hero__contenu" style={{ y: heroY, opacity: heroOpacite }}>
               <Apparait>
                 <a className="l-badge" href="#resultats">
