@@ -1,0 +1,234 @@
+.rtm:where(.fui-route-map, .fui-route-map *) {
+  --rtm-accent: #ff6b2c;
+  --rtm-roof: #222222;
+  --rtm-wall: #171717;
+  --rtm-edge: #ffffff;
+  --rtm-dot: #fff3ec;
+  --rtm-lift: 58px;          /* how far a label stands above its place */
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  color: var(--fabric-text);
+  touch-action: pan-y;       /* sideways turns the camera; up and down still scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+[data-theme="light"] .rtm:where(.fui-route-map, .fui-route-map *) {
+  /* light: an architect's white model */
+  --rtm-accent: #e8470b;
+  --rtm-roof: #ffffff;
+  --rtm-wall: #ececec;
+  --rtm-edge: #000000;
+  color: #1c1c1c;
+}
+.rtm[data-dragging]:where(.fui-route-map, .fui-route-map *) { cursor: grabbing; }
+/* picking: a hand over a building; riding, nothing to do */
+.rtm[data-hover]:not([data-dragging]):where(.fui-route-map, .fui-route-map *) { cursor: pointer; }
+.rtm:is([data-phase="ride"], [data-phase="arrive"]):where(.fui-route-map, .fui-route-map *) { cursor: default; }
+
+.rtm-canvas:where(.fui-route-map, .fui-route-map *) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* a label: a thin line up from its place, a mark at the top, the words beside it */
+.rtm-tag:where(.fui-route-map, .fui-route-map *) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--fabric-ease-out);
+}
+.rtm-tag[data-on]:where(.fui-route-map, .fui-route-map *) { opacity: var(--rtm-fade, 1); transition: opacity 0.6s var(--fabric-ease-out) 0.1s; }
+.rtm-tag:where(.fui-route-map, .fui-route-map *)::before {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  bottom: 0;
+  width: 1px;
+  height: calc(var(--rtm-lift) + var(--rtm-push, 0px));
+  background: linear-gradient(to top, color-mix(in srgb, var(--rtm-accent) 25%, transparent), var(--rtm-accent));
+  transform-origin: 50% 100%;
+}
+.rtm-tag[data-on]:where(.fui-route-map, .fui-route-map *)::before { animation: fui-rtm-line 0.6s var(--fabric-ease-out) both; }
+/* the place itself: a small dot on the ground (or the roof) */
+.rtm-tag:where(.fui-route-map, .fui-route-map *)::after {
+  content: "";
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rtm-accent);
+}
+.rtm-tag__mark:where(.fui-route-map, .fui-route-map *) {
+  position: absolute;
+  left: -10px;
+  bottom: calc(var(--rtm-lift) + var(--rtm-push, 0px));
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--rtm-accent);
+}
+/* the start: a dot in the mark; the end: a pin (an open ring on a stem) */
+.rtm-tag__mark:where(.fui-route-map, .fui-route-map *)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--fabric-page);
+}
+.rtm-tag:is(.rtm-tag--to, .rtm-tag--peek):where(.fui-route-map, .fui-route-map *) .rtm-tag__mark::before {
+  width: 8px;
+  height: 8px;
+  margin: -6px 0 0 -4px;
+  box-sizing: border-box;
+  background: none;
+  border: 1.5px solid var(--fabric-page);
+}
+.rtm-tag:is(.rtm-tag--to, .rtm-tag--peek):where(.fui-route-map, .fui-route-map *) .rtm-tag__mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 1.5px;
+  height: 6px;
+  margin-left: -0.75px;
+  background: var(--fabric-page);
+}
+.rtm-tag[data-on]:where(.fui-route-map, .fui-route-map *) .rtm-tag__mark { animation: fui-rtm-mark 0.5s var(--fabric-ease-out) 0.35s both; }
+
+.rtm-tag__text:where(.fui-route-map, .fui-route-map *) {
+  position: absolute;
+  left: 16px;
+  bottom: calc(var(--rtm-lift) + var(--rtm-push, 0px) - 2px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  /* a halo of the page colour, so the words read over the edges */
+  text-shadow: 0 0 3px var(--fabric-page), 0 0 8px var(--fabric-page);
+}
+.rtm-tag__kicker:where(.fui-route-map, .fui-route-map *) {
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rtm-accent);
+}
+.rtm-tag__title:where(.fui-route-map, .fui-route-map *) {
+  font-size: 13.5px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: currentColor;
+}
+.rtm-tag[data-on]:where(.fui-route-map, .fui-route-map *) .rtm-tag__text { animation: fui-rtm-text 0.5s var(--fabric-ease-out) 0.45s both; }
+/* near the right edge: the words on the left of the line */
+.rtm-tag[data-flip]:where(.fui-route-map, .fui-route-map *) .rtm-tag__text { left: auto; right: 16px; align-items: flex-end; text-align: right; }
+
+/* the courier's line: shorter, no mark, the words centred over it (and none of it while there are no words) */
+.rtm-tag--courier:where(.fui-route-map, .fui-route-map *):has(.rtm-tag__title:empty) { display: none; }
+.rtm-tag--courier:where(.fui-route-map, .fui-route-map *) { --rtm-lift: 30px; }
+.rtm-tag--courier:where(.fui-route-map, .fui-route-map *)::after { display: none; }
+.rtm-tag--courier:where(.fui-route-map, .fui-route-map *) .rtm-tag__text { left: 0; transform: translateX(-50%); bottom: calc(var(--rtm-lift) + 3px); }
+.rtm-tag--courier:where(.fui-route-map, .fui-route-map *) .rtm-tag__title { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* interactive: a line along the bottom saying what to do, and then how far there is to go */
+.rtm-status:where(.fui-route-map, .fui-route-map *) {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--fabric-page), 0 0 8px var(--fabric-page);
+  opacity: 0;
+  transition: opacity 0.5s var(--fabric-ease-out);
+}
+.rtm[data-phase]:where(.fui-route-map, .fui-route-map *) .rtm-status { opacity: 1; transition-delay: 0.6s; }
+.rtm-status__kicker:where(.fui-route-map, .fui-route-map *) {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rtm-accent);
+}
+.rtm-status__text:where(.fui-route-map, .fui-route-map *) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* places: Fabric Kit's dropdown menu in the top corner (pushed down a little when narrow, clear of anything
+   centred along the top), coming in once the city's up */
+.rtm:where(.fui-route-map, .fui-route-map *) { container-type: inline-size; }
+.rtm-near:where(.fui-route-map, .fui-route-map *) {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  width: 260px;
+  max-width: calc(100% - 28px);
+  cursor: default;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.5s var(--fabric-ease-out), transform 0.5s var(--fabric-ease-out);
+}
+@container (max-width: 520px) { .rtm-near:where(.fui-route-map, .fui-route-map *) { top: 56px; } }
+.rtm[data-up]:where(.fui-route-map, .fui-route-map *) .rtm-near { opacity: 1; transform: none; }
+.rtm-near:where(.fui-route-map, .fui-route-map *) .dd { width: 100%; }
+.rtm-near:where(.fui-route-map, .fui-route-map *) .dd__who { flex: 1; }
+.rtm-near__icon:where(.fui-route-map, .fui-route-map *) { transition: color 0.25s var(--fabric-ease-out); }
+.rtm-near__icon[data-on]:where(.fui-route-map, .fui-route-map *) { color: var(--rtm-accent); }
+.rtm-near__name:where(.fui-route-map, .fui-route-map *) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: fui-rtm-swap 0.3s var(--fabric-ease-out);
+}
+.rtm-near__meta:where(.fui-route-map, .fui-route-map *) {
+  flex: none;
+  font-size: 12px;
+  color: var(--fabric-text-mid);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: fui-rtm-swap 0.3s var(--fabric-ease-out);
+}
+
+@keyframes fui-rtm-swap { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@keyframes fui-rtm-line { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes fui-rtm-mark {
+  0% { opacity: 0; transform: translateY(6px) scale(0.4); }
+  55% { opacity: 1; transform: translateY(-1px) scale(1.08); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes fui-rtm-text { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rtm-near:where(.fui-route-map, .fui-route-map *) :is(.rtm-near__name, .rtm-near__meta) { animation: none; }
+  .rtm-near:where(.fui-route-map, .fui-route-map *) { transition: none; }
+  .rtm-tag[data-on]:where(.fui-route-map, .fui-route-map *)::before,
+  .rtm-tag[data-on]:where(.fui-route-map, .fui-route-map *) :is(.rtm-tag__mark, .rtm-tag__text) { animation: none; }
+}

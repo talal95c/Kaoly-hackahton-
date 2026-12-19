@@ -1,4 +1,5 @@
 import { Avatar } from "../components/fabricui/avatar";
+import { useCibleDemo } from "../demo/FournisseurDemo";
 import "./profils.css";
 
 const profils = [
@@ -15,7 +16,8 @@ export const accueilTerrain = "/terrain?profil=E085";
 export const fileProfil = adv ? "/radar/actions?site=paris&module=m1" : "/radar/actions";
 
 export function Profils() {
-  return <label className="choix-profil">
+  const cible = useCibleDemo("profil-presidente");
+  return <label className="choix-profil" {...cible}>
     <Avatar name={profil.nom} decorative/>
     <span>{profil.nom}<small>{profil.role}</small></span>
     <b aria-hidden="true">⌄</b>

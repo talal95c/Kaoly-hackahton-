@@ -1,3 +1,5 @@
+import EspaceAssistante from "./assistante/EspaceAssistante";
+import EspacePresidente from "./presidente/EspacePresidente";
 import { Relecture } from "./Relecture";
 import { Folder } from "../components/fabricui/folder";
 import { Navigate } from "react-router-dom";
@@ -43,11 +45,11 @@ function LigneDocument({ document }: { document: DocumentRecent }) {
   );
 }
 
-type Personne = { id: string; nom: string; poste: string };
-type Dossier = Pick<ActionResume, "id" | "titre" | "client_nom" | "montant" | "unite_montant" | "resume" | "module">;
-type Sujet = { module: string; titre: string; conseil: string; dossiers: Dossier[]; total: number; montant: number };
-type Espace = { profil: Personne; equipe: Personne[]; date: string; insights: Sujet[] };
-type Reponse = { texte: string; ia: boolean; brouillon: boolean; destinataire?: string; dossiers: Dossier[]; module?: string; site: string | null };
+export type Personne = { id: string; nom: string; poste: string };
+export type Dossier = Pick<ActionResume, "id" | "titre" | "client_nom" | "montant" | "unite_montant" | "resume" | "module">;
+export type Sujet = { module: string; titre: string; conseil: string; dossiers: Dossier[]; total: number; montant: number };
+export type Espace = { profil: Personne; equipe: Personne[]; date: string; insights: Sujet[] };
+export type Reponse = { texte: string; ia: boolean; brouillon: boolean; destinataire?: string; dossiers: Dossier[]; module?: string; site: string | null };
 type Echange = { question: string; reponse: Reponse };
 const icones: Record<string, NomIcone> = { m7: "horloge", m1: "document", m3: "euro", m5: "relancer" };
 
@@ -59,7 +61,7 @@ function fait(s: Sujet) {
   return [formatMontantCourt(d.montant), s.titre.toLowerCase()];
 }
 
-function Insights({ espace, discuter }: { espace: Espace; discuter: (s: Sujet) => void }) {
+export function Insights({ espace, discuter }: { espace: Espace; discuter: (s: Sujet) => void }) {
   const [message, confirmer] = useState("");
   const [actif, ouvrir] = useState("");
   const [survol, montrer] = useState("");
@@ -101,7 +103,7 @@ function Insights({ espace, discuter }: { espace: Espace; discuter: (s: Sujet) =
   </section>;
 }
 
-function Brouillon({ reponse, equipe }: { reponse: Reponse; equipe: Personne[] }) {
+export function Brouillon({ reponse, equipe }: { reponse: Reponse; equipe: Personne[] }) {
   const [texte, modifier] = useState(reponse.texte);
   const [destinataire, choisir] = useState(reponse.destinataire ?? "");
   const depot = useMutation({mutationFn: () => requete<{id:number}>("/espace/messages", {
@@ -120,7 +122,7 @@ function Brouillon({ reponse, equipe }: { reponse: Reponse; equipe: Personne[] }
   </div>;
 }
 
-function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Personne[]; fermer: () => void }) {
+export function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Personne[]; fermer: () => void }) {
   const mic = useMicrophone();
   const listening = mic.state === "live";
   const waiting = mic.state === "requesting";
@@ -226,10 +228,10 @@ function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Personne[
 }
 
 export default function EspaceRadar() {
-  return terrain ? <Navigate replace to={accueilTerrain}/> : <Bureau/>;
+  return terrain ? <Navigate replace to={accueilTerrain}/> : adv ? <EspaceAssistante/> : direction ? <EspacePresidente/> : <Bureau/>;
 }
 
-function Bureau() {
+export function Bureau() {
   const espace = useQuery({queryKey:["espace",profil.id],queryFn:()=>requete<Espace>("/espace?profil="+profil.id)});
   const [discussion, changer] = useState<{sujet?:Sujet; cle:number}>({cle:0});
   const [recents] = useState(lireDocumentsRecents);
