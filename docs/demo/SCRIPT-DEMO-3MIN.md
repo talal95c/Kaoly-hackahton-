@@ -1,44 +1,33 @@
-# Démo en direct — 3 minutes, cinq chapitres
+# Démo en direct — 3 minutes, dans le produit
 
-URL : https://radar-production-6553515a.up.railway.app. L'ordinateur est projeté, et le téléphone sert pour le technicien (`/terrain`).
-Les flèches ← → du clavier changent de chapitre, et les cinq points en bas d'écran y mènent aussi.
+URL : https://radar-production-6553515a.up.railway.app. L'ordinateur est projeté et sert pour le bureau ; le téléphone sert pour le technicien (`/terrain`).
 
-**Avant de monter sur scène :**
-- cliquer sur « Rejouer la démo » (en bas à droite) : le dossier de l'Hôtel Le Opale revient à son état de départ ;
-- ouvrir une fois `/terrain` sur le téléphone : choisir Maxime Bourgeois, le 3 décembre, puis la carte de l'Hôtel Le Opale.
+## 0:00 – 0:20 · La landing
+Elle présente Radar : ce qu'il trouve, module par module, avec les chiffres calculés en direct par l'API. Puis cliquer sur **Ouvrir Radar**.
 
-## 1. Radar (0:00 – 0:15) · la landing
-Un seul chiffre est affiché : le résultat attendu sur les deux marchés, lu dans l'API (`/api/demo/marches`). « Radar a lu toute l'entreprise. » → **Entrer**.
+## 0:20 – 1:00 · Le bureau, « Aujourd'hui »
+1. Choisir le rôle **ADV**. On voit les actions du jour : un verbe, le pourquoi, l'échéance, et le montant en second.
+2. Ouvrir un devis à envoyer (M1). La fiche montre le calcul, les preuves relues en direct (fichier et ligne), puis le document.
+3. Cliquer sur **Régénérer** : le modèle rédige en direct, et le contrôleur affiche les valeurs vérifiées.
 
-## 2. L'intégration (0:15 – 0:35)
-Les exports, nommés comme chez Brévane : Sellsy, Sage et l'appli terrain à Paris ; EBP et les bons papier à Lyon. Puis le nombre de lignes, de clients et de machines lus. « Radar ne remplace rien, il lit. » Radar demande : *« J'ai fini de lire. Par où commence-t-on ? »* → **Les devis**.
+## 1:00 – 2:00 · Le technicien, puis le bureau en direct
+1. Sur le téléphone, ouvrir `/terrain`, choisir Maxime Bourgeois, le 3 décembre, et la carte de l'Hôtel Le Opale (chambre froide au R404A, 17 ans).
+2. Photographier la plaque, ou toucher « Utiliser une photo de test ».
+3. Dicter le compte rendu, ou toucher « Utiliser une note vocale de test », puis confirmer.
+4. Toucher **« C'est fait, lance le devis »**.
+5. Sur l'ordinateur, sans recharger : la facture et le devis apparaissent en tête d'« Aujourd'hui » pour l'ADV, marqués « depuis le terrain ».
 
-## 3. Le fil d'un devis (0:35 – 1:45)
-1. La citation du commercial (« Nos devis partent en 48 heures. Enfin, c'était le cas. »), puis la réponse de Radar, calculée par M1 : la part des devis partis en deux jours, le délai médian, et la signature quand le devis part vite ou tard.
-2. **Sur le téléphone**, sur la carte de l'Hôtel Le Opale :
-   - dicter le compte rendu, ou toucher « Utiliser une note vocale de test » ;
-   - confirmer ;
-   - toucher **« C'est fait, lance le devis »**.
-3. **Sur l'ordinateur**, sans rien toucher :
-   - la carte arrive dans le fil par le flux du journal, et la frise s'allume (Sur place, Demande) ;
-   - Radar rédige le devis en direct (environ 2 s) ;
-   - ouvrir « D'où ça vient » : prix médian des devis comparables, preuves avec fichier et ligne.
-4. **Valider et envoyer** : la carte passe à « Envoyé aujourd'hui », dans les envoyés de démonstration. Rien n'est parti.
+## 2:00 – 2:40 · Valider
+1. Ouvrir le devis et cliquer sur **Valider et déposer**.
+2. Le document apparaît dans la **Boîte d'envoi** (démonstration : rien ne part réellement).
+3. Passer au rôle **Recouvrement** pour montrer les relances et les avoirs, puis au rôle **Direction** pour montrer toutes les familles.
 
-## 4. Le marché qui vient à nous (1:45 – 2:30)
-L'échéance du R404A (règlement 2024/573) et le parc concerné. Ensuite :
-- « Par où commencer ? » donne les rendez-vous de la semaine sur une machine au R404A, les quartiers les plus denses et les mois creux de l'historique ;
-- « Montre-moi un client » donne la proposition de remplacement, deux créneaux dans le mois le plus creux et le script d'appel ;
-- **Écouter le script d'appel** le fait lire par la voix Gradium. C'est un aperçu, rien n'est appelé.
-
-## 5. Le résumé (2:30 – 3:00)
-- Les deux marchés et leur chiffre.
-- « Pendant cette démo » : ce qui vient d'être fait, lu dans le journal.
-- « Et en lisant, Radar a aussi trouvé… » : les interventions jamais facturées (M3), avec la citation de la présidente.
-- Pour finir : « Le code calcule, l'IA écrit, un contrôleur vérifie, l'humain valide. »
+## 2:40 – 3:00 · La confiance
+- Cliquer sur **Relancer Radar** : toute la chaîne est rejouée sur les fichiers bruts, en environ 5 s.
+- Ouvrir la page **Architecture** : le schéma est généré par le code, et le coût de l'IA est mesuré appel par appel.
+- Conclure : « Le code calcule, l'IA écrit, un contrôleur vérifie, l'humain valide. »
 
 ## Si le direct lâche
-- **Pas de réseau sur le téléphone** : sur l'ordinateur, au chapitre 3, cliquer sur « Ouvrir la vue du technicien dans une fenêtre mobile » et faire le geste depuis cette fenêtre.
-- **Pas de micro** : « Utiliser une note vocale de test » passe par la vraie transcription. « Utiliser une photo de test » passe par la vraie lecture de plaque.
-- **Le modèle ne répond pas** : la carte garde le texte préparé par le code et le dit.
-- Entre deux répétitions, cliquer sur « Rejouer la démo ».
+- **Pas de micro ou pas de réseau sur le téléphone** : utiliser la note vocale de test et la photo de test, qui passent par le vrai traitement.
+- **Pas de téléphone** : ouvrir `/terrain` dans un second onglet, en vue mobile.
+- **Pour repartir de zéro entre deux répétitions** : `POST /api/demo/rejouer` ; chaque redéploiement repart aussi d'un journal vide.
