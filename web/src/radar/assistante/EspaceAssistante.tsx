@@ -89,7 +89,8 @@ function MessageBrief({ q, d }: { q: UseQueryResult<Espace>; d?: DossierDevis })
     );
   const sujets = q.data.insights.filter((s) => s.total > 0);
   const prenom = q.data.profil.nom.split(" ")[0];
-  const premiers = sujets.flatMap((s) => s.dossiers.slice(0, 2)).slice(0, 3);
+  // Un dossier par sujet : la réponse sur les devis détaillera les suivants.
+  const premiers = sujets.flatMap((s) => s.dossiers.slice(0, 1));
   return (
     <MessageDara>
       <p>Bonjour {prenom}. Voici votre matinée.</p>
@@ -128,10 +129,10 @@ function MessagePriorites({ d, sujet }: { d: DossierDevis; sujet?: Sujet }) {
   return (
     <MessageDara>
       <p>
-        Ceux-ci d'abord : ce sont les plus gros. Et le temps compte : un devis met en ce moment {nombre(m.delai_median_envoi_jours)} jours à partir ; envoyé
+        Après celui de ce matin, ceux-ci : ce sont les plus gros. Et le temps compte : un devis met en ce moment {nombre(m.delai_median_envoi_jours)} jours à partir ; envoyé
         sous deux jours, il est signé {nombre(m.signature_rapide_pct, 1)} % du temps, contre {nombre(m.signature_lente_pct, 1)} % au-delà.
       </p>
-      {sujet && sujet.dossiers.length > 0 && <ListeDossiers dossiers={sujet.dossiers.slice(0, 3)} />}
+      {sujet && sujet.dossiers.length > 1 && <ListeDossiers dossiers={sujet.dossiers.slice(1, 4)} />}
       {sujet && sujet.total > 0 && (
         <Link className="da-tout" to="/radar/actions?site=paris&module=m1&statut=a_valider">
           Voir les {formatNombre(sujet.total)} devis à traiter

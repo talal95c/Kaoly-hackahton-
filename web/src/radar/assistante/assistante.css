@@ -465,7 +465,7 @@
 .da-puce-terrain strong { font-size: 12.5px; font-weight: 600; }
 .da-puce-terrain small { font-size: 11px; color: rgb(255 255 255 / 0.55); }
 .da-puce-terrain__point {
-  position: absolute; left: 26px; top: 4px; width: 8px; height: 8px; border-radius: 50%;
+  position: absolute; left: 24px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%;
   background: #f3c581; box-shadow: 0 0 0 2px #0c0d10;
 }
 .da-puce-terrain__point[data-fini] { background: #7cf2b0; }
