@@ -9,20 +9,16 @@ REDACTION = ConsigneRedaction(
         "courrier factuel adressé au service comptabilité fournisseurs ; ou `independant` : courrier cordial adressé au gérant. "
         "Utilise la variable {{salutation}} en ouverture et reprends {{paragraphe_motif}} tel quel (il porte les montants). "
         "Indique le numéro de facture, sa date, son échéance, le montant restant dû et le retard en jours. "
-        "Rappelle obligatoirement les pénalités de retard (taux : {{multiple_taux_legal}} fois le taux d'intérêt légal) et "
-        "l'indemnité forfaitaire de recouvrement de {{montant_indemnite_recouvrement}} ({{references_legales}}). "
-        "Si le fait `type_cas` vaut `avoir`, ne réclame pas le règlement : annonce l'avoir. Aucune menace, aucun délai inventé."
+        "Pour une relance, reprends {{bloc_mentions_legales}} (pénalités de retard et indemnité forfaitaire de recouvrement). "
+        "Si le fait `type_cas` vaut `avoir`, annonce l'avoir, ne parle ni de retard, ni de pénalités, ni d'indemnité ; ne réclame que le solde éventuel. Reprends {{bloc_retard}} et {{bloc_mentions_legales}} tels quels (vides pour un avoir). Aucune menace, aucun délai inventé."
     ),
     gabarit_objet="Facture {{numero_facture}} — {{objet_courrier}}",
     gabarit_corps=(
         "{{salutation}}\n\n"
         "{{paragraphe_motif}}\n\n"
-        "Facture {{numero_facture}} du {{date_facture}}, échue le {{date_echeance}} ({{jours_retard}} jours de retard) : "
-        "{{montant_ttc}} TTC.\n\n"
+        "{{bloc_retard}}"
         "{{phrase_cloture}}\n\n"
-        "Rappel : tout retard de paiement entraîne des pénalités de retard, au taux de {{multiple_taux_legal}} fois le taux "
-        "d'intérêt légal, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de {{montant_indemnite_recouvrement}} "
-        "({{references_legales}}).\n\n"
+        "{{bloc_mentions_legales}}"
         "Cordialement,\n{{agence}}"
     ),
 )

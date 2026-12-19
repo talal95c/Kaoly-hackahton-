@@ -8,7 +8,14 @@ from radar.modules.m7_recouvrement import indicateurs
 def test_actions_et_montant(con):
     n, total = con.execute("SELECT count(*), sum(montant) FROM actions WHERE module = 'm7'").fetchone()
     assert n == 978
-    assert round(total) == 804455
+    # 804 455 € TTC = factures en retard jamais relancées (indicateur). Le montant des actions est plus bas : pour un avoir,
+    # le montant est le reliquat à encaisser (facture moins avoir, jamais encaissé), pas le TTC complet de la facture.
+    ref = con.execute(
+        "SELECT sum(montant_ttc) FROM factures WHERE date_reglement IS NULL AND date_echeance < date '2026-12-01' AND coalesce(nb_relances,0)=0"
+    ).fetchall()[0][0]
+    assert round(ref) == 804455
+    avoirs = con.execute("SELECT sum(coalesce(json_extract(json, '$.faits.montant_avoir_ttc')::DOUBLE, 0)) FROM actions WHERE module='m7'").fetchall()[0][0]
+    assert round(total + avoirs, 2) == round(ref, 2)
 
 
 def test_avoirs_et_relances(con):
@@ -23,9 +30,8 @@ def test_indicateurs(con, date_ref):
     assert round(ind["reste_plus_180j"] / 1e3) == 715
     assert ind["jamais_relancees"] == 978
     assert round(ind["montant_jamais_relancees"]) == 804455
-    # ECART: référence ≈ 72 jours, obtenu 47,7 (moyenne de date de règlement − date de facture, factures réglées). Aucune variante
-    # testée (par client, depuis l'échéance, chaînes seules ≈ 102) ne donne 72 ; les médianes 102 / 35 sont retrouvées exactement.
-    assert round(ind["delai_paiement_moyen"]) == 48
+    assert round(ind["dso"]) == 72  # référence ≈ 72 : encours ÷ facturé TTC sur douze mois × 365
+    assert round(ind["delai_paiement_moyen"]) == 48  # délai moyen des seules factures réglées (47,7 jours)
     assert ind["delai_median_chaines"] == 102
     assert ind["delai_median_independants"] == 35
 
@@ -68,3 +74,18 @@ def test_gabarit_de_secours_passe_le_controleur(con):
         f = json.loads(brut)["faits"]
         objet, corps = remplir(REDACTION.gabarit_objet, f), remplir(REDACTION.gabarit_corps, f)
         assert controler(objet, corps, f).conforme, (objet, corps)
+
+
+def test_lettre_d_avoir_sans_penalites(con):
+    from radar.formats import remplir
+    from radar.modules.m7_recouvrement import REDACTION
+
+    n = 0
+    for (brut,) in con.execute("SELECT json FROM actions WHERE type_action = 'avoir_a_emettre' AND module = 'm7'").fetchall():
+        f = json.loads(brut)["faits"]
+        corps = remplir(REDACTION.gabarit_corps, f)
+        n += 1
+        assert "pénalités" not in corps and "indemnité" not in corps and "jours de retard" not in corps
+        assert "avoir" in corps
+        assert ("reste à régler" in corps) == (f["montant_reliquat_ttc"] > 0)
+    assert n > 0
