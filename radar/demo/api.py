@@ -133,7 +133,7 @@ def devis(requete: Request) -> dict:
     etapes, devis_id, facture_id = _etapes(e.journal, DEMO_PLANIF)
     gestes = [g for g in e.journal.evenements(type="geste_terrain") if g.donnees.get("planif_id") == DEMO_PLANIF]
     dit = next((g.donnees.get("note") or g.donnees.get("transcription") for g in reversed(gestes) if g.donnees.get("note") or g.donnees.get("transcription")), None)
-    metier = cur.execute("SELECT metier FROM salaries WHERE matricule = ?", [DEMO_TECHNICIEN]).fetchall()
+    metier = cur.execute("SELECT poste FROM salaries WHERE matricule = ?", [DEMO_TECHNICIEN]).fetchall()
     evenement = None
     if gestes:
         evenement = {
