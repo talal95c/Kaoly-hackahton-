@@ -27,44 +27,61 @@ def schema_execution() -> str:
     mods = list(modules().values())
     tables = sorted({t for m in mods for t in m.manifeste.lit})
     niveaux = sorted({m.manifeste.niveau_redaction for m in mods})
+    try:
+        from radar.terrain import ia as terrain_ia
+
+        vision, transcription = terrain_ia.MODELE_VISION, terrain_ia.MODELE_TRANSCRIPTION
+        synthese = "Gradium (voix française)"
+    except ImportError:
+        vision = transcription = synthese = None
     l = ["flowchart LR"]
     l.append('  bruts[("20 exports bruts<br/>Paris : Sellsy, Sage, appli terrain<br/>Lyon : EBP, bons papier")]')
-    l.append('  subgraph socle["Socle DuckDB — chaque ligne garde son fichier et son numéro de ligne"]')
-    for t in tables:
-        l.append(f"    t_{_id(t)}[{t}]")
-    l.append("  end")
-    l.append("  bruts -->|lecture, normalisation Lyon, rapprochement| socle")
-    l.append('  subgraph detecteurs["Détecteurs — code pur, testé sur les valeurs de référence"]')
+    l.append(
+        f'  socle[("Socle DuckDB<br/>{len(tables)} tables lues par les modules :<br/>{", ".join(tables)}'
+        '<br/>chaque ligne garde fichier et n° de ligne")]'
+    )
+    l.append("  bruts -->|lecture, normalisation Lyon,<br/>rapprochement Paris–Lyon| socle")
+    l.append('  regles["Règles en code pur<br/>grille 2026, contrats, garanties,<br/>fluides, règlement UE 2024/573"]')
+    l.append('  subgraph detecteurs["Détecteurs — un dossier par module, découvert par le registre"]')
     for m in mods:
         l.append(f'    {m.manifeste.id}["{m.manifeste.code} {m.manifeste.nom}"]')
     l.append("  end")
-    for m in mods:
-        for t in m.manifeste.lit:
-            l.append(f"  t_{_id(t)} --> {m.manifeste.id}")
-    l.append('  actions["Actions chiffrées<br/>montant, calcul, preuves, faits typés"]')
-    for m in mods:
-        l.append(f"  {m.manifeste.id} --> actions")
+    l.append("  socle --> detecteurs")
+    l.append("  regles --> detecteurs")
+    l.append('  actions["Actions chiffrées<br/>montant, détail du calcul,<br/>preuves, faits typés"]')
+    l.append("  detecteurs --> actions")
     l.append('  routeur{"Routeur de modèles<br/>niveau déclaré par le manifeste"}')
     l.append("  actions --> routeur")
     for n in niveaux:
         qui = ", ".join(m.manifeste.code for m in mods if m.manifeste.niveau_redaction == n)
-        pourquoi = "documents courts et nombreux : rapide, peu cher" if n == "masse" else "documents argumentés : modèle fort"
+        pourquoi = "documents courts et nombreux : rapide, peu cher" if n == "masse" else "documents argumentés : modèle fort,<br/>rédigés à l'avance, repli sur le modèle rapide"
         l.append(f'  ia_{n}["{config.MODELES[n]}<br/>{qui}<br/>{pourquoi}"]')
         l.append(f"  routeur -->|{n}| ia_{n}")
-        l.append(f"  ia_{n} -->|texte avec variables| controleur")
+        l.append(f"  ia_{n} -->|texte à variables, jamais de chiffre| controleur")
     l.append('  controleur{"Contrôleur déterministe<br/>tout nombre, date, identifiant<br/>doit être un fait calculé"}')
     l.append("  controleur -->|rejet : nouvelle rédaction| routeur")
     l.append('  gabarit["Gabarit de secours<br/>affiché comme tel"]')
     l.append("  controleur -->|deux rejets, quota ou plafond| gabarit")
-    l.append('  journal[("Journal en ajout seul<br/>SQLite")]')
+    l.append('  journal[("Journal en ajout seul<br/>SQLite : UPDATE et DELETE refusés")]')
     l.append("  controleur -->|conforme| journal")
     l.append("  gabarit --> journal")
-    l.append('  humain(["Validation humaine<br/>valider, modifier, ignorer"])')
-    l.append("  journal --> file[File d'actions] --> humain --> journal")
-    l.append("  journal --> totaux[Totaux de la file<br/>par module et par statut]")
-    l.append("  journal --> boite[Boîte d'envoi de démonstration]")
-    l.append("  journal --> fil[Fil du technicien]")
-    l.append("  fil -->|gestes de terrain| journal")
+    l.append('  bureau(["Bureau : file d\'actions, preuves relues en direct,<br/>valider, modifier, ignorer"])')
+    l.append("  journal <--> bureau")
+    l.append('  boite["Boîte d\'envoi de démonstration<br/>rien n\'est envoyé"]')
+    l.append("  bureau -->|valider| boite")
+    if vision:
+        l.append('  subgraph terrain["Version technicien — téléphone"]')
+        l.append('    fil["Fil du jour<br/>signaux R404A, garantie, contrôle,<br/>pièces à emporter"]')
+        l.append(f'    plaque["Photo de la plaque<br/>{vision} (vision)"]')
+        l.append(f'    dictee["Dictée du compte rendu<br/>{transcription} (transcription + extraction)"]')
+        l.append(f'    voix["Radar parle<br/>{synthese}"]')
+        l.append("  end")
+        l.append("  socle --> fil")
+        l.append("  fil --> voix")
+        l.append('  catalogue{"Validation par le code<br/>référence au catalogue, prix du catalogue,<br/>confirmation d\'un geste"}')
+        l.append("  plaque --> catalogue")
+        l.append("  dictee --> catalogue")
+        l.append("  catalogue -->|geste : action M3, M1/M2| journal")
     return "\n".join(l)
 
 
@@ -100,8 +117,13 @@ def schema_construction() -> str:
     l.append("  ci -->|rouge : retour à l'auteur| agents")
     l.append('  prod[("Railway — une image, une origine<br/>socle construit à la fabrication")]')
     l.append("  ci -->|verte : fusion| prod")
+    l.append('  relecteur{"Relecteur en contexte neuf<br/>lecture seule : constats, jamais de correction"}')
+    l.append("  agents -->|PR| relecteur")
+    l.append("  relecteur -->|constats : l\'auteur corrige| agents")
     l.append('  demo["Vérificateur de démo<br/>navigateur sur l\'URL publique"]')
     l.append("  prod --> demo --> orch")
+    l.append('  registre[("orchestration/registre-construction.jsonl<br/>une ligne par exécution de sous-agent")]')
+    l.append("  agents -.-> registre")
     return "\n".join(l)
 
 

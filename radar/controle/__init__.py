@@ -23,6 +23,7 @@ _IDENTIFIANT = re.compile(r"\b[A-Z]{2,}[A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b\d{3}LY\d{4}
 _VARIABLE = re.compile(r"\{\{[^}]*\}\}")
 # Ce qui contient des chiffres sans être un nombre : noms de fluides, CO2, ordinal « 1er ».
 _NEUTRES = re.compile(r"\bR\d{2,4}[A-Za-z]?\b|\bCO2\b|\b1er\b")
+_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}")
 FAIT_LONG = 40  # caractères : au-delà, un fait textuel n'autorise que des citations exactes
 
 
@@ -41,7 +42,11 @@ def controler(objet: str, corps: str, faits: dict[str, Valeur]) -> Controle:
     for cle, valeur in faits.items():
         if valeur is None:
             continue
-        for forme in {formater_fait(cle, valeur), str(valeur)}:
+        formes = {formater_fait(cle, valeur)}
+        # La forme brute d'une date ISO (2026-12-03) n'est pas une forme d'écriture : elle autoriserait 12, 3…
+        if not (isinstance(valeur, str) and _ISO.match(valeur)):
+            formes.add(str(valeur))
+        for forme in formes:
             identifiants_ok.update(_IDENTIFIANT.findall(forme))
             # Citation exacte d'un fait long : retirée du texte avant le contrôle des nombres.
             if len(forme) > FAIT_LONG:
