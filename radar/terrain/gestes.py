@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from radar.api import schemas as s
 from radar.contrats import Action, ConsigneRedaction, LigneCalcul, Preuve
-from radar.formats import date_fr, euros, nombre, remplir
+from radar.formats import date_fr, euros, nombre, remplir, type_en
 from radar.journal import Journal
 from radar.modules.m3_facturation import REDACTION as REDACTION_M3
 from radar.modules.m3_facturation.detecteur import AGENCES, SOURCES, TYPES
@@ -158,7 +158,7 @@ def _action_facture(cur, v: dict, ident: str, type_facture: str, formule: str, p
             "client_id": v["client_ref"],
             "agence": AGENCES[site],
             "type_intervention": libelle_type,
-            "materiel": " ".join(x for x in (v["type_equipement"], v["marque"]) if x) or (v["equipement_id"] or "the equipment"),
+            "materiel": " ".join(x for x in (type_en(v["type_equipement"]), v["marque"]) if x) or (v["equipement_id"] or "the equipment"),
             "technicien": tech,
             "compte_rendu_technicien": note,
             "heures_main_oeuvre": calcul.main_oeuvre_h or None,
@@ -209,7 +209,7 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
     age = fil.age_ans(m, jour)
     site = regles.site_agence(v["agence"])
     nom = v["client_nom"] or v["p_client_nom"] or v["client_ref"]
-    materiel = (v["type_equipement"] or "machine").lower()
+    materiel = (type_en(v["type_equipement"]) or "machine").lower()
     preuves = [_preuve_planif(v)]
     if v.get("m_fichier"):
         preuves.append(

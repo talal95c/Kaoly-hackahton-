@@ -218,7 +218,7 @@ export function Montant({ valeur, unite, arrondi, className }: { valeur: number 
   return (
     <span className={classes("num", className)} style={{ whiteSpace: "nowrap" }}>
       {arrondi ? formatMontantArrondi(valeur) : formatMontant(valeur)}
-      {unite ? <span className="discret petit"> {unite}</span> : null}
+      {unite ? <span className="discret petit"> {unite === "HT" ? "excl. VAT" : unite === "TTC" ? "incl. VAT" : unite}</span> : null}
     </span>
   );
 }
