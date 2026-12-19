@@ -152,3 +152,5 @@ export const millions = (v: number | null | undefined) =>
 export const dateLongue = (iso: string | null | undefined) =>
   iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "—";
 export const heure = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+export const minusculeInitiale = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);

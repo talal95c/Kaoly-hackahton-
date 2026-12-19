@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { dateLongue, euros, nombre, useR404A } from "./api";
+import { dateLongue, euros, nombre, useR404A , minusculeInitiale } from "./api";
 import { Carte, Chargement, CitationEntretien, Erreur, MessageRadar, Provenance } from "./ui";
 
 export default function Chapitre4({ suivant }: { suivant: (n: number) => void }) {
@@ -90,7 +90,7 @@ export default function Chapitre4({ suivant }: { suivant: (n: number) => void })
             ))}
             {data.tournees.exemples.map((t, i) => (
               <span key={i}>
-                {dateLongue(t.date)} : {t.client_nom}, {t.machine.toLowerCase()}
+                {dateLongue(t.date)} : {t.client_nom}, {minusculeInitiale(t.machine)}
                 {t.technicien ? ` (${t.technicien})` : ""}
               </span>
             ))}
@@ -108,7 +108,7 @@ export default function Chapitre4({ suivant }: { suivant: (n: number) => void })
         <>
           <MessageRadar>
             <p>
-              {p.client_nom} : {p.machine.toLowerCase()}, {nombre(p.pannes_24_mois)} pannes en deux ans. {p.visite ?? ""}
+              {p.client_nom} : {minusculeInitiale(p.machine)}, {nombre(p.pannes_24_mois)} pannes en deux ans. {p.visite ?? ""}
             </p>
           </MessageRadar>
           <Carte

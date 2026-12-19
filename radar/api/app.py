@@ -538,6 +538,9 @@ if config.DOSSIER_WEB.exists():
     def front(chemin: str):
         if chemin.startswith("api/"):
             raise HTTPException(404, "Route inconnue.")
+        # Chapitre 1 de la démo : la landing est la porte d'entrée du site.
+        if chemin == "" and (config.DOSSIER_WEB / "landing.html").is_file():
+            return FileResponse(config.DOSSIER_WEB / "landing.html")
         fichier = config.DOSSIER_WEB / chemin
         if chemin and fichier.is_file() and config.DOSSIER_WEB in fichier.resolve().parents:
             return FileResponse(fichier)

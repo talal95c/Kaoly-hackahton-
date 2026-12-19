@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ActionDetail } from "../../api/modeles";
-import { dateLongue, envoyer, euros, heure, nombre, useDossierDevis, useFluxDemo } from "./api";
+import { dateLongue, envoyer, euros, heure, nombre, useDossierDevis, useFluxDemo , minusculeInitiale } from "./api";
 import { Carte, Chargement, CitationEntretien, Erreur, MessageRadar, Provenance } from "./ui";
 
 async function lireAction(id: string): Promise<ActionDetail> {
@@ -91,7 +91,7 @@ export default function Chapitre3({ suivant }: { suivant: (n: number) => void })
       <MessageRadar>
         <p>
           Suivons un dossier réel. Le {dateLongue(d.date)}, {d.technicien_nom} est chez {d.client_nom} pour la{" "}
-          {d.machine.toLowerCase()} {d.machine_id}
+          {minusculeInitiale(d.machine)} {d.machine_id}
           {d.fluide ? `, au ${d.fluide}` : ""}
           {d.age_ans != null ? `, ${nombre(d.age_ans)} ans` : ""}. Dès qu'il demande le devis sur son téléphone, il arrive ici.
         </p>

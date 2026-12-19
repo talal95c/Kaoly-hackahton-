@@ -20,7 +20,7 @@ export const CHAPITRES = [
   { n: 5, titre: "Le résumé" },
 ] as const;
 
-const LANDING = "/landing.html";
+const LANDING = "/";
 
 export default function Demo() {
   const { chapitre } = useParams();
