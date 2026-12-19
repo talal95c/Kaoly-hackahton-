@@ -9,9 +9,9 @@ export interface Role {
 }
 
 export const ROLES: Role[] = [
-  { id: "direction", nom: "Direction", modules: null },
-  { id: "adv", nom: "ADV", modules: ["m1", "m2", "m3", "m5"] },
-  { id: "recouvrement", nom: "Recouvrement", modules: ["m7", "m3"] },
+  { id: "direction", nom: "Management", modules: null },
+  { id: "adv", nom: "Sales admin", modules: ["m1", "m2", "m3", "m5"] },
+  { id: "recouvrement", nom: "Collections", modules: ["m7", "m3"] },
 ];
 
 /** Les deux familles de « Aujourd’hui ». */

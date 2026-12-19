@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 async function lire<T>(chemin: string): Promise<T> {
   const r = await fetch(chemin);
   if (!r.ok) {
-    let detail = `Erreur ${r.status}`;
+    let detail = `Error ${r.status}`;
     try {
       detail = (await r.json()).detail ?? detail;
     } catch {
@@ -23,7 +23,7 @@ export async function envoyer<T>(chemin: string, corps?: unknown): Promise<T> {
     body: corps === undefined ? undefined : JSON.stringify(corps),
   });
   if (!r.ok) {
-    let detail = `Erreur ${r.status}`;
+    let detail = `Error ${r.status}`;
     try {
       detail = (await r.json()).detail ?? detail;
     } catch {
@@ -204,13 +204,13 @@ export function useFluxDemo(surEvenement?: Ecouteur) {
 
 export function ilYa(iso: string): string {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 45) return "à l'instant";
+  if (s < 45) return "just now";
   const m = Math.round(s / 60);
-  if (m < 60) return `il y a ${m} min`;
+  if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
-  if (h < 24) return `il y a ${h} h`;
+  if (h < 24) return `${h} h ago`;
   const j = Math.round(h / 24);
-  return `il y a ${j} jour${j > 1 ? "s" : ""}`;
+  return `${j} day${j > 1 ? "s" : ""} ago`;
 }
 
 export type Echelle = {
@@ -245,17 +245,17 @@ export type EvenementTerrain = {
 
 export const grandMontant = (v: number) =>
   v >= 1e9
-    ? `${(v / 1e9).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u202fMd€`
-    : `${(v / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: v >= 1e8 ? 0 : 1 })}\u202fM€`;
+    ? `${(v / 1e9).toLocaleString("en-GB", { maximumFractionDigits: 1 })}\u202fbn€`
+    : `${(v / 1e6).toLocaleString("en-GB", { maximumFractionDigits: v >= 1e8 ? 0 : 1 })}\u202fM€`;
 
 export const nombre = (v: number | null | undefined, decimales = 0) =>
-  v == null ? "—" : v.toLocaleString("fr-FR", { maximumFractionDigits: decimales, minimumFractionDigits: 0 });
+  v == null ? "—" : v.toLocaleString("en-GB", { maximumFractionDigits: decimales, minimumFractionDigits: 0 });
 export const euros = (v: number | null | undefined) =>
-  v == null ? "—" : v.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  v == null ? "—" : v.toLocaleString("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 export const millions = (v: number | null | undefined) =>
-  v == null ? "—" : `${(v / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} M€`;
+  v == null ? "—" : `${(v / 1_000_000).toLocaleString("en-GB", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} M€`;
 export const dateLongue = (iso: string | null | undefined) =>
-  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "—";
-export const heure = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : "—";
+export const heure = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 export const minusculeInitiale = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);

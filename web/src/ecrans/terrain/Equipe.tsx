@@ -15,14 +15,14 @@ import { MessageErreur } from "./outils";
 const normaliser = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 type Jour = Technicien["planning"][number];
 export const total = (j: Jour) => j.en_cours + j.en_attente + j.planifiees;
-const filtres = ["Toute l’équipe", "En cours", "Pièce attendue", "Astreinte", "Sans mission"] as const;
+const filtres = ["Whole team", "In progress", "Awaiting part", "On call", "No jobs"] as const;
 type Filtre = typeof filtres[number];
 
 function cible(t: Technicien, filtre: Filtre) {
   const jours = t.planning;
-  if (filtre === "Astreinte") return jours.find(j => j.astreinte);
-  if (filtre === "Pièce attendue") return jours.find(j => j.en_attente);
-  if (filtre === "En cours") return jours.find(j => j.en_cours);
+  if (filtre === "On call") return jours.find(j => j.astreinte);
+  if (filtre === "Awaiting part") return jours.find(j => j.en_attente);
+  if (filtre === "In progress") return jours.find(j => j.en_cours);
   return jours.find(j => j.en_cours) ?? jours.find(total) ?? jours[0];
 }
 
@@ -50,7 +50,7 @@ export function Identite({ t, grand }: { t: Technicien; grand?: boolean }) {
       </span>
     ) : <Avatar name={t.prenom + " " + t.nom} decorative size={grand ? "lg" : "md"} />}
     <span><strong>{t.prenom} {t.nom}</strong>
-      <small>{libelleSite(t.site)} · {t.metier?.replace(/^Technicien /, "").replace(/^./, c => c.toUpperCase()) ?? "Technicien"}</small>
+      <small>{libelleSite(t.site)} · {t.metier?.replace(/^Technicien /, "").replace(/^./, c => c.toUpperCase()) ?? "Technician"}</small>
     </span>
   </span>;
 }
@@ -60,7 +60,7 @@ const profilsParPage = 6;
 export function useFiltresEquipe() {
   const [recherche, chercher] = useState("");
   const [site, agence] = useState("");
-  const [filtre, filtrer] = useState<Filtre>("Toute l’équipe");
+  const [filtre, filtrer] = useState<Filtre>("Whole team");
   const [page, aller] = useState(0);
   return {
     recherche, site, filtre, page, aller,
@@ -83,7 +83,7 @@ export function Equipe({ ouvrir, choix }: {
     normaliser([t.prenom,t.nom,t.site,t.metier,t.id].join(" ")).includes(q));
   const jours = requete.data[0]?.planning ?? [];
   const groupes = filtres.map(label => ({
-    label, membres: equipe.filter(t => label === "Toute l’équipe" || (label === "Sans mission" ? !t.interventions_semaine : cible(t,label)))
+    label, membres: equipe.filter(t => label === "Whole team" || (label === "No jobs" ? !t.interventions_semaine : cible(t,label)))
   }));
   const liste = groupes.find(g => g.label === filtre)!.membres;
   const pages = Math.ceil(liste.length / profilsParPage);
@@ -94,11 +94,11 @@ export function Equipe({ ouvrir, choix }: {
   };
   return <section className="equipe">
     <div className="equipe-titre">
-      <div><h1>Équipe terrain</h1>
-        {jours.length > 0 && <p>Du {formatJourCourt(jours[0].date)} au {formatJour(jours[jours.length-1].date)} {jours[0].date.slice(0,4)}</p>}
+      <div><h1>Field team</h1>
+        {jours.length > 0 && <p>{formatJourCourt(jours[0].date)} to {formatJour(jours[jours.length-1].date)} {jours[0].date.slice(0,4)}</p>}
       </div>
-      <Segmented aria-label="Agence" className="agences" value={site || "tous"}
-        options={[{value:"tous",label:"Toutes"}, {value:"paris",label:"Paris"}, {value:"lyon",label:"Lyon"}]}
+      <Segmented aria-label="Branch" className="agences" value={site || "tous"}
+        options={[{value:"tous",label:"All"}, {value:"paris",label:"Paris"}, {value:"lyon",label:"Lyon"}]}
         onValueChange={v => agence(v === "tous" ? "" : v)} />
     </div>
     <MotionConfig reducedMotion="user">
@@ -118,10 +118,10 @@ export function Equipe({ ouvrir, choix }: {
       </div>
     </MotionConfig>
     <div className="outils-equipe">
-      <InputGroup><Icone nom="recherche" taille={18}/><InputGroupInput type="search" aria-label="Rechercher un technicien" placeholder="Nom, agence ou métier" value={recherche} onChange={e => chercher(e.target.value)} /></InputGroup>
-      <span role="status">{pluriel(liste.length,"profil")} · {pluriel(liste.reduce((n,t)=>n+t.interventions_semaine,0),"intervention")} sur la semaine</span>
+      <InputGroup><Icone nom="recherche" taille={18}/><InputGroupInput type="search" aria-label="Search technicians" placeholder="Name, branch or trade" value={recherche} onChange={e => chercher(e.target.value)} /></InputGroup>
+      <span role="status">{pluriel(liste.length,"profile")} · {pluriel(liste.reduce((n,t)=>n+t.interventions_semaine,0),"job")} this week</span>
     </div>
-    {!liste.length && <p>Aucun profil ne correspond. <Button variant="ghost" onClick={()=>{chercher("");agence("");filtrer("Toute l’équipe")}}>Effacer les filtres</Button></p>}
+    {!liste.length && <p>No matching profiles. <Button variant="ghost" onClick={()=>{chercher("");agence("");filtrer("Whole team")}}>Clear filters</Button></p>}
     <ul className="annuaire">
       {liste.slice(debut, debut + profilsParPage).map(t => {
         const attente = t.planning.reduce((n,j)=>n+j.en_attente,0);
@@ -132,23 +132,23 @@ export function Equipe({ ouvrir, choix }: {
           </button>
           <div className="semaine">
             {t.planning.map(j => <button key={j.date} data-charge={total(j)>0} onClick={()=>ouvrir(t,j.date)}
-              aria-label={t.prenom+" "+t.nom+", "+formatJour(j.date)+", "+pluriel(total(j),"intervention")+(j.astreinte?", astreinte":"")}>
+              aria-label={t.prenom+" "+t.nom+", "+formatJour(j.date)+", "+pluriel(total(j),"job")+(j.astreinte?", on call":"")}>
               {formatJourCourt(j.date)}<b>{total(j)||"–"}</b>
             </button>)}
           </div>
           <div className="etiquettes">
-            {cours > 0 && <Badge variant="success" dot>{cours} en cours</Badge>}
-            {attente > 0 && <Badge className="piece-terrain" dot>{attente} en attente de pièce</Badge>}
-            {!cours && !attente && <Badge>{t.interventions_semaine ? pluriel(t.interventions_semaine,"intervention") : "Sans mission"}</Badge>}
-            {t.planning.some(j=>j.astreinte) && <Badge variant="outline">Astreinte</Badge>}
+            {cours > 0 && <Badge variant="success" dot>{cours} in progress</Badge>}
+            {attente > 0 && <Badge className="piece-terrain" dot>{attente} awaiting parts</Badge>}
+            {!cours && !attente && <Badge>{t.interventions_semaine ? pluriel(t.interventions_semaine,"job") : "No jobs"}</Badge>}
+            {t.planning.some(j=>j.astreinte) && <Badge variant="outline">On call</Badge>}
           </div>
         </li>;
       })}
     </ul>
-    {pages > 1 && <nav className="pagination-profil" aria-label="Pages de l’équipe">
-      <Button variant="ghost" disabled={page === 0} onClick={() => changerPage(page - 1)}>Précédent</Button>
-      <span aria-live="polite">Page {page + 1} sur {pages}</span>
-      <Button disabled={page + 1 >= pages} onClick={() => changerPage(page + 1)}>Suivant</Button>
+    {pages > 1 && <nav className="pagination-profil" aria-label="Team pages">
+      <Button variant="ghost" disabled={page === 0} onClick={() => changerPage(page - 1)}>Previous</Button>
+      <span aria-live="polite">Page {page + 1} of {pages}</span>
+      <Button disabled={page + 1 >= pages} onClick={() => changerPage(page + 1)}>Next</Button>
     </nav>}
   </section>;
 }

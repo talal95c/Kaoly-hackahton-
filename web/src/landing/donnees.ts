@@ -54,13 +54,13 @@ export function indicateur(modules: ModuleEtat[] | undefined, module: string, cl
   return m?.indicateurs.find((i) => i.cle === cle)?.valeur ?? undefined;
 }
 
-/** Le nom du produit, tel que le public le voit. Les textes de l'API disent encore « Dara ». */
+/** The product name as the public sees it. */
 export const dara = (s: string | null | undefined) => (s ?? "").replace(/Dara/g, "Dara");
 
-const nombreFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-const decimalFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-const euroFmt = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-const euroCourtFmt = new Intl.NumberFormat("fr-FR", {
+const nombreFmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
+const decimalFmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+const euroFmt = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const euroCourtFmt = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "EUR",
   notation: "compact",
@@ -71,10 +71,10 @@ const euroCourtFmt = new Intl.NumberFormat("fr-FR", {
 export const ATTENTE = "—";
 export const nombre = (n?: number | null) => (n == null ? ATTENTE : nombreFmt.format(n));
 export const decimal = (n?: number | null) => (n == null ? ATTENTE : decimalFmt.format(n));
-export const pourcent = (n?: number | null) => (n == null ? ATTENTE : `${decimalFmt.format(n)}\u202f%`);
+export const pourcent = (n?: number | null) => (n == null ? ATTENTE : `${decimalFmt.format(n)}%`);
 export const euros = (n?: number | null) => (n == null ? ATTENTE : euroFmt.format(n));
 export const eurosCourts = (n?: number | null) => (n == null ? ATTENTE : euroCourtFmt.format(n));
 export const dateLongue = (iso?: string | null) =>
   iso
-    ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+    ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
     : ATTENTE;

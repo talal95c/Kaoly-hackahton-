@@ -31,14 +31,14 @@ import {
 } from "../../format";
 import "../fiche-brute/styles.css";
 
-export const ecran: DefinitionEcran = { chemin: "/actions/:id", titre: "Fiche d'action", ordre: 11, navigation: null };
+export const ecran: DefinitionEcran = { chemin: "/actions/:id", titre: "Action details", ordre: 11, navigation: null };
 
 const MESSAGES: Record<VerbeAction, string> = {
-  valider: "Validée : le document est déposé dans la boîte d'envoi de démonstration.",
-  ignorer: "Action ignorée. Elle reste consultable et peut être rétablie.",
-  encaisser: "Marquée encaissée : le compteur est à jour.",
-  retablir: "Action remise à valider.",
-  rediger: "Document régénéré et contrôlé.",
+  valider: "Approved: the document is in the demo outbox.",
+  ignorer: "Action dismissed. You can still view and restore it.",
+  encaisser: "Marked as paid: the counter is up to date.",
+  retablir: "Action moved back to review.",
+  rediger: "Document regenerated and checked.",
 };
 
 const regleLisible = (id: string) => id.split(".").map(texteHumain).join(" › ");
@@ -54,7 +54,7 @@ function useDecider(id: string) {
     decision.mutate(verbe, {
       onSuccess: () => toast(MESSAGES[verbe]),
       onError: (e) => {
-        if (verbe === "rediger") setErreurRedaction(e instanceof ErreurApi && e.statut === 429 ? `Régénération impossible : ${e.message}` : messageErreur(e));
+        if (verbe === "rediger") setErreurRedaction(e instanceof ErreurApi && e.statut === 429 ? `Could not regenerate: ${e.message}` : messageErreur(e));
         toast(messageErreur(e), "erreur");
       },
       onSettled: () => setEnCours(null),
@@ -70,21 +70,21 @@ function BarreDecision({ statut, decider, enCours }: { statut: Statut; decider: 
       {statut === "a_valider" ? (
         <>
           <Bouton variante="principal" grand icone="coche" chargement={enCours === "valider"} disabled={occupe} onClick={() => decider("valider")}>
-            Valider et déposer
+            Approve and send
           </Bouton>
           <Bouton grand icone="ignorer" chargement={enCours === "ignorer"} disabled={occupe} onClick={() => decider("ignorer")}>
-            Ignorer
+            Dismiss
           </Bouton>
         </>
       ) : null}
       {statut === "validee" || statut === "deposee" ? (
         <Bouton variante="succes" grand icone="euro" chargement={enCours === "encaisser"} disabled={occupe} onClick={() => decider("encaisser")}>
-          Marquer encaissé
+          Mark as paid
         </Bouton>
       ) : null}
       {statut !== "a_valider" ? (
         <Bouton grand variante="discret" icone="relancer" chargement={enCours === "retablir"} disabled={occupe} onClick={() => decider("retablir")}>
-          Rétablir à valider
+          Move back to review
         </Bouton>
       ) : null}
     </div>
@@ -100,19 +100,19 @@ function PreuveCarte({ p }: { p: PreuveRelue }) {
       <div className="preuve__tete">
         <span className="preuve__libelle">{p.libelle}</span>
         {p.trouvee ? (
-          <Etiquette ton="succes" pastille titre="La ligne a été relue dans le socle au moment de l'affichage">
-            Relue en direct dans le socle
+          <Etiquette ton="succes" pastille titre="This row was re-read from the source data when the page loaded">
+            Verified live in source data
           </Etiquette>
         ) : (
           <Etiquette ton="alerte" pastille>
-            Introuvable dans le socle
+            Not found in source data
           </Etiquette>
         )}
       </div>
       <p className="preuve__source">
         <Icone nom="document" taille={14} />
         <span className="mono">{p.fichier}</span>
-        {typeof p.ligne === "number" ? <span className="num">ligne {formatNombre(p.ligne)}</span> : null}
+        {typeof p.ligne === "number" ? <span className="num">row {formatNombre(p.ligne)}</span> : null}
         <span className="discret">· {p.cle}</span>
       </p>
       {extrait.length > 0 ? (
@@ -129,11 +129,11 @@ function PreuveCarte({ p }: { p: PreuveRelue }) {
         <>
           <button type="button" className="preuve__deplier" aria-expanded={ouverte} onClick={() => setOuverte((o) => !o)}>
             <Icone nom={ouverte ? "moins" : "plus"} taille={14} />
-            {ouverte ? "Masquer la ligne complète" : `Voir la ligne complète (${pluriel(complete.length, "colonne")})`}
+            {ouverte ? "Hide full row" : `Show full row (${pluriel(complete.length, "column")})`}
           </button>
           {ouverte ? (
             <div className="preuve__complete">
-              <Tableau legende={`Ligne complète de ${p.fichier}`}>
+              <Tableau legende={`Full row from ${p.fichier}`}>
                 <tbody>
                   {complete.map(([cle, valeur]) => (
                     <tr key={cle}>
@@ -165,7 +165,7 @@ function CarteDocument({ detail, decider, enCours, erreurRedaction }: { detail: 
     modifier.mutate(edition, {
       onSuccess: () => {
         setEdition(null);
-        toast("Document enregistré et contrôlé de nouveau.");
+        toast("Document saved and re-checked.");
       },
       onError: (e) => toast(messageErreur(e), "erreur"),
     });
@@ -177,7 +177,7 @@ function CarteDocument({ detail, decider, enCours, erreurRedaction }: { detail: 
       className="carte-document"
       titre={
         <div className="pile" style={{ gap: 2 }}>
-          <h2>{doc ? `${libelleTypeDocument(doc.type_document)} prêt${doc.type_document === "facture" || doc.type_document === "relance" || doc.type_document === "proposition" ? "e" : ""}` : "Document"}</h2>
+          <h2>{doc ? `${libelleTypeDocument(doc.type_document)} ready` : "Document"}</h2>
           {doc ? <OrigineDocument doc={doc} /> : null}
         </div>
       }
@@ -186,11 +186,11 @@ function CarteDocument({ detail, decider, enCours, erreurRedaction }: { detail: 
           <>
             {doc ? (
               <Bouton variante="discret" icone="crayon" onClick={() => setEdition({ objet: doc.objet, corps: doc.corps })} disabled={redaction}>
-                Modifier
+                Edit
               </Bouton>
             ) : null}
             <Bouton icone="ia" chargement={redaction} disabled={enCours !== null && !redaction} onClick={() => decider("rediger")}>
-              {redaction ? "Rédaction en cours…" : doc ? "Régénérer" : "Rédiger"}
+              {redaction ? "Drafting…" : doc ? "Regenerate" : "Draft"}
             </Bouton>
           </>
         )
@@ -203,21 +203,21 @@ function CarteDocument({ detail, decider, enCours, erreurRedaction }: { detail: 
       ) : null}
       {redaction ? (
         <p className="bandeau bandeau--info" role="status">
-          Le modèle rédige le document à partir des faits calculés ; le contrôleur vérifiera chaque nombre avant affichage.
+          The model is drafting the document from the computed facts; every number is checked before it is shown.
         </p>
       ) : null}
       {!doc && !edition ? (
-        <EtatVide titre="Pas encore de document pour cette action" texte="Lancez la rédaction : le modèle écrit, le code contrôle chaque valeur." />
+        <EtatVide titre="No document for this action yet" texte="Start drafting: the model writes, the code checks every value." />
       ) : edition ? (
         <div className="pile">
-          <Champ libelle="Objet" value={edition.objet} onChange={(e) => setEdition({ ...edition, objet: e.target.value })} />
-          <ZoneTexte libelle="Corps du document" rows={14} value={edition.corps} onChange={(e) => setEdition({ ...edition, corps: e.target.value })} />
+          <Champ libelle="Subject" value={edition.objet} onChange={(e) => setEdition({ ...edition, objet: e.target.value })} />
+          <ZoneTexte libelle="Document body" rows={14} value={edition.corps} onChange={(e) => setEdition({ ...edition, corps: e.target.value })} />
           <div className="rang">
             <Bouton variante="principal" icone="coche" chargement={modifier.isPending} disabled={!edition.objet.trim() || !edition.corps.trim()} onClick={enregistrer}>
-              Enregistrer
+              Save
             </Bouton>
             <Bouton variante="discret" onClick={() => setEdition(null)} disabled={modifier.isPending}>
-              Annuler
+              Cancel
             </Bouton>
           </div>
         </div>
@@ -225,11 +225,11 @@ function CarteDocument({ detail, decider, enCours, erreurRedaction }: { detail: 
         <div className={redaction ? "document document--attente" : "document"}>
           {doc.destinataire ? (
             <p className="document__ligne">
-              <span className="discret">À</span> {doc.destinataire}
+              <span className="discret">To</span> {doc.destinataire}
             </p>
           ) : null}
           <p className="document__ligne">
-            <span className="discret">Objet</span> <strong>{doc.objet}</strong>
+            <span className="discret">Subject</span> <strong>{doc.objet}</strong>
           </p>
           <div className="document__corps">{doc.corps}</div>
           <VerdictControle doc={doc} />
@@ -252,16 +252,16 @@ function OrigineDocument({ doc }: { doc: DocumentAction }) {
 
 function VerdictControle({ doc }: { doc: DocumentAction }) {
   const c = doc.controle;
-  if (!c) return <p className="verdict verdict--neutre">Document non contrôlé.</p>;
+  if (!c) return <p className="verdict verdict--neutre">Document not checked.</p>;
   const ecarts = c.ecarts ?? [];
   return (
     <div className={c.conforme ? "verdict verdict--ok" : "verdict verdict--ecart"}>
       <Icone nom={c.conforme ? "coche" : "alerte"} taille={16} />
       <div>
-        <strong>{c.conforme ? "Contrôlé par le code : conforme" : "Contrôlé par le code : écarts trouvés"}</strong>
+        <strong>{c.conforme ? "Checked by code: all values match" : "Checked by code: discrepancies found"}</strong>
         <span>
           {" "}
-          · {pluriel(c.verifies ?? 0, "valeur vérifiée", "valeurs vérifiées")} dans le texte, {ecarts.length === 0 ? "aucun écart" : pluriel(ecarts.length, "écart")}
+          · {pluriel(c.verifies ?? 0, "value checked", "values checked")} in the text, {ecarts.length === 0 ? "no discrepancies" : pluriel(ecarts.length, "discrepancy", "discrepancies")}
         </span>
         {ecarts.length > 0 ? (
           <ul>
@@ -278,12 +278,12 @@ function VerdictControle({ doc }: { doc: DocumentAction }) {
 function UsageDocument({ doc }: { doc: DocumentAction }) {
   if (doc.origine !== "ia" && !(doc.jetons_entree || doc.jetons_sortie)) return null;
   const morceaux = [
-    `${formatNombre(doc.jetons_entree ?? 0)} jetons lus`,
-    `${formatNombre(doc.jetons_sortie ?? 0)} écrits`,
+    `${formatNombre(doc.jetons_entree ?? 0)} tokens in`,
+    `${formatNombre(doc.jetons_sortie ?? 0)} out`,
     formatCout(doc.cout_eur ?? 0),
     doc.duree_ms ? formatDuree(doc.duree_ms) : null,
-    (doc.tentatives ?? 1) > 1 ? pluriel(doc.tentatives ?? 1, "tentative") : null,
-    doc.version_prompt ? `consigne ${doc.version_prompt}` : null,
+    (doc.tentatives ?? 1) > 1 ? pluriel(doc.tentatives ?? 1, "attempt") : null,
+    doc.version_prompt ? `prompt ${doc.version_prompt}` : null,
   ].filter(Boolean);
   return <p className="usage-document num">{morceaux.join(" · ")}</p>;
 }
@@ -307,8 +307,8 @@ function Fiche({ detail }: { detail: ActionDetail }) {
 
   return (
     <div className="page fiche">
-      <nav className="fil-ariane" aria-label="Fil d'Ariane">
-        <Link to="/file">File d'actions</Link> ›{" "}
+      <nav className="fil-ariane" aria-label="Breadcrumb">
+        <Link to="/file">Action queue</Link> ›{" "}
         <Link to={`/file?module=${encodeURIComponent(m.id)}`}>
           {m.code} · {m.nom}
         </Link>
@@ -337,43 +337,43 @@ function Fiche({ detail }: { detail: ActionDetail }) {
               </div>
             ) : null}
             <div>
-              <dt>Échéance</dt>
+              <dt>Due date</dt>
               <dd>
-                {a.echeance ? <DateFr valeur={a.echeance} /> : "Sans échéance"}
+                {a.echeance ? <DateFr valeur={a.echeance} /> : "No due date"}
                 {a.echeance ? <span className={jours !== null && jours < 0 ? "texte-alerte" : "discret"}> · {formatDelai(jours)}</span> : null}
                 {a.echeance_libelle ? <span className="discret petit bloc">{a.echeance_libelle}</span> : null}
               </dd>
             </div>
             <div>
-              <dt>Chance d'aboutir</dt>
+              <dt>Likelihood</dt>
               <dd className="num">{formatPourcent(a.probabilite ?? 1)}</dd>
             </div>
           </dl>
         </div>
         <div className="fiche-montant">
-          <span className="chiffre__libelle">Montant</span>
+          <span className="chiffre__libelle">Amount</span>
           <span className="fiche-montant__valeur num">{formatMontant(a.montant)}</span>
           <span className="petit discret">
-            {a.unite_montant ?? "HT"} · {libelleNature(a.nature_montant)}
+            {a.unite_montant ?? "excl. VAT"} · {libelleNature(a.nature_montant)}
           </span>
           <BarreDecision statut={statut} decider={decider} enCours={enCours} />
         </div>
       </header>
 
       {a.question ? (
-        <section className="question" aria-label="Question avant validation">
+        <section className="question" aria-label="Question before approval">
           <Icone nom="alerte" taille={18} />
           <div className="question__texte">
-            <strong>Une vérification avant de valider</strong>
+            <strong>One check before approving</strong>
             <p>{a.question}</p>
           </div>
           {statut === "a_valider" ? (
             <div className="rang">
               <Bouton variante="principal" disabled={enCours !== null} onClick={() => decider("valider")}>
-                Oui, valider
+                Yes, approve
               </Bouton>
               <Bouton disabled={enCours !== null} onClick={() => decider("ignorer")}>
-                Non, ignorer
+                No, dismiss
               </Bouton>
             </div>
           ) : null}
@@ -382,17 +382,17 @@ function Fiche({ detail }: { detail: ActionDetail }) {
 
       <div className="fiche-grille">
         <div className="pile">
-          <Carte titre="Détail du calcul" serre>
+          <Carte titre="Calculation breakdown" serre>
             {calcul.length === 0 ? (
-              <EtatVide titre="Pas de détail de calcul" texte="Le montant vient directement de la ligne de preuve." />
+              <EtatVide titre="No breakdown" texte="The amount comes straight from the evidence row." />
             ) : (
-              <Tableau legende="Détail du calcul">
+              <Tableau legende="Calculation breakdown">
                 <thead>
                   <tr>
-                    <th>Ligne</th>
-                    <th className="droite">Quantité</th>
-                    <th className="droite">Prix unitaire</th>
-                    <th className="droite">Montant</th>
+                    <th>Item</th>
+                    <th className="droite">Quantity</th>
+                    <th className="droite">Unit price</th>
+                    <th className="droite">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -400,7 +400,7 @@ function Fiche({ detail }: { detail: ActionDetail }) {
                     <tr key={i}>
                       <td>
                         {l.libelle}
-                        {l.source ? <span className="bloc petit discret">Source : {l.source}</span> : null}
+                        {l.source ? <span className="bloc petit discret">Source: {l.source}</span> : null}
                       </td>
                       <td className="droite">{typeof l.quantite === "number" ? `${formatNombre(l.quantite)}${l.unite ? ` ${l.unite}` : ""}` : "—"}</td>
                       <td className="droite">{typeof l.prix_unitaire === "number" ? formatMontant(l.prix_unitaire) : "—"}</td>
@@ -410,7 +410,7 @@ function Fiche({ detail }: { detail: ActionDetail }) {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={3}>Total retenu ({a.unite_montant ?? "HT"})</td>
+                    <td colSpan={3}>Total ({a.unite_montant ?? "excl. VAT"})</td>
                     <td className="droite">
                       <Montant valeur={a.montant} />
                     </td>
@@ -420,9 +420,9 @@ function Fiche({ detail }: { detail: ActionDetail }) {
             )}
           </Carte>
 
-          <Carte titre={`Preuves (${formatNombre(detail.preuves.length)})`} actions={<span className="petit discret">Lignes des fichiers bruts, relues à l'affichage</span>}>
+          <Carte titre={`Evidence (${formatNombre(detail.preuves.length)})`} actions={<span className="petit discret">Rows from the raw files, re-read on load</span>}>
             {detail.preuves.length === 0 ? (
-              <EtatVide titre="Aucune preuve attachée" />
+              <EtatVide titre="No evidence attached" />
             ) : (
               <ul className="preuves">
                 {detail.preuves.map((p, i) => (
@@ -432,16 +432,16 @@ function Fiche({ detail }: { detail: ActionDetail }) {
             )}
           </Carte>
 
-          <Carte titre="Règle appliquée">
+          <Carte titre="Rule applied">
             <div className="pile" style={{ gap: 8 }}>
               <p>{m.regle}</p>
               <p className="petit discret">
-                {m.source_regle ? <>Source : {m.source_regle} · </> : null}
-                Référence <span className="mono" title={a.regle_id}>{regleLisible(a.regle_id)}</span>
+                {m.source_regle ? <>Source: {m.source_regle} · </> : null}
+                Reference <span className="mono" title={a.regle_id}>{regleLisible(a.regle_id)}</span>
               </p>
               {m.entretien ? (
                 <blockquote className="citation">
-                  « {m.entretien.citation} »<span className="bloc petit discret">— {m.entretien.qui}</span>
+                  “{m.entretien.citation}”<span className="bloc petit discret">— {m.entretien.qui}</span>
                 </blockquote>
               ) : null}
             </div>
@@ -450,9 +450,9 @@ function Fiche({ detail }: { detail: ActionDetail }) {
 
         <div className="pile">
           <CarteDocument detail={detail} decider={decider} enCours={enCours} erreurRedaction={erreurRedaction} />
-          <Carte titre="Historique">
+          <Carte titre="History">
             {detail.evenements.length === 0 ? (
-              <EtatVide titre="Aucun événement" />
+              <EtatVide titre="No events yet" />
             ) : (
               <ol className="historique">
                 {[...detail.evenements].reverse().map((e, i) => (
@@ -470,7 +470,7 @@ function Fiche({ detail }: { detail: ActionDetail }) {
               </ol>
             )}
             <p className="petit discret" style={{ marginTop: 12 }}>
-              Rédaction : {libelleNiveau(m.niveau_redaction)}
+              Drafting: {libelleNiveau(m.niveau_redaction)}
             </p>
           </Carte>
         </div>
@@ -493,9 +493,9 @@ export default function FicheAction() {
     return (
       <div className="page">
         <nav className="fil-ariane">
-          <Link to="/file">File d'actions</Link>
+          <Link to="/file">Action queue</Link>
         </nav>
-        <EtatErreur titre="Cette action n'a pas pu être ouverte" erreur={requete.error} onReessayer={() => void requete.refetch()} />
+        <EtatErreur titre="This action could not be opened" erreur={requete.error} onReessayer={() => void requete.refetch()} />
       </div>
     );
   return <Fiche detail={requete.data} />;

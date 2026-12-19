@@ -7,8 +7,8 @@ export function NavigationRadar({ terrain = false, historique = false }: { terra
   return <aside>
     <Link to={individuel ? accueilTerrain : "/radar"}><Icone nom="radar" /> Dara</Link>
     {!individuel && <>
-      <Link to={fileProfil} aria-current={!terrain && !historique}><Icone nom="file" /> À traiter</Link>
-      <Link to="/radar/actions?vue=suivi&statut=en_cours" aria-current={!terrain && historique}><Icone nom="horloge" /> Suivi</Link>
+      <Link to={fileProfil} aria-current={!terrain && !historique}><Icone nom="file" /> To do</Link>
+      <Link to="/radar/actions?vue=suivi&statut=en_cours" aria-current={!terrain && historique}><Icone nom="horloge" /> Tracking</Link>
     </>}
     <Profils/>
   </aside>;

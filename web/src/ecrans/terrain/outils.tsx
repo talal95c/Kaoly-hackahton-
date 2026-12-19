@@ -35,7 +35,7 @@ export function Feuille({ ouverte, onFermer, titre, children }: { ouverte: boole
         <div className="feuille" ref={corps}>
           <div className="feuille__tete">
             <h2>{titre}</h2>
-            <button type="button" className="feuille__fermer" onClick={onFermer} aria-label="Fermer">
+            <button type="button" className="feuille__fermer" onClick={onFermer} aria-label="Close">
               <Icone nom="fermer" taille={22} />
             </button>
           </div>
@@ -64,7 +64,7 @@ export function MessageErreur({ erreur, onReessayer }: { erreur: unknown; onRees
         <span>{typeof erreur === "string" ? erreur : messageErreur(erreur)}</span>
         {onReessayer ? (
           <Bouton grand onClick={onReessayer} icone="relancer">
-            Réessayer
+            Try again
           </Bouton>
         ) : null}
       </div>
@@ -84,10 +84,10 @@ function extension(type: string): string {
 
 function messageMicro(e: unknown): string {
   const nom = e instanceof DOMException ? e.name : "";
-  if (nom === "NotAllowedError" || nom === "SecurityError") return "Le micro est refusé. Autorisez-le dans les réglages du navigateur, ou écrivez le compte rendu.";
-  if (nom === "NotFoundError") return "Aucun micro n'a été trouvé sur cet appareil.";
-  if (nom === "NotReadableError") return "Le micro est déjà utilisé par une autre application.";
-  return "Le micro n'a pas pu démarrer sur cet appareil.";
+  if (nom === "NotAllowedError" || nom === "SecurityError") return "Microphone access was denied. Allow it in your browser settings, or type your report.";
+  if (nom === "NotFoundError") return "No microphone found on this device.";
+  if (nom === "NotReadableError") return "The microphone is already in use by another app.";
+  return "The microphone couldn't start on this device.";
 }
 
 export interface Enregistrement {
@@ -122,7 +122,7 @@ export function useEnregistreur(surFin: (e: Enregistrement) => void) {
   const demarrer = useCallback(async () => {
     setErreur(null);
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setErreur("La dictée demande une connexion sécurisée (HTTPS) et un navigateur récent. Vous pouvez écrire le compte rendu.");
+      setErreur("Dictation needs a secure connection (HTTPS) and a recent browser. You can type your report instead.");
       return;
     }
     setEtat("demande");
@@ -141,7 +141,7 @@ export function useEnregistreur(surFin: (e: Enregistrement) => void) {
         nettoyer();
         setEtat("repos");
         if (audio.size === 0) {
-          setErreur("Aucun son n'a été enregistré. Réessayez en parlant près du téléphone.");
+          setErreur("No sound was recorded. Try again, closer to the phone.");
           return;
         }
         finRef.current({ audio, nomFichier: `compte-rendu.${extension(mime)}` });
@@ -203,14 +203,14 @@ export function useEcouter(planifId: string, technicienId: string) {
       lecteur.onerror = () => {
         liberer();
         setEtat("repos");
-        setErreur("Le son n'a pas pu être lu sur cet appareil.");
+        setErreur("Couldn't play audio on this device.");
       };
       await lecteur.play();
       setEtat("lecture");
     } catch (e) {
       liberer();
       setEtat("repos");
-      setErreur(e instanceof DOMException ? "Touchez de nouveau pour écouter : le téléphone a bloqué la lecture." : messageErreur(e));
+      setErreur(e instanceof DOMException ? "Tap again to listen: the phone blocked playback." : messageErreur(e));
     }
   }, [etat, liberer, planifId, technicienId]);
 

@@ -37,7 +37,7 @@ export function Carte({
               disabled={action.desactive || action.enCours}
               aria-busy={action.enCours || undefined}
             >
-              {action.enCours ? "Un instant…" : action.libelle}
+              {action.enCours ? "One moment…" : action.libelle}
             </button>
           )}
         </div>
@@ -51,7 +51,7 @@ export function CitationEntretien({ c }: { c: Citation | null | undefined }) {
   if (!c) return null;
   return (
     <figure className="demo-citation">
-      <blockquote>« {c.citation} »</blockquote>
+      <blockquote>“{c.citation}”</blockquote>
       <figcaption>
         — {c.qui}, <span className="demo-source">{c.fichier.split("/").pop()}</span>
       </figcaption>
@@ -60,7 +60,7 @@ export function CitationEntretien({ c }: { c: Citation | null | undefined }) {
 }
 
 /** « D'où ça vient », replié par défaut. */
-export function Provenance({ children, libelle = "D'où ça vient" }: { children: ReactNode; libelle?: string }) {
+export function Provenance({ children, libelle = "Where it comes from" }: { children: ReactNode; libelle?: string }) {
   return (
     <details className="demo-provenance">
       <summary>{libelle}</summary>
@@ -70,11 +70,11 @@ export function Provenance({ children, libelle = "D'où ça vient" }: { children
 }
 
 export function Chargement() {
-  return <p className="demo-discret">Dara lit les données…</p>;
+  return <p className="demo-discret">Dara is reading the data…</p>;
 }
 
 export function Erreur({ e }: { e: unknown }) {
-  return <p className="demo-erreur">{e instanceof Error ? e.message : "Les données n'ont pas pu être chargées."}</p>;
+  return <p className="demo-erreur">{e instanceof Error ? e.message : "Couldn't load the data."}</p>;
 }
 
 /** Source numérotée dans le texte, comme Perplexity : un clic montre le fichier et le détail. */
@@ -82,7 +82,7 @@ export function Source({ n, fichier, detail, url }: { n: number; fichier: string
   const [ouvert, setOuvert] = useState(false);
   return (
     <span className="demo-src">
-      <button type="button" className="demo-src__n" aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)} aria-label={`Source ${n} : ${fichier}`}>
+      <button type="button" className="demo-src__n" aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)} aria-label={`Source ${n}: ${fichier}`}>
         {n}
       </button>
       {ouvert && (

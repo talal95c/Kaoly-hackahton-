@@ -38,15 +38,15 @@ export type Etape = {
 };
 
 export const ETAPES: readonly Etape[] = [
-  { id: "integration", profil: "E022", consigne: "Dara se présente. Demandez-lui les devis.", cible: "suggestion-devis" },
-  { id: "terrain", profil: "E022", consigne: "Sur le téléphone : dictez le compte rendu, puis « C'est fait, lance le devis ».", cible: "ouvrir-terrain" },
-  { id: "devis-pret", profil: "E022", consigne: "Le technicien a fini. Ouvrez le devis dès qu'il est prêt.", cible: "ouvrir-devis" },
-  { id: "validation", profil: "E022", consigne: "Regardez « D'où ça vient », puis validez et envoyez.", cible: "valider-devis" },
-  { id: "vers-presidente", profil: "E022", consigne: "Devis envoyé. Passez au profil de Marion, la présidente.", cible: "profil-presidente" },
-  { id: "presidente", profil: "E001", consigne: "Ouvrez l'insight des devis.", cible: "insight-devis" },
-  { id: "onglet-devis", profil: "E001", consigne: "Ouvrez maintenant l'insight R404A.", cible: "insight-r404a" },
-  { id: "onglet-r404a", profil: "E001", consigne: "Demandez à Dara ce qu'on a fait aujourd'hui.", cible: "question-resume" },
-  { id: "resume", profil: "E001", consigne: "Revenez à l'accueil pour l'offre.", cible: "retour-accueil" },
+  { id: "integration", profil: "E022", consigne: "Dara introduces itself. Ask it about quotes.", cible: "suggestion-devis" },
+  { id: "terrain", profil: "E022", consigne: "On the phone: dictate the report, then say \"Done, start the quote\".", cible: "ouvrir-terrain" },
+  { id: "devis-pret", profil: "E022", consigne: "The technician is done. Open the quote as soon as it's ready.", cible: "ouvrir-devis" },
+  { id: "validation", profil: "E022", consigne: "Check \"Where it comes from\", then approve and send.", cible: "valider-devis" },
+  { id: "vers-presidente", profil: "E022", consigne: "Quote sent. Switch to Marion's profile, the CEO.", cible: "profil-presidente" },
+  { id: "presidente", profil: "E001", consigne: "Open the quotes insight.", cible: "insight-devis" },
+  { id: "onglet-devis", profil: "E001", consigne: "Now open the R404A insight.", cible: "insight-r404a" },
+  { id: "onglet-r404a", profil: "E001", consigne: "Ask Dara what was done today.", cible: "question-resume" },
+  { id: "resume", profil: "E001", consigne: "Go back home for the offer.", cible: "retour-accueil" },
 ];
 
 export const rang = (id: IdEtape) => ETAPES.findIndex((e) => e.id === id);

@@ -6,7 +6,7 @@ import { Button } from "../components/fabricui/button";
 export function Relecture({ id, confirmer }: { id: string; confirmer: (message: string) => void }) {
   const [ouverte, ouvrir] = useState(false);
   return <>
-    <Button aria-expanded={ouverte} onClick={()=>ouvrir(!ouverte)}>{ouverte ? "Fermer" : "Examiner"}</Button>
+    <Button aria-expanded={ouverte} onClick={()=>ouvrir(!ouverte)}>{ouverte ? "Close" : "Review"}</Button>
     {ouverte && <Document id={id} confirmer={confirmer}/>}
   </>;
 }
@@ -17,16 +17,16 @@ function Document({ id, confirmer }: { id: string; confirmer: (message: string) 
   const doc = detail.data?.document;
   function choisir(verbe: "valider" | "ignorer") {
     decision.mutate(verbe, {onSuccess:()=>confirmer(verbe === "valider"
-      ? "Document déposé en démo. Aucun envoi externe." : "Action écartée. Vous pouvez la rétablir dans les actions ignorées.")});
+      ? "Document filed in demo. Nothing sent externally." : "Action dismissed. You can restore it from ignored actions.")});
   }
   return <div className="relecture">
-    {detail.isPending && <p>Lecture du document…</p>}
-    {detail.isError && <Button onClick={()=>detail.refetch()}>Réessayer</Button>}
+    {detail.isPending && <p>Loading document…</p>}
+    {detail.isError && <Button onClick={()=>detail.refetch()}>Try again</Button>}
     {doc && <><strong>{doc.objet}</strong><p>{doc.corps}</p></>}
-    <Link to={"/actions/"+encodeURIComponent(id)}>Consulter les preuves et modifier le document →</Link>
+    <Link to={"/actions/"+encodeURIComponent(id)}>View evidence and edit the document →</Link>
     {detail.data?.statut === "a_valider" && <div>
-      {doc && <Button disabled={decision.isPending} onClick={()=>choisir("valider")}>Valider et déposer en démo</Button>}
-      <Button variant="soft" disabled={decision.isPending} onClick={()=>choisir("ignorer")}>Écarter</Button>
+      {doc && <Button disabled={decision.isPending} onClick={()=>choisir("valider")}>Approve and file in demo</Button>}
+      <Button variant="soft" disabled={decision.isPending} onClick={()=>choisir("ignorer")}>Dismiss</Button>
     </div>}
     {decision.isError && <p role="alert">{decision.error.message}</p>}
   </div>;

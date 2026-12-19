@@ -51,9 +51,9 @@ function useDemarrage() {
       const brut = e instanceof Error ? e.message : "";
       const lisible =
         e instanceof TypeError || !brut
-          ? "Le serveur de démonstration est injoignable. Vérifiez la connexion et réessayez."
+          ? "The demo server can't be reached. Check your connection and try again."
           : /not found|method not allowed/i.test(brut)
-            ? "Le serveur ne propose pas encore la démo. Réessayez dans un instant."
+            ? "The demo isn't available on the server yet. Try again in a moment."
             : brut;
       setErreur(lisible);
       setEnCours(false);
@@ -68,10 +68,10 @@ function BoutonDemo({ demo, taille = "lg" }: { demo: Demarrage; taille?: "md" | 
     <Button variant="primary" size={taille} className="l-bouton" onClick={demo.lancer} disabled={demo.enCours} aria-busy={demo.enCours}>
       {demo.enCours ? (
         <>
-          <Ripple state="thinking" size={16} label="" /> Préparation de la démo…
+          <Ripple state="thinking" size={16} label="" /> Preparing the demo…
         </>
       ) : (
-        "Démo"
+        "Demo"
       )}
     </Button>
   );
@@ -80,7 +80,7 @@ function BoutonDemo({ demo, taille = "lg" }: { demo: Demarrage; taille?: "md" | 
 function BoutonTester({ taille = "lg" }: { taille?: "md" | "lg" }) {
   return (
     <Button variant="soft" size={taille} className="l-bouton" onClick={() => quitterDemo("/radar")}>
-      Tester le produit
+      Try the product
     </Button>
   );
 }
@@ -103,7 +103,7 @@ function Appels({ demo }: { demo: Demarrage }) {
 
 function Logo() {
   return (
-    <a href="#haut" className="l-logo" aria-label="Dara, retour en haut">
+    <a href="#haut" className="l-logo" aria-label="Dara, back to top">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
         <rect x="0.5" y="0.5" width="15" height="15" rx="4.5" fill="#fafafa" />
         <circle cx="8" cy="8" r="3.4" fill="#0a0a0a" />
@@ -128,7 +128,7 @@ function Section({ id, sur, titre, intro, children }: { id: string; sur: string;
 }
 
 function Erreur({ quoi }: { quoi: string }) {
-  return <p className="l-erreur l-erreur--bloc">{quoi} n'ont pas pu être chargés. Rechargez la page.</p>;
+  return <p className="l-erreur l-erreur--bloc">{quoi} couldn't be loaded. Reload the page.</p>;
 }
 
 function Chiffre({ valeur, libelle, tip }: { valeur: ReactNode; libelle: ReactNode; tip?: string }) {
@@ -148,37 +148,37 @@ const ECARTS: { module: string; lignes: Ligne[] }[] = [
   {
     module: "m3",
     lignes: [
-      { v: (m) => nombre(indicateur(m, "m3", "encore_facturables")), l: "interventions faites et encore à facturer" },
-      { v: (m) => euros(indicateur(m, "m3", "montant_encore_facturable")), l: "à facturer avant six semaines" },
-      { v: (m) => euros(indicateur(m, "m3", "montant_perdu_lyon")), l: "déjà perdus à Lyon, délai dépassé" },
+      { v: (m) => nombre(indicateur(m, "m3", "encore_facturables")), l: "jobs completed and still to invoice" },
+      { v: (m) => euros(indicateur(m, "m3", "montant_encore_facturable")), l: "to invoice within six weeks" },
+      { v: (m) => euros(indicateur(m, "m3", "montant_perdu_lyon")), l: "already lost in Lyon, deadline missed" },
     ],
   },
   {
     module: "m7",
     lignes: [
-      { v: (m) => `${decimal(indicateur(m, "m7", "dso"))} j`, l: "de délai réel d'encaissement" },
-      { v: (m) => nombre(indicateur(m, "m7", "jamais_relancees")), l: "factures en retard jamais relancées" },
-      { v: (m) => euros(indicateur(m, "m7", "montant_jamais_relancees")), l: "qui dorment dans ces factures" },
+      { v: (m) => `${decimal(indicateur(m, "m7", "dso"))} days`, l: "actual time to get paid" },
+      { v: (m) => nombre(indicateur(m, "m7", "jamais_relancees")), l: "overdue invoices never chased" },
+      { v: (m) => euros(indicateur(m, "m7", "montant_jamais_relancees")), l: "sitting in those invoices" },
     ],
   },
   {
     module: "m1",
     lignes: [
-      { v: (m) => pourcent(indicateur(m, "m1", "part_devis_rapides")), l: "des devis partent dans les deux jours" },
-      { v: (m) => `${decimal(indicateur(m, "m1", "delai_median_envoi"))} j`, l: "de délai médian d'envoi" },
+      { v: (m) => pourcent(indicateur(m, "m1", "part_devis_rapides")), l: "of quotes go out within two days" },
+      { v: (m) => `${decimal(indicateur(m, "m1", "delai_median_envoi"))} days`, l: "median time to send" },
     ],
   },
   {
     module: "m2",
     lignes: [
-      { v: (m) => nombre(indicateur(m, "m2", "machines_r404a")), l: "machines au R404A" },
-      { v: (m) => nombre(indicateur(m, "m2", "clients_r404a")), l: "clients concernés" },
+      { v: (m) => nombre(indicateur(m, "m2", "machines_r404a")), l: "R404A machines" },
+      { v: (m) => nombre(indicateur(m, "m2", "clients_r404a")), l: "customers affected" },
     ],
   },
 ];
 
 function Probleme({ modules, erreur }: { modules?: ModuleEtat[]; erreur: boolean }) {
-  if (erreur) return <Erreur quoi="Les chiffres des modules" />;
+  if (erreur) return <Erreur quoi="Module figures" />;
   return (
     <div className="l-cadre l-ecarts">
       {ECARTS.map((e, i) => {
@@ -188,10 +188,10 @@ function Probleme({ modules, erreur }: { modules?: ModuleEtat[]; erreur: boolean
         return (
           <Apparait key={e.module} delai={i * 0.05} className="l-ecart">
             <div className="l-ecart__croit">
-              <p className="l-etiquette">Ce qu'on nous a dit</p>
+              <p className="l-etiquette">What we were told</p>
               {entretien ? (
                 <>
-                  <blockquote>« {entretien.citation} »</blockquote>
+                  <blockquote>“{entretien.citation}”</blockquote>
                   <p className="l-qui">{entretien.qui}</p>
                 </>
               ) : (
@@ -202,7 +202,7 @@ function Probleme({ modules, erreur }: { modules?: ModuleEtat[]; erreur: boolean
               )}
             </div>
             <div className="l-ecart__dit">
-              <p className="l-etiquette">Ce que disent les données</p>
+              <p className="l-etiquette">What the data says</p>
               <ul>
                 {e.lignes.map((l) => (
                   <li key={l.l}>
@@ -226,18 +226,18 @@ function Vues({ devis, marches }: { devis: ReturnType<typeof useDevis>; marches:
   const items = [
     {
       value: "technicien",
-      label: "Le technicien",
+      label: "Technician",
       content: (
         <div className="l-vue">
           <div className="l-vue__texte">
-            <Badge size="sm">Téléphone</Badge>
-            <h3>Sa journée, une carte par intervention.</h3>
+            <Badge size="sm">Phone</Badge>
+            <h3>His day, one card per job.</h3>
             <p>
-              Il dicte son compte rendu, photographie la plaque de la machine et appuie sur « C'est fait, lance le devis ». Rien
-              à ressaisir, aucun bout de papier.
+              He dictates his report, snaps the machine's nameplate and taps “Done, send the quote”. Nothing to retype, no
+              scraps of paper.
             </p>
           </div>
-          <div className="l-telephone" aria-label="Aperçu de la vue technicien">
+          <div className="l-telephone" aria-label="Technician view preview">
             <p className="l-telephone__heure">{d ? `${dateLongue(d.date)} · ${d.creneau.replace("-", " – ")}` : <Skeleton width={140} />}</p>
             <div className="l-telephone__carte">
               <b>{d?.client_nom ?? <Skeleton width={160} />}</b>
@@ -245,27 +245,27 @@ function Vues({ devis, marches }: { devis: ReturnType<typeof useDevis>; marches:
             </div>
             <div className="l-telephone__micro">
               <Ripple state="listening" size={56} label="" />
-              <span>Dictée du compte rendu</span>
+              <span>Dictating the report</span>
             </div>
-            <span className="l-telephone__geste">C'est fait, lance le devis</span>
+            <span className="l-telephone__geste">Done, send the quote</span>
           </div>
         </div>
       ),
     },
     {
       value: "assistante",
-      label: "L'assistante",
+      label: "Office assistant",
       content: (
         <div className="l-vue">
           <div className="l-vue__texte">
-            <Badge size="sm">Ordinateur</Badge>
-            <h3>Une seule conversation, avec Dara.</h3>
+            <Badge size="sm">Desktop</Badge>
+            <h3>One conversation, with Dara.</h3>
             <p>
-              Dara y pose ce qui la concerne : le devis que le technicien vient de demander, prêt, avec sa preuve. Elle le relit et
-              le valide sans quitter la conversation.
+              Dara brings her what matters to her: the quote the technician just requested, ready, with its evidence. She reviews
+              and approves it without leaving the conversation.
             </p>
           </div>
-          <div className="l-conversation" aria-label="Aperçu de la vue assistante">
+          <div className="l-conversation" aria-label="Assistant view preview">
             <div className="l-bulle">
               <span className="l-bulle__qui">
                 <Drape state="speaking" size={22} label="" /> Dara
@@ -273,15 +273,15 @@ function Vues({ devis, marches }: { devis: ReturnType<typeof useDevis>; marches:
               <p>
                 {d ? (
                   <>
-                    {d.technicien_nom} vient de finir chez {d.client_nom}. Le devis de remplacement de la {d.machine.toLowerCase()} est prêt.
+                    {d.technicien_nom} just finished at {d.client_nom}. The replacement quote for the {d.machine.toLowerCase()} is ready.
                   </>
                 ) : (
                   <Skeleton width="80%" />
                 )}
               </p>
               <span className="l-bulle__actions">
-                <span>D'où ça vient</span>
-                <span className="est-fort">Valider et envoyer</span>
+                <span>Where it comes from</span>
+                <span className="est-fort">Approve and send</span>
               </span>
             </div>
           </div>
@@ -290,23 +290,23 @@ function Vues({ devis, marches }: { devis: ReturnType<typeof useDevis>; marches:
     },
     {
       value: "presidente",
-      label: "La présidente",
+      label: "CEO",
       content: (
         <div className="l-vue">
           <div className="l-vue__texte">
-            <Badge size="sm">Ordinateur</Badge>
-            <h3>Les insights en haut, un onglet par sujet.</h3>
+            <Badge size="sm">Desktop</Badge>
+            <h3>Insights up top, one tab per topic.</h3>
             <p>
-              Ouvrir un insight ajoute un onglet : l'état de chaque devis, le plan de remplacement R404A mois par mois. Le geste du
-              technicien et la validation de l'assistante s'y voient en direct.
+              Opening an insight adds a tab: the status of every quote, the R404A replacement plan month by month. The technician's
+              action and the assistant's approval show up live.
             </p>
           </div>
-          <div className="l-insights" aria-label="Aperçu de la vue présidente">
+          <div className="l-insights" aria-label="CEO view preview">
             {(marches.data?.marches ?? [null, null]).map((m, i) => (
               <div key={m?.module ?? i} className="l-insight">
                 <span>{m ? m.libelle : <Skeleton width={150} />}</span>
                 <b>{m ? eurosCourts(m.resultat_attendu) : <Skeleton width={70} />}</b>
-                <small>{m ? `${nombre(m.actions)} actions prêtes` : ATTENTE}</small>
+                <small>{m ? `${nombre(m.actions)} actions ready` : ATTENTE}</small>
               </div>
             ))}
           </div>
@@ -316,8 +316,8 @@ function Vues({ devis, marches }: { devis: ReturnType<typeof useDevis>; marches:
   ];
   return (
     <div className="l-cadre l-vues">
-      <Tabs label="Les trois vues" items={items} />
-      <p className="l-note">Les trois vues lisent le même journal : le geste de l'un devient l'information de l'autre, sans rechargement.</p>
+      <Tabs label="The three views" items={items} />
+      <p className="l-note">All three views read the same log: one person's action becomes another's information, with no reload.</p>
     </div>
   );
 }
@@ -343,52 +343,52 @@ function Marches({
   return (
     <div className="l-cadre l-marches">
       <Apparait className="l-marche">
-        <p className="l-etiquette">Marché 1</p>
-        <h3>Les devis qui partent trop tard</h3>
-        {devis.data?.citation && <blockquote>« {devis.data.citation.citation} »</blockquote>}
+        <p className="l-etiquette">Market 1</p>
+        <h3>Quotes that go out too late</h3>
+        {devis.data?.citation && <blockquote>“{devis.data.citation.citation}”</blockquote>}
         {devis.erreur ? (
-          <Erreur quoi="Les mesures des devis" />
+          <Erreur quoi="Quote metrics" />
         ) : (
           <>
             <div className="l-graphe">
               {mes?.signature_rapide_pct != null && mes.signature_lente_pct != null ? (
                 <BarChart
-                  labels={["Envoyé en 2 jours ou moins", "Envoyé plus tard"]}
+                  labels={["Sent within 2 days", "Sent later"]}
                   values={[mes.signature_rapide_pct, mes.signature_lente_pct]}
-                  name="Devis signés"
+                  name="Signed quotes"
                   format={(v) => pourcent(v)}
-                  axis={(v) => `${nombre(v)} %`}
+                  axis={(v) => `${nombre(v)}%`}
                   color="#4a9bff"
-                  title="Part des devis signés selon le délai d'envoi"
+                  title="Share of quotes signed, by time to send"
                 />
               ) : (
                 <Skeleton shape="block" height={220} />
               )}
             </div>
             <div className="l-stats">
-              <Chiffre valeur={pourcent(mes?.part_devis_rapides_pct)} libelle="partent dans les deux jours" />
-              <Chiffre valeur={`${decimal(mes?.delai_median_envoi_jours)} j`} libelle="de délai médian d'envoi" />
+              <Chiffre valeur={pourcent(mes?.part_devis_rapides_pct)} libelle="go out within two days" />
+              <Chiffre valeur={`${decimal(mes?.delai_median_envoi_jours)} days`} libelle="median time to send" />
               <Chiffre
                 valeur={eurosCourts(m1?.resultat_attendu)}
-                libelle={`de marge attendue sur ${nombre(m1?.actions)} devis`}
+                libelle={`expected margin on ${nombre(m1?.actions)} quotes`}
                 tip={dara(marches.data?.definition)}
               />
             </div>
-            <p className="l-note">Dara transforme la fin d'intervention en devis prêt à valider le jour même.</p>
+            <p className="l-note">Dara turns the end of a job into a quote ready to approve the same day.</p>
           </>
         )}
       </Apparait>
 
       <Apparait className="l-marche" delai={0.08}>
-        <p className="l-etiquette">Marché 2</p>
-        <h3>Le R404A, un marché qui vient tout seul</h3>
-        <blockquote>« Ce marché, on ne va pas le chercher. C'est une loi qui l'apporte. »</blockquote>
+        <p className="l-etiquette">Market 2</p>
+        <h3>R404A: a market that comes to you</h3>
+        <blockquote>“We don't have to chase this market. A law is bringing it to us.”</blockquote>
         {r404a.erreur ? (
-          <Erreur quoi="Les chiffres du R404A" />
+          <Erreur quoi="R404A figures" />
         ) : (
           <>
             <div className="l-echeance">
-              <span>Plus aucune recharge après le</span>
+              <span>No more refills after</span>
               <b>{r ? dateLongue(r.fin_entretien) : <Skeleton width={160} />}</b>
               {reglement && (
                 <a href={reglement.url} target="_blank" rel="noreferrer">
@@ -397,15 +397,15 @@ function Marches({
               )}
             </div>
             <div className="l-stats l-stats--quatre">
-              <Chiffre valeur={nombre(r?.machines_r404a)} libelle="machines au R404A" />
-              <Chiffre valeur={nombre(r?.clients_r404a)} libelle="clients concernés" />
-              <Chiffre valeur={nombre(r?.machines_pannes)} libelle="déjà 3 pannes ou plus en 24 mois" />
-              <Chiffre valeur={nombre(r?.tournees.total)} libelle="sur les tournées de la semaine" />
+              <Chiffre valeur={nombre(r?.machines_r404a)} libelle="R404A machines" />
+              <Chiffre valeur={nombre(r?.clients_r404a)} libelle="customers affected" />
+              <Chiffre valeur={nombre(r?.machines_pannes)} libelle="already 3+ breakdowns in 24 months" />
+              <Chiffre valeur={nombre(r?.tournees.total)} libelle="on this week's routes" />
             </div>
             <div className="l-stats">
-              <Chiffre valeur={eurosCourts(m2?.resultat_attendu)} libelle={`de marge attendue sur ${nombre(m2?.actions)} remplacements`} tip={dara(marches.data?.definition)} />
+              <Chiffre valeur={eurosCourts(m2?.resultat_attendu)} libelle={`expected margin on ${nombre(m2?.actions)} replacements`} tip={dara(marches.data?.definition)} />
             </div>
-            <p className="l-note">Dara localise le parc, repère les machines déjà sur les tournées et prépare pour chaque client la proposition, deux créneaux et le script d'appel.</p>
+            <p className="l-note">Dara maps the installed base, spots machines already on technicians' routes and prepares, for each customer, the proposal, two time slots and the call script.</p>
           </>
         )}
       </Apparait>
@@ -426,42 +426,42 @@ function Offre({ marches, modules, demo }: { marches: ReturnType<typeof useMarch
   return (
     <div className="l-cadre l-offre">
       <Apparait className="l-offre__prix">
-        <p className="l-etiquette">Abonnement</p>
+        <p className="l-etiquette">Subscription</p>
         <p className="l-prix">
-          {euros(OFFRE.prixMensuel)} <span>par mois</span>
+          {euros(OFFRE.prixMensuel)} <span>per month</span>
         </p>
         <ul className="l-coches">
-          <li>Sans engagement, résiliable chaque mois</li>
-          <li>Soit {euros(annuel)} par an : la présidente peut le signer seule</li>
-          <li>Les deux agences, les trois vues, tous les modules</li>
+          <li>No commitment, cancel any month</li>
+          <li>{euros(annuel)} a year: within the CEO's own signing authority</li>
+          <li>Both branches, all three views, every module</li>
         </ul>
         <div className="l-garantie">
           <Badge variant="success" dot>
-            Garantie
+            Guarantee
           </Badge>
           <p>
-            Si Dara n'a pas fait émettre au moins {euros(OFFRE.garantieMontant)} de factures oubliées dans les {OFFRE.garantieJours} premiers jours,
-            le mois n'est pas facturé.
+            If Dara hasn't surfaced at least {euros(OFFRE.garantieMontant)} of forgotten invoices within the first {OFFRE.garantieJours} days,
+            the month is free.
           </p>
         </div>
         <Appels demo={demo} />
       </Apparait>
       <Apparait className="l-offre__retour" delai={0.08}>
-        <p className="l-etiquette">Le retour, calculé sur les données de Brévane</p>
+        <p className="l-etiquette">Return, computed on Brévane's data</p>
         <div className="l-retour">
           <strong>{multiple != null ? `× ${decimal(multiple)}` : ATTENTE}</strong>
           <span>
-            le prix annuel, rien qu'avec les devis qui partent à temps : {eurosCourts(devis)} de marge attendue pour {euros(annuel)} d'abonnement. Le
-            R404A vient en plus.
+            the annual price, from on-time quotes alone: {eurosCourts(devis)} expected margin for a {euros(annuel)} subscription. R404A comes on
+            top.
           </span>
         </div>
         <div className="l-retour">
-          <strong>{moisCouverts != null ? `${nombre(Math.floor(moisCouverts))} mois` : ATTENTE}</strong>
-          <span>d'abonnement couverts par les seules factures oubliées déjà repérées ({euros(oubliees)}).</span>
+          <strong>{moisCouverts != null ? `${nombre(Math.floor(moisCouverts))} months` : ATTENTE}</strong>
+          <span>of subscription covered by the forgotten invoices already found ({euros(oubliees)}).</span>
         </div>
         <div className="l-retour">
           <strong>{foisGarantie != null ? `× ${decimal(foisGarantie)}` : ATTENTE}</strong>
-          <span>le seuil de la garantie : ces factures oubliées existent déjà dans les exports.</span>
+          <span>the guarantee threshold: these forgotten invoices are already in the exports.</span>
         </div>
       </Apparait>
     </div>
@@ -475,7 +475,7 @@ function Echelon({ e, compte }: { e?: Echelle; compte: string }) {
     <Apparait className="l-echelon">
       <p className="l-etiquette">{e?.libelle ?? <Skeleton width={120} />}</p>
       <strong>{e ? eurosCourts(e.valeur) : <Skeleton width={110} height={36} />}</strong>
-      <span>{e ? `entre ${eurosCourts(e.bas)} et ${eurosCourts(e.haut)}` : ATTENTE}</span>
+      <span>{e ? `between ${eurosCourts(e.bas)} and ${eurosCourts(e.haut)}` : ATTENTE}</span>
       <span>{compte}</span>
       {e?.source.url ? (
         <a href={e.source.url} target="_blank" rel="noreferrer">
@@ -490,25 +490,25 @@ function Echelon({ e, compte }: { e?: Echelle; compte: string }) {
 }
 
 function AuDela({ echelles }: { echelles: ReturnType<typeof useEchelles> }) {
-  if (echelles.erreur) return <Erreur quoi="Les ordres de grandeur" />;
+  if (echelles.erreur) return <Erreur quoi="Estimates" />;
   const d = echelles.data;
   return (
     <div className="l-cadre">
       <div className="l-echelons">
-        <Echelon e={d?.breve} compte={d ? `${nombre(d.breve.machines)} machines chez ${nombre(d.breve.clients)} clients` : ATTENTE} />
-        <Echelon e={d?.france} compte={d ? `${nombre(d.france.etablissements)} établissements comparables` : ATTENTE} />
-        <Echelon e={d?.europe} compte={d ? `${nombre(d.europe.etablissements)} entreprises de restauration` : ATTENTE} />
+        <Echelon e={d?.breve} compte={d ? `${nombre(d.breve.machines)} machines across ${nombre(d.breve.clients)} customers` : ATTENTE} />
+        <Echelon e={d?.france} compte={d ? `${nombre(d.france.etablissements)} comparable sites` : ATTENTE} />
+        <Echelon e={d?.europe} compte={d ? `${nombre(d.europe.etablissements)} food-service businesses` : ATTENTE} />
       </div>
       <div className="l-methode">
         <Accordion defaultValue={-1}>
-          <AccordionItem title="D'où viennent ces ordres de grandeur ?">
-            <p>{d ? `C'est une ${d.nature}. ${d.methode}` : ATTENTE}</p>
+          <AccordionItem title="Where do these estimates come from?">
+            <p>{d ? `${d.nature.charAt(0).toUpperCase()}${d.nature.slice(1)}. ${d.methode}` : ATTENTE}</p>
           </AccordionItem>
-          <AccordionItem title="Et après le froid ?">
+          <AccordionItem title="And beyond refrigeration?">
             <p>
-              Un module est un dossier : passer à un autre métier de la maintenance, c'est écrire de nouvelles règles, pas un nouveau produit. Les
-              entreprises en procédure de sauvegarde doivent prouver un redressement sans pouvoir embaucher, comme Brévane : le prescripteur devient
-              l'administrateur judiciaire.
+              A module is a folder: moving to another maintenance trade means writing new rules, not a new product. Companies under court
+              protection must prove a turnaround without hiring, like Brévane: the court-appointed administrator becomes the referral
+              channel.
             </p>
           </AccordionItem>
         </Accordion>
@@ -527,19 +527,19 @@ const COMMANDES: CommandGroup[] = [
   {
     name: "Dara",
     items: [
-      { id: "demo", label: "Lancer la démo", icon: "fleche", words: "demo scenario" },
-      { id: "tester", label: "Tester le produit", icon: "fleche", words: "application parcours libre" },
-      { id: "architecture", label: "Architecture", icon: "fleche", href: "/architecture", words: "schema technique" },
+      { id: "demo", label: "Start the demo", icon: "fleche", words: "demo scenario walkthrough" },
+      { id: "tester", label: "Try the product", icon: "fleche", words: "app explore free" },
+      { id: "architecture", label: "Architecture", icon: "fleche", href: "/architecture", words: "diagram technical stack" },
     ],
   },
   {
-    name: "Sur cette page",
+    name: "On this page",
     items: [
-      { id: "probleme", label: "Le problème", icon: "diese", href: "#probleme", words: "ecart croyances donnees" },
-      { id: "vues", label: "Les trois vues", icon: "diese", href: "#vues", words: "technicien assistante presidente" },
-      { id: "marches", label: "Les deux marchés", icon: "diese", href: "#marches", words: "devis r404a" },
-      { id: "offre", label: "L'offre", icon: "diese", href: "#offre", words: "prix garantie" },
-      { id: "au-dela", label: "Au-delà de Brévane", icon: "diese", href: "#au-dela", words: "france europe" },
+      { id: "probleme", label: "The problem", icon: "diese", href: "#probleme", words: "gap beliefs data" },
+      { id: "vues", label: "The three views", icon: "diese", href: "#vues", words: "technician assistant ceo" },
+      { id: "marches", label: "The two markets", icon: "diese", href: "#marches", words: "quotes r404a" },
+      { id: "offre", label: "Pricing", icon: "diese", href: "#offre", words: "price guarantee offer" },
+      { id: "au-dela", label: "Beyond Brévane", icon: "diese", href: "#au-dela", words: "france europe scale" },
     ],
   },
 ];
@@ -567,7 +567,7 @@ export default function Landing() {
       <TooltipProvider className="l-page" id="haut" delay={150}>
         <div className="l-annonce">
           <span className="l-annonce__motif" aria-hidden="true" />
-          <span>{meta.data ? `Données de Brévane arrêtées au ${dateLongue(meta.data.date_reference)}` : "Dara pour Brévane Froid & Cuisine"}</span>
+          <span>{meta.data ? `Brévane data as of ${dateLongue(meta.data.date_reference)}` : "Dara for Brévane Froid & Cuisine"}</span>
           <span className="l-annonce__motif" aria-hidden="true" />
         </div>
 
@@ -576,18 +576,18 @@ export default function Landing() {
           <div className="l-cadre l-nav__interieur">
             <Logo />
             <nav className="l-nav__liens" aria-label="Sections">
-              <a href="#probleme">Le problème</a>
-              <a href="#vues">Trois vues</a>
-              <a href="#marches">Deux marchés</a>
-              <a href="#offre">L'offre</a>
-              <a href="#au-dela">Au-delà</a>
+              <a href="#probleme">The problem</a>
+              <a href="#vues">Three views</a>
+              <a href="#marches">Two markets</a>
+              <a href="#offre">Pricing</a>
+              <a href="#au-dela">Beyond</a>
             </nav>
             <div className="l-nav__droite">
               <CommandMenu
                 groups={COMMANDES}
                 icons={ICONES}
-                triggerLabel="Rechercher"
-                placeholder="Aller à…"
+                triggerLabel="Search"
+                placeholder="Go to…"
                 onRun={(c) => {
                   if (c.id === "demo") void demo.lancer();
                   else if (c.id === "tester") quitterDemo("/radar");
@@ -607,13 +607,13 @@ export default function Landing() {
                 <Apparait>
                   <span className="l-badge">
                     <Ripple state="searching" size={18} label="" />
-                    <span>Brévane Froid & Cuisine · Paris et Lyon</span>
+                    <span>Brévane Froid & Cuisine · Paris and Lyon</span>
                   </span>
                 </Apparait>
                 <Apparait delai={0.05} className="l-hero__citation">
                   {citation ? (
                     <blockquote>
-                      « {citation.citation} »<cite>{citation.qui}</cite>
+                      “{citation.citation}”<cite>{citation.qui}</cite>
                     </blockquote>
                   ) : resume.erreur ? null : (
                     <div className="l-hero__attente">
@@ -622,16 +622,16 @@ export default function Landing() {
                     </div>
                   )}
                 </Apparait>
-                <TitreMots niveau="h1" lignes={["Ses données disent", "le contraire."]} delai={0.15} />
+                <TitreMots niveau="h1" lignes={["Its data says", "otherwise."]} delai={0.15} />
                 <Apparait delai={0.5}>
-                  <p className="l-hero__sous">Dara a lu toute l'entreprise : il prépare la journée de chacun et il remarque ce que personne n'avait vu.</p>
+                  <p className="l-hero__sous">Dara has read the whole company: it prepares everyone's day and spots what nobody had noticed.</p>
                 </Apparait>
                 <Apparait delai={0.6} className="l-hero__chiffre">
                   <strong data-tip={dara(marches.data?.definition) || undefined}>
                     {marches.erreur ? ATTENTE : <Compteur valeur={marches.data?.total} format={euros} />}
                   </strong>
                   <span>
-                    de marge attendue sur les {nombre(actionsMarches)} devis que Dara a déjà préparés : devis en retard et remplacements R404A.
+                    expected margin on the {nombre(actionsMarches)} quotes Dara has already prepared: late quotes and R404A replacements.
                   </span>
                 </Apparait>
                 <Apparait delai={0.7}>
@@ -643,58 +643,58 @@ export default function Landing() {
 
           <Section
             id="probleme"
-            sur="Le problème"
-            titre={["Ce que l'équipe croit,", "ce que les données disent."]}
-            intro="Brévane ne manque pas de clients. Elle perd de l'argent parce que personne n'a le temps de faire le suivi. Dans les entretiens, chacun le sent ; dans les exports, on le mesure."
+            sur="The problem"
+            titre={["What the team believes,", "what the data says."]}
+            intro="Brévane isn't short of customers. It loses money because nobody has time to follow up. In interviews, everyone feels it; in the exports, you can measure it."
           >
             <Probleme modules={modules.data} erreur={modules.erreur} />
           </Section>
 
           <Section
             id="vues"
-            sur="Le produit"
-            titre={["Trois vues,", "un collègue qui a tout lu."]}
-            intro="Pas de tableau de bord de plus : un assistant conversationnel. Les modules travaillent en arrière-plan, chacun voit ce qui le concerne."
+            sur="The product"
+            titre={["Three views,", "one colleague who has read everything."]}
+            intro="Not another dashboard: a conversational assistant. The modules work in the background; everyone sees what matters to them."
           >
             <Vues devis={devis} marches={marches} />
           </Section>
 
-          <Section id="marches" sur="Deux marchés" titre={["Ce que personne", "n'avait chiffré."]}>
+          <Section id="marches" sur="Two markets" titre={["What nobody", "had put a number on."]}>
             <Marches devis={devis} r404a={r404a} marches={marches} echelles={echelles} />
           </Section>
 
-          <Section id="offre" sur="L'offre" titre={["Payé par les factures", "qu'on avait oubliées."]}>
+          <Section id="offre" sur="Pricing" titre={["Paid for by the invoices", "you forgot to send."]}>
             <Offre marches={marches} modules={modules.data} demo={demo} />
           </Section>
 
           <Section
             id="au-dela"
-            sur="Au-delà de Brévane"
-            titre={["La même échéance,", "partout en Europe."]}
-            intro="La valeur de remplacement du parc R404A, de Brévane à l'Union européenne. Un ordre de grandeur, avec ses sources."
+            sur="Beyond Brévane"
+            titre={["The same deadline,", "all across Europe."]}
+            intro="The replacement value of the R404A installed base, from Brévane to the whole EU. An estimate, with its sources."
           >
             <AuDela echelles={echelles} />
           </Section>
 
-          <Section id="questions" sur="Questions" titre={["Le code calcule,", "l'IA rédige."]}>
+          <Section id="questions" sur="Questions" titre={["Code calculates,", "AI writes."]}>
             <div className="l-cadre l-faq">
               <Accordion defaultValue={-1}>
                 {[
                   {
-                    q: "D'où viennent les chiffres ?",
-                    r: "Des exports bruts des deux agences, lus par Dara à chaque exécution. Chaque euro renvoie à sa ligne de données : fichier source, lignes, règle appliquée, visibles sous « D'où ça vient ».",
+                    q: "Where do the numbers come from?",
+                    r: "From the raw exports of both branches, read by Dara on every run. Every euro links back to its data: source file, rows and rule applied, all visible under “Where it comes from”.",
                   },
                   {
-                    q: "Que fait l'IA, exactement ?",
-                    r: "Elle rédige les documents à partir des faits calculés par le code, et un contrôleur vérifie chaque nombre avant affichage. Les prix et les règles sont appliqués par le code, jamais par le modèle.",
+                    q: "What exactly does the AI do?",
+                    r: "It drafts documents from facts computed by code, and a checker verifies every number before it is shown. Prices and rules are applied by code, never by the model.",
                   },
                   {
-                    q: "Est-ce que quelque chose part tout seul ?",
-                    r: "Non. Chaque devis, facture ou relance attend la validation d'une personne. Dans la démo, rien n'est envoyé aux personnes présentes dans les données.",
+                    q: "Does anything get sent automatically?",
+                    r: "No. Every quote, invoice or reminder waits for a person to approve it. In the demo, nothing is sent to anyone in the data.",
                   },
                   {
-                    q: "Faut-il changer d'outils ?",
-                    r: "Non. Dara lit les exports tels qu'ils sont, ceux de Paris comme ceux de Lyon, et n'a rien remplacé.",
+                    q: "Do we need to change tools?",
+                    r: "No. Dara reads the exports as they are, from Paris and Lyon alike, and replaces nothing.",
                   },
                 ].map((f) => (
                   <AccordionItem key={f.q} title={f.q}>
@@ -709,7 +709,7 @@ export default function Landing() {
             <div className="l-cadre l-final__interieur">
               <Drape state="idle" size={72} label="" />
               <p className="l-final__phrase">
-                On n'a pas construit un tableau de bord de plus. On a donné à chaque personne de Brévane un collègue qui a déjà tout lu.
+                We didn't build another dashboard. We gave everyone at Brévane a colleague who has already read everything.
               </p>
               <Appels demo={demo} />
             </div>
@@ -719,17 +719,17 @@ export default function Landing() {
         <footer className="l-pied">
           <div className="l-cadre l-pied__haut">
             <Logo />
-            <nav className="l-pied__liens" aria-label="Pied de page">
-              <a href="#probleme">Le problème</a>
-              <a href="#vues">Trois vues</a>
-              <a href="#marches">Deux marchés</a>
-              <a href="#offre">L'offre</a>
+            <nav className="l-pied__liens" aria-label="Footer">
+              <a href="#probleme">The problem</a>
+              <a href="#vues">Three views</a>
+              <a href="#marches">Two markets</a>
+              <a href="#offre">Pricing</a>
               <a href="/architecture">Architecture</a>
             </nav>
           </div>
           <div className="l-cadre l-pied__bas">
-            <span>Équipe DARA · Kaoly Hackathon 2026</span>
-            <span>Brévane Froid & Cuisine est une entreprise fictive ; ses données sont celles du hackathon.</span>
+            <span>Team DARA · Kaoly Hackathon 2026</span>
+            <span>Brévane Froid & Cuisine is a fictional company; its data comes from the hackathon.</span>
           </div>
         </footer>
       </TooltipProvider>

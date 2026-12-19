@@ -7,7 +7,7 @@ import { Chargement, CitationEntretien, Erreur, MessageRadar, Source } from "./u
 
 async function lireAction(id: string): Promise<ActionDetail> {
   const r = await fetch(`/api/actions/${encodeURIComponent(id)}`);
-  if (!r.ok) throw new Error("Le dossier n'a pas pu être relu.");
+  if (!r.ok) throw new Error("Couldn't reload the case.");
   return r.json();
 }
 
@@ -30,20 +30,20 @@ export function PieceDevis({ d }: { d: ActionDetail }) {
           <div className="demo-discret">{String(a.faits?.agence ?? "")}</div>
         </div>
         <div className="piece__ref">
-          <strong>Devis</strong>
-          <div className="demo-discret">Réf. {a.id.split(":").pop()}</div>
+          <strong>Quote</strong>
+          <div className="demo-discret">Ref. {a.id.split(":").pop()}</div>
           <div className="demo-discret">{dateLongue(a.echeance ?? null)}</div>
         </div>
       </header>
       <div className="piece__client">
-        <span className="demo-discret">Client</span>
+        <span className="demo-discret">Customer</span>
         <strong>{a.client_nom}</strong>
         <span className="demo-discret">{a.client_id}{a.machine_id ? ` · machine ${a.machine_id}` : ""}</span>
       </div>
       {doc && <div className="piece__lettre">{doc.corps}</div>}
       <table className="piece__lignes">
         <thead>
-          <tr><th>Désignation</th><th>Montant HT</th></tr>
+          <tr><th>Description</th><th>Amount excl. VAT</th></tr>
         </thead>
         <tbody>
           {(a.calcul ?? []).map((l, i) => (
@@ -54,16 +54,16 @@ export function PieceDevis({ d }: { d: ActionDetail }) {
           ))}
         </tbody>
         <tfoot>
-          <tr><td>Total HT</td><td>{euros(ht)}</td></tr>
-          <tr><td>TVA 20 %</td><td>{euros(ht * TVA)}</td></tr>
-          <tr><td><strong>Total TTC</strong></td><td><strong>{euros(ht * (1 + TVA))}</strong></td></tr>
+          <tr><td>Total excl. VAT</td><td>{euros(ht)}</td></tr>
+          <tr><td>VAT 20%</td><td>{euros(ht * TVA)}</td></tr>
+          <tr><td><strong>Total incl. VAT</strong></td><td><strong>{euros(ht * (1 + TVA))}</strong></td></tr>
         </tfoot>
       </table>
-      <div className="piece__accord">Bon pour accord — date et signature du client</div>
+      <div className="piece__accord">Approved — customer date and signature</div>
       <ol className="piece__sources">
         {d.preuves.slice(0, 5).map((p, i) => (
           <li key={i}>
-            [{i + 1}] {p.libelle} · <span className="demo-source">{p.fichier.split("/").pop()}{p.ligne ? `, ligne ${nombre(p.ligne)}` : ""}</span>
+            [{i + 1}] {p.libelle} · <span className="demo-source">{p.fichier.split("/").pop()}{p.ligne ? `, row ${nombre(p.ligne)}` : ""}</span>
           </li>
         ))}
       </ol>
@@ -147,21 +147,21 @@ export default function Chapitre3({ suivant }: { suivant: (n: number, replique?:
 
       <MessageRadar>
         <p>
-          Les devis disent autre chose. Sur les douze derniers mois, {nombre(m.part_devis_rapides_pct, 1)}&nbsp;% seulement sont partis en
-          deux jours ou moins, et le délai médian d'envoi est de {nombre(m.delai_median_envoi_jours)} jours
-          <Source n={1} fichier="devis.csv" detail={m.source} />. Or un devis qui part vite est signé {nombre(m.signature_rapide_pct, 1)}&nbsp;%
-          du temps, contre {nombre(m.signature_lente_pct, 1)}&nbsp;% quand il attend
-          <Source n={2} fichier="devis.csv" detail="Statut des devis envoyés en deux jours ou moins, comparé aux autres, sur 12 mois." />.
+          Quotes tell a different story. Over the last twelve months, only {nombre(m.part_devis_rapides_pct, 1)}% went out within
+          two days, and the median time to send is {nombre(m.delai_median_envoi_jours)} days
+          <Source n={1} fichier="devis.csv" detail={m.source} />. Yet a quote sent quickly is signed {nombre(m.signature_rapide_pct, 1)}%
+          of the time, versus {nombre(m.signature_lente_pct, 1)}% when it waits
+          <Source n={2} fichier="devis.csv" detail="Status of quotes sent within two days, compared with the rest, over 12 months." />.
         </p>
         <p>
-          Suivons un dossier réel. Le {dateLongue(d.date)}, {d.technicien_nom} intervient chez {d.client_nom} sur la{" "}
+          Let's follow a real case. On {dateLongue(d.date)}, {d.technicien_nom} is working at {d.client_nom} on the{" "}
           {minusculeInitiale(d.machine)}
-          {d.fluide ? ` au ${d.fluide}` : ""}
-          {d.age_ans != null ? ` de ${nombre(d.age_ans)} ans` : ""}. Quand il demande le devis depuis son téléphone, il arrive ici.
+          {d.fluide ? ` (${d.fluide})` : ""}
+          {d.age_ans != null ? `, ${nombre(d.age_ans)} years old` : ""}. When the quote is requested from the phone, it lands here.
         </p>
       </MessageRadar>
 
-      <ol className="demo-frise" aria-label="Étapes du dossier">
+      <ol className="demo-frise" aria-label="Case steps">
         {data.etapes.map((e) => (
           <li key={e.cle} className={`demo-frise__etape${e.fait_le ? " demo-frise__etape--faite" : ""}`}>
             <span className="demo-frise__point" aria-hidden="true" />
@@ -175,9 +175,9 @@ export default function Chapitre3({ suivant }: { suivant: (n: number, replique?:
         <div className="demo-attente">
           <span className="demo-attente__point" aria-hidden="true" />
           <span>
-            En attente de {d.technicien_nom}. La carte apparaîtra ici dès son geste.{" "}
+            Waiting for {d.technicien_nom}. The card will appear here as soon as they act.{" "}
             <button type="button" className="demo-lien" onClick={() => window.open("/terrain", "radar-technicien", "width=390,height=844")}>
-              Ouvrir l'appli terrain dans une fenêtre
+              Open the field app in a window
             </button>
           </span>
         </div>
@@ -197,8 +197,8 @@ export default function Chapitre3({ suivant }: { suivant: (n: number, replique?:
               {ev.metier ? <span className="demo-discret">, {ev.metier.toLowerCase()}</span> : null}
               <span className="demo-discret"> · {ilYa(ev.horodatage)}</span>
             </div>
-            <div className="demo-discret">Sur {ev.ou}</div>
-            {ev.dit && <p className="demo-evenement__dit">« {ev.dit} »</p>}
+            <div className="demo-discret">On {ev.ou}</div>
+            {ev.dit && <p className="demo-evenement__dit">“{ev.dit}”</p>}
             {ev.gestes.length > 0 && <p className="demo-discret">{ev.gestes.join(" · ")}</p>}
           </div>
         </div>
@@ -208,25 +208,25 @@ export default function Chapitre3({ suivant }: { suivant: (n: number, replique?:
         <section className="demo-carte">
           <h3 className="demo-carte__titre">{doc?.objet ?? devis.data.action.titre}</h3>
           <p>
-            Devis de remplacement à {euros(devis.data.action.montant)} hors taxes, au prix médian des remplacements comparables acceptés
-            <Source n={3} fichier="devis.csv" detail={(devis.data.action.calcul ?? [])[0]?.libelle ?? "Prix médian des devis acceptés"} />.
+            Replacement quote at {euros(devis.data.action.montant)} excl. VAT, at the median price of comparable accepted replacements
+            <Source n={3} fichier="devis.csv" detail={(devis.data.action.calcul ?? [])[0]?.libelle ?? "Median price of accepted quotes"} />.
           </p>
           <p className="demo-agents">
             {redaction === "en-cours"
-              ? "L'agent Devis rédige…"
+              ? "The Quote agent is drafting…"
               : redaction === "echec"
-                ? "Le modèle n'a pas répondu : texte préparé par le code, contrôlé par le Vérificateur."
+                ? "The model didn't respond: text prepared by code, checked by the Verifier."
                 : doc?.origine === "ia"
-                  ? `Rédigé par l'agent Devis (${doc.modele}), contrôlé par le Vérificateur${doc.redige_le ? `, ${ilYa(doc.redige_le)}` : ""}.`
-                  : "Préparé par le code, contrôlé par le Vérificateur."}
+                  ? `Drafted by the Quote agent (${doc.modele}), checked by the Verifier${doc.redige_le ? `, ${ilYa(doc.redige_le)}` : ""}.`
+                  : "Prepared by code, checked by the Verifier."}
           </p>
           <div className="demo-carte__pied">
             <button type="button" className="demo-lien" onClick={ouvrirDevis}>
-              Ouvrir le devis
+              Open the quote
             </button>
-            {envoi === "echec" && <span className="demo-erreur">L'envoi n'a pas abouti. Réessayer.</span>}
+            {envoi === "echec" && <span className="demo-erreur">Sending failed. Try again.</span>}
             <button type="button" className="demo-bouton" onClick={envoyerDevis} disabled={envoi === "en-cours" || redaction === "en-cours"}>
-              {envoi === "en-cours" ? "Envoi…" : "Valider et envoyer"}
+              {envoi === "en-cours" ? "Sending…" : "Approve and send"}
               <kbd className="demo-kbd">↵</kbd>
             </button>
           </div>
@@ -236,17 +236,17 @@ export default function Chapitre3({ suivant }: { suivant: (n: number, replique?:
       {id && envoye && (
         <div className="demo-envoye">
           <span>
-            <strong>Envoyé</strong> aujourd'hui{envoiLe ? ` à ${heure(envoiLe).replace(":", " h ")}` : ""}
-            <span className="demo-discret"> · boîte d'envoi de démonstration, rien n'est parti réellement</span>
+            <strong>Sent</strong> today{envoiLe ? ` at ${heure(envoiLe)}` : ""}
+            <span className="demo-discret"> · demo outbox, nothing was actually sent</span>
           </span>
           <span className="demo-envoye__actions">
             {annulable && (
               <button type="button" className="demo-lien" onClick={annuler}>
-                Annuler
+                Undo
               </button>
             )}
             <button type="button" className="demo-lien" onClick={ouvrirDevis}>
-              Ouvrir
+              Open
             </button>
           </span>
         </div>
@@ -255,11 +255,11 @@ export default function Chapitre3({ suivant }: { suivant: (n: number, replique?:
       {envoye && (
         <>
           <MessageRadar>
-            <p>Ce dossier n'est pas isolé.</p>
+            <p>This case isn't an isolated one.</p>
           </MessageRadar>
           <div className="demo-suggestions">
-            <button type="button" className="demo-choix" onClick={() => suivant(4, "Voir le marché R404A")}>
-              Voir le marché R404A
+            <button type="button" className="demo-choix" onClick={() => suivant(4, "See the R404A market")}>
+              See the R404A market
             </button>
           </div>
         </>

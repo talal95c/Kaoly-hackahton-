@@ -7,43 +7,43 @@ export default function Chapitre2({ suivant }: { suivant: (n: number, replique?:
   if (error || !data) return <Erreur e={error} />;
   return (
     <>
-      <h1>Vos outils, lus tels quels</h1>
-      <p className="demo-discret">Dara se branche sur les exports que Brévane produit déjà. Rien n'est remplacé, rien n'est ressaisi.</p>
+      <h1>Your tools, read as they are</h1>
+      <p className="demo-discret">Dara plugs into the exports Brévane already produces. Nothing is replaced, nothing is re-entered.</p>
 
-      <div className="demo-connexions" role="table" aria-label="Sources lues">
+      <div className="demo-connexions" role="table" aria-label="Sources read">
         {data.sources.map((s) => (
           <div key={s.fichier} className="demo-connexion" role="row">
             <span role="cell" className="demo-connexion__outil">
               <strong>{s.outil.charAt(0).toUpperCase() + s.outil.slice(1)}</strong>
               <span className="demo-discret"> · {s.contenu.toLowerCase()}, {s.agence}</span>
             </span>
-            <span role="cell" className="demo-discret demo-connexion__lignes">{nombre(s.lignes)} lignes</span>
-            <span role="cell" className="demo-etat-lu">Lu</span>
+            <span role="cell" className="demo-discret demo-connexion__lignes">{nombre(s.lignes)} rows</span>
+            <span role="cell" className="demo-etat-lu">Read</span>
           </div>
         ))}
         <div className="demo-connexion" role="row">
           <span role="cell" className="demo-connexion__outil">
-            <strong>Messagerie et téléphonie</strong>
-            <span className="demo-discret"> · courriels, appels, Teams</span>
+            <strong>Email and phone</strong>
+            <span className="demo-discret"> · emails, calls, Teams</span>
           </span>
           <span role="cell" className="demo-discret demo-connexion__lignes">
-            {nombre(data.echanges.courriels + data.echanges.appels + data.echanges.teams)} lignes
+            {nombre(data.echanges.courriels + data.echanges.appels + data.echanges.teams)} rows
           </span>
-          <span role="cell" className="demo-etat-lu">Lu</span>
+          <span role="cell" className="demo-etat-lu">Read</span>
         </div>
       </div>
 
       <MessageRadar>
         <p>
-          J'ai lu {nombre(data.lignes_lues)} lignes{data.duree_ms ? ` en ${nombre(data.duree_ms / 1000, 1)} secondes` : ""} :{" "}
-          {nombre(data.clients)} clients, {nombre(data.machines)} machines, {nombre(data.interventions)} interventions, Paris et Lyon réunis.
+          I read {nombre(data.lignes_lues)} rows{data.duree_ms ? ` in ${nombre(data.duree_ms / 1000, 1)} seconds` : ""}:{" "}
+          {nombre(data.clients)} customers, {nombre(data.machines)} machines, {nombre(data.interventions)} jobs, Paris and Lyon combined.
         </p>
-        <p>J'ai fini de lire. Par où commence-t-on ?</p>
+        <p>I'm done reading. Where shall we start?</p>
       </MessageRadar>
 
       <div className="demo-suggestions">
-        <button type="button" className="demo-choix" onClick={() => suivant(3, "Les devis")}>Les devis</button>
-        <button type="button" className="demo-choix" onClick={() => suivant(4, "Le marché R404A")}>Le marché R404A</button>
+        <button type="button" className="demo-choix" onClick={() => suivant(3, "Quotes")}>Quotes</button>
+        <button type="button" className="demo-choix" onClick={() => suivant(4, "The R404A market")}>The R404A market</button>
       </div>
     </>
   );

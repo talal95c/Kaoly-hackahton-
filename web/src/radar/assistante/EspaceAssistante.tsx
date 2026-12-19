@@ -30,7 +30,7 @@ import "./assistante.css";
 type Echange = { question: string; reponse?: Reponse; erreur?: string };
 type Cle = "integration" | "q-devis" | "devis" | "terrain" | "envoye" | `c${number}`;
 const SCENARIO: Cle[] = ["integration", "q-devis", "devis", "terrain", "envoye"];
-const QUESTION_DEVIS = "Quels devis traiter en premier ?";
+const QUESTION_DEVIS = "Which quotes should I handle first?";
 
 const capitale = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -40,13 +40,13 @@ function libelleSujet(s: Sujet) {
   const un = s.total <= 1;
   switch (s.module) {
     case "m1":
-      return "devis à traiter";
+      return un ? "quote to handle" : "quotes to handle";
     case "m3":
-      return un ? "intervention à facturer" : "interventions à facturer";
+      return un ? "job to invoice" : "jobs to invoice";
     case "m5":
-      return un ? "contrat à renouveler" : "contrats à renouveler";
+      return un ? "contract to renew" : "contracts to renew";
     case "m7":
-      return un ? "facture à relancer" : "factures à relancer";
+      return un ? "invoice to chase" : "invoices to chase";
     default:
       return minusculeInitiale(s.titre);
   }
@@ -74,16 +74,16 @@ function MessageBrief({ q, d }: { q: UseQueryResult<Espace>; d?: DossierDevis })
   if (q.isPending)
     return (
       <div className="da-lecture" role="status">
-        <Ripple size={64} state="searching" label="Dara prépare votre journée" />
-        <span>Dara prépare votre journée…</span>
+        <Ripple size={64} state="searching" label="Dara is preparing your day" />
+        <span>Dara is preparing your day…</span>
       </div>
     );
   if (q.isError || !q.data)
     return (
       <MessageDara etat="error">
-        <p>Je n'arrive pas à relire vos dossiers : {q.error instanceof Error ? q.error.message : "le serveur ne répond pas"}.</p>
+        <p>I can't read your files right now: {q.error instanceof Error ? q.error.message : "the server isn't responding"}.</p>
         <Button variant="ghost" onClick={() => void q.refetch()}>
-          Réessayer
+          Try again
         </Button>
       </MessageDara>
     );
@@ -93,7 +93,7 @@ function MessageBrief({ q, d }: { q: UseQueryResult<Espace>; d?: DossierDevis })
   const premiers = sujets.flatMap((s) => s.dossiers.slice(0, 1));
   return (
     <MessageDara>
-      <p>Bonjour {prenom}. Voici votre matinée.</p>
+      <p>Good morning {prenom}. Here's your morning.</p>
       {sujets.length > 0 ? (
         <ul className="da-brief">
           {sujets.map((s) => (
@@ -105,17 +105,17 @@ function MessageBrief({ q, d }: { q: UseQueryResult<Espace>; d?: DossierDevis })
           ))}
         </ul>
       ) : (
-        <p>Rien d'urgent ce matin.</p>
+        <p>Nothing urgent this morning.</p>
       )}
       {premiers.length > 0 && (
         <>
-          <p className="da-discret">À regarder en premier :</p>
+          <p className="da-discret">Look at these first:</p>
           <ListeDossiers dossiers={premiers} />
         </>
       )}
       {d && (
         <p>
-          {d.dossier.technicien_nom} est chez {d.dossier.client_nom} ce matin. Je vous préviens dès qu'il a terminé.
+          {d.dossier.technicien_nom} is at {d.dossier.client_nom} this morning. I'll let you know as soon as the job is done.
         </p>
       )}
     </MessageDara>
@@ -129,13 +129,13 @@ function MessagePriorites({ d, sujet }: { d: DossierDevis; sujet?: Sujet }) {
   return (
     <MessageDara>
       <p>
-        Après celui de ce matin, ceux-ci : ce sont les plus gros. Et le temps compte : un devis met en ce moment {nombre(m.delai_median_envoi_jours)} jours à partir ; envoyé
-        sous deux jours, il est signé {nombre(m.signature_rapide_pct, 1)} % du temps, contre {nombre(m.signature_lente_pct, 1)} % au-delà.
+        After this morning's, these ones: they're the biggest. And timing matters: right now a quote takes {nombre(m.delai_median_envoi_jours)} days to go out; sent
+        within two days, it gets signed {nombre(m.signature_rapide_pct, 1)}% of the time, versus {nombre(m.signature_lente_pct, 1)}% after that.
       </p>
       {sujet && sujet.dossiers.length > 1 && <ListeDossiers dossiers={sujet.dossiers.slice(1, 4)} />}
       {sujet && sujet.total > 0 && (
         <Link className="da-tout" to="/radar/actions?site=paris&module=m1&statut=a_valider">
-          Voir les {formatNombre(sujet.total)} devis à traiter
+          See all {formatNombre(sujet.total)} quotes to handle
         </Link>
       )}
     </MessageDara>
@@ -148,7 +148,7 @@ function Frise({ etapes }: { etapes: DossierDevis["etapes"] }) {
   const faites = etapes.filter((e) => e.fait_le).length;
   return (
     <div className="da-frise">
-      <Progress value={(faites / etapes.length) * 100} state={faites === etapes.length ? "done" : undefined} size="sm" aria-label={`Dossier : ${faites} étapes sur ${etapes.length}`} />
+      <Progress value={(faites / etapes.length) * 100} state={faites === etapes.length ? "done" : undefined} size="sm" aria-label={`File: ${faites} of ${etapes.length} steps done`} />
       <ol>
         {etapes.map((e) => (
           <li key={e.cle} data-fait={e.fait_le ? "" : undefined}>
@@ -230,7 +230,7 @@ export default function EspaceAssistante() {
     if (vu.current === undefined) vu.current = h;
     else if (h && h !== vu.current) {
       vu.current = h;
-      toast.info(`${ev?.technicien_nom} vient de finir`, { description: d.dossier.client_nom });
+      toast.info(`${ev?.technicien_nom} just finished`, { description: d.dossier.client_nom });
     }
   }, [d, ev]);
 
@@ -271,7 +271,7 @@ export default function EspaceAssistante() {
       });
       setEchanges((a) => a.map((e, i) => (i === n ? { ...e, reponse } : e)));
     } catch (err) {
-      setEchanges((a) => a.map((e, i) => (i === n ? { ...e, erreur: err instanceof Error ? err.message : "Dara n'a pas pu répondre." } : e)));
+      setEchanges((a) => a.map((e, i) => (i === n ? { ...e, erreur: err instanceof Error ? err.message : "Dara couldn't answer." } : e)));
     }
   }
   const soumettre = (e: FormEvent<HTMLFormElement>) => {
@@ -316,8 +316,8 @@ export default function EspaceAssistante() {
       case "devis":
         if (dossier.isPending || mesureEnCours)
           return (
-            <MessageDara key={k} etat="thinking" libelle="Dara mesure les devis">
-              <p className="da-discret">Dara mesure les délais des devis…</p>
+            <MessageDara key={k} etat="thinking" libelle="Dara is measuring quotes">
+              <p className="da-discret">Dara is checking quote turnaround times…</p>
               <Skeleton width="80%" />
               <Skeleton width="60%" />
             </MessageDara>
@@ -325,9 +325,9 @@ export default function EspaceAssistante() {
         if (dossier.isError || !d)
           return (
             <MessageDara key={k} etat="error">
-              <p>Je n'arrive pas à relire les devis : {dossier.error instanceof Error ? dossier.error.message : "le serveur ne répond pas"}.</p>
+              <p>I can't read the quotes right now: {dossier.error instanceof Error ? dossier.error.message : "the server isn't responding"}.</p>
               <Button variant="ghost" onClick={() => void dossier.refetch()}>
-                Réessayer
+                Try again
               </Button>
             </MessageDara>
           );
@@ -341,7 +341,7 @@ export default function EspaceAssistante() {
               <Avatar name={ev?.technicien_nom ?? x.technicien_nom} size="sm" decorative />
               <div>
                 <p className="da-fort">
-                  {ev ? `${ev.technicien_nom} vient de finir chez ${x.client_nom}.` : `${x.technicien_nom} a demandé un devis pour ${x.client_nom}.`}
+                  {ev ? `${ev.technicien_nom} just finished at ${x.client_nom}.` : `${x.technicien_nom} requested a quote for ${x.client_nom}.`}
                 </p>
                 {ev && (
                   <small className="da-discret">
@@ -351,7 +351,7 @@ export default function EspaceAssistante() {
                 )}
               </div>
             </div>
-            {ev?.dit && <blockquote className="da-dit">« {ev.dit} »</blockquote>}
+            {ev?.dit && <blockquote className="da-dit">“{ev.dit}”</blockquote>}
             {ev && ev.gestes.length > 0 && (
               <div className="da-gestes">
                 {ev.gestes.map((g) => (
@@ -374,22 +374,22 @@ export default function EspaceAssistante() {
                 />
               ) : devis.action.isError ? (
                 <p className="da-erreur">
-                  Le devis n'a pas pu être relu.{" "}
+                  Couldn't load the quote.{" "}
                   <Button variant="soft" size="sm" onClick={() => void devis.action.refetch()}>
-                    Réessayer
+                    Try again
                   </Button>
                 </p>
               ) : (
                 <p className="da-origine">
-                  <Ripple size={20} state="thinking" label="Dara rédige" /> Dara rédige le devis à partir des prix acceptés…
+                  <Ripple size={20} state="thinking" label="Dara is drafting" /> Dara is drafting the quote from accepted prices…
                 </p>
               )
             ) : (
               <p className="da-origine">
                 <Badge busy size="sm">
-                  En attente
+                  Pending
                 </Badge>{" "}
-                J'attends la demande de devis de {prenom}.
+                Waiting for {prenom}'s quote request.
               </p>
             )}
           </MessageDara>
@@ -399,7 +399,7 @@ export default function EspaceAssistante() {
         return (
           <MessageDara key={k}>
             <p>
-              C'est parti{envoyeLe ? ` à ${heure(envoyeLe)}` : ""}. Marion le verra dans son onglet Devis.
+              Sent{envoyeLe ? ` at ${heure(envoyeLe)}` : ""}. Marion will see it in the Quotes tab.
             </p>
           </MessageDara>
         );
@@ -412,7 +412,7 @@ export default function EspaceAssistante() {
             {e.reponse ? (
               <MessageDara>
                 <small className="da-discret">
-                  {e.reponse.ia ? "Dara" : "Données internes, sans IA"} · {e.reponse.site === "lyon" ? "Lyon" : e.reponse.site === "paris" ? "Paris" : "Paris et Lyon"}
+                  {e.reponse.ia ? "Dara" : "Internal data, no AI"} · {e.reponse.site === "lyon" ? "Lyon" : e.reponse.site === "paris" ? "Paris" : "Paris and Lyon"}
                 </small>
                 {e.reponse.brouillon ? <Brouillon reponse={e.reponse} equipe={equipe.data?.equipe ?? []} /> : <p className="da-texte">{e.reponse.texte}</p>}
                 {e.reponse.dossiers.length > 0 && (
@@ -429,12 +429,12 @@ export default function EspaceAssistante() {
               <MessageDara etat="error">
                 <p role="alert">{e.erreur}</p>
                 <Button variant="soft" size="sm" onClick={() => saisir(e.question)}>
-                  Reprendre la question
+                  Reuse question
                 </Button>
               </MessageDara>
             ) : (
-              <MessageDara etat="thinking" libelle="Dara consulte les dossiers">
-                <p className="da-discret">Dara consulte les dossiers…</p>
+              <MessageDara etat="thinking" libelle="Dara is checking the files">
+                <p className="da-discret">Dara is checking the files…</p>
               </MessageDara>
             )}
           </div>
@@ -444,19 +444,19 @@ export default function EspaceAssistante() {
   }
 
   return (
-    <div className="da" data-theme="dark" lang="fr" data-demo={demo.actif ? "" : undefined}>
+    <div className="da" data-theme="dark" lang="en" data-demo={demo.actif ? "" : undefined}>
       <header className="da-entete">
-        <a href="/" className="da-marque" aria-label="Dara, accueil">
+        <a href="/" className="da-marque" aria-label="Dara, home">
           <span className="da-marque__point" aria-hidden="true" />
           Dara
         </a>
         <span className="da-entete__droite">
           {d && (
-            <button type="button" className="da-puce-terrain" onClick={() => ouvrirTelephone(true)} {...cibleTerrain} data-tip={`Voir l'application de ${prenom}`}>
+            <button type="button" className="da-puce-terrain" onClick={() => ouvrirTelephone(true)} {...cibleTerrain} data-tip={`Open ${prenom}'s app`}>
               <Avatar name={d.dossier.technicien_nom} size="sm" decorative />
               <span>
                 <strong>{prenom}</strong>
-                <small>{ev ? "a terminé" : "en intervention"}</small>
+                <small>{ev ? "done" : "on site"}</small>
               </span>
               <i className="da-puce-terrain__point" data-fini={ev ? "" : undefined} aria-hidden />
             </button>
@@ -466,7 +466,7 @@ export default function EspaceAssistante() {
       </header>
 
       <TooltipProvider className="da-colonne">
-        <main className="da-fil" aria-live="polite" aria-label="Conversation avec Dara">
+        <main className="da-fil" aria-live="polite" aria-label="Conversation with Dara">
           {affiches.map(rendu)}
           <div ref={fin} className="da-fin" />
         </main>
@@ -476,8 +476,8 @@ export default function EspaceAssistante() {
             rows={1}
             autoGrow
             resizable={false}
-            aria-label="Écrire à Dara"
-            placeholder="Demandez quelque chose à Dara…"
+            aria-label="Message Dara"
+            placeholder="Ask Dara anything…"
             value={question}
             maxLength={600}
             onChange={(e) => saisir(e.target.value)}
@@ -488,7 +488,7 @@ export default function EspaceAssistante() {
               }
             }}
           />
-          <Button type="submit" className="da-composer__envoyer" disabled={!question.trim() || enCours} aria-label="Envoyer" data-tip="Envoyer">
+          <Button type="submit" className="da-composer__envoyer" disabled={!question.trim() || enCours} aria-label="Send" data-tip="Send">
             <Icone nom="fleche" taille={18} />
           </Button>
         </form>

@@ -41,15 +41,15 @@ function Introuvable() {
     <div className="page">
       <EtatVide
         centre
-        titre="Cette page n'existe pas"
-        texte="Le lien est peut-être ancien."
+        titre="This page doesn't exist"
+        texte="The link may be out of date."
         action={
           <div className="rang">
             <Link to={CHEMIN_FILE} className="bouton bouton--principal">
-              Ouvrir la file d'actions
+              Open the action queue
             </Link>
             <Link to="/terrain" className="bouton">
-              Version technicien
+              Technician app
             </Link>
           </div>
         }

@@ -2,15 +2,15 @@ import type { Signal } from "../../api/modeles";
 import { classes } from "../../design";
 
 const TYPES: Record<string, string> = {
-  r404a: "Fluide R404A",
-  garantie: "Garantie",
-  etancheite: "Contrôle d'étanchéité",
-  contrat: "Contrat",
-  impaye: "Impayé",
-  piece: "Pièce",
-  historique: "Historique",
+  r404a: "R404A refrigerant",
+  garantie: "Warranty",
+  etancheite: "Leak check",
+  contrat: "Contract",
+  impaye: "Unpaid",
+  piece: "Part",
+  historique: "History",
 };
-const TONS: Record<string, string> = { alerte: "Attention", opportunite: "À proposer", info: "Bon à savoir" };
+const TONS: Record<string, string> = { alerte: "Warning", opportunite: "To offer", info: "Good to know" };
 
 export function ListeSignaux({ signaux }: { signaux: Signal[] }) {
   return (

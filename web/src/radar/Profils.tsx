@@ -3,10 +3,10 @@ import { useCibleDemo } from "../demo/FournisseurDemo";
 import "./profils.css";
 
 const profils = [
-  { id: "E022", nom: "Karine Laine", role: "Administration des ventes" },
-  { id: "E004", nom: "Rachid Masson", role: "Direction commerciale" },
-  { id: "E001", nom: "Marion Kone", role: "Direction générale" },
-  { id: "E085", nom: "Mathieu Chevalier", role: "Technicien frigoriste" },
+  { id: "E022", nom: "Karine Laine", role: "Sales administration" },
+  { id: "E004", nom: "Rachid Masson", role: "Sales director" },
+  { id: "E001", nom: "Marion Kone", role: "CEO" },
+  { id: "E085", nom: "Mathieu Chevalier", role: "Refrigeration technician" },
 ];
 export const profil = profils.find(p => p.id === sessionStorage.getItem("radar.profil")) ?? profils[1];
 export const terrain = profil.id === "E085";
@@ -21,12 +21,12 @@ export function Profils() {
     <Avatar name={profil.nom} decorative/>
     <span>{profil.nom}<small>{profil.role}</small></span>
     <b aria-hidden="true">⌄</b>
-    <select value={profil.id} aria-label="Changer de profil de démonstration" onChange={e=>{
+    <select value={profil.id} aria-label="Switch demo profile" onChange={e=>{
       const id = e.target.value;
       sessionStorage.setItem("radar.profil", id);
       window.location.assign(id === "E085" ? accueilTerrain : "/radar");
     }}>
-      <optgroup label="Profils de démonstration">
+      <optgroup label="Demo profiles">
         {profils.map(p=><option key={p.id} value={p.id}>{p.nom} · {p.role}</option>)}
       </optgroup>
     </select>

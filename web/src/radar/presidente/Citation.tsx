@@ -5,7 +5,7 @@ export function Citation({ c }: { c: TypeCitation | null | undefined }) {
   if (!c) return null;
   return (
     <figure className="pres-citation">
-      <blockquote>« {c.citation} »</blockquote>
+      <blockquote>“{c.citation}”</blockquote>
       <figcaption>
         {c.qui} · <span className="pres-source">{c.fichier.split("/").pop()}</span>
       </figcaption>

@@ -55,9 +55,9 @@ const icones: Record<string, NomIcone> = { m7: "horloge", m1: "document", m3: "e
 
 function fait(s: Sujet) {
   const d = s.dossiers[0];
-  const jours = (d.titre + " " + d.resume).match(/depuis (\d+) jours?/i)?.[1];
-  if (jours && s.module === "m7") return [jours + " j", "de retard"];
-  if (jours && s.module === "m1") return [jours + " j", "sans réponse"];
+  const jours = (d.titre + " " + d.resume).match(/(?:depuis|for) (\d+) (?:jours?|days?)/i)?.[1];
+  if (jours && s.module === "m7") return [jours + " d", "overdue"];
+  if (jours && s.module === "m1") return [jours + " d", "no reply"];
   return [formatMontantCourt(d.montant), s.titre.toLowerCase()];
 }
 
@@ -68,13 +68,13 @@ export function Insights({ espace, discuter }: { espace: Espace; discuter: (s: S
   const sujets = espace.insights.filter(s => s.dossiers.length);
   const sujet = sujets.find(s => s.module === (actif || survol));
   const dossier = sujet?.dossiers[0];
-  if (!sujets.length) return <p>Aucune priorité à valider dans cette sélection.</p>;
+  if (!sujets.length) return <p>No priorities to approve in this selection.</p>;
   return <section className="priorites" onMouseLeave={()=>montrer("")}>
-    <div className="titre-priorites"><h2>{adv ? "Devis et facturation · Paris" : direction ? "Indicateurs · Paris et Lyon" : "Priorités commerciales · Paris et Lyon"}</h2><span>{formatDate(espace.date)}</span></div>
+    <div className="titre-priorites"><h2>{adv ? "Quotes and invoicing · Paris" : direction ? "Indicators · Paris and Lyon" : "Sales priorities · Paris and Lyon"}</h2><span>{formatDate(espace.date)}</span></div>
     <div className="radar-espace__cartes">
       {sujets.map(s => {
         const [valeur, motif] = direction
-          ? [formatMontantCourt(s.montant), s.total + " " + ({m1:"devis à traiter",m3:"interventions à facturer",m5:"contrats à examiner",m7:"dossiers de recouvrement"}[s.module] ?? s.titre)]
+          ? [formatMontantCourt(s.montant), s.total + " " + ({m1:"quotes to handle",m3:"jobs to invoice",m5:"contracts to review",m7:"collection cases"}[s.module] ?? s.titre)]
           : fait(s);
         return <button key={s.module} className="radar-espace__carte" aria-expanded={sujet===s} aria-label={s.titre+" · "+valeur+" "+motif}
           aria-controls="detail-priorite" onPointerEnter={e=>{if(e.pointerType==="mouse") montrer(s.module);}}
@@ -90,13 +90,13 @@ export function Insights({ espace, discuter }: { espace: Espace; discuter: (s: S
         <h3>{dossier.titre}</h3>
         <p>{formatMontant(dossier.montant)} {dossier.unite_montant} · {dossier.resume}</p>
         <p>{sujet.conseil}</p>
-        <small>Ensemble de la catégorie · {sujet.total} dossiers · {formatMontant(sujet.montant)} {dossier.unite_montant}</small>
+        <small>Whole category · {sujet.total} files · {formatMontant(sujet.montant)} {dossier.unite_montant}</small>
         <div className="liens-priorite">
-          <Button onClick={()=>{ouvrir(""); montrer(""); discuter(sujet);}}>Demander à Dara <Icone nom="fleche" taille={15}/></Button>
+          <Button onClick={()=>{ouvrir(""); montrer(""); discuter(sujet);}}>Ask Dara <Icone nom="fleche" taille={15}/></Button>
           {adv ? <Relecture key={dossier.id} id={dossier.id} confirmer={texte=>{
             confirmer(texte); ouvrir(""); montrer("");
-          }}/> : <Link to={cheminDocument(dossier.id)}>Voir le document</Link>}
-          <Link to={`/radar/actions?${adv ? "site=paris&" : ""}module=${sujet.module}&statut=a_valider`}>Voir les {sujet.total} dossiers</Link>
+          }}/> : <Link to={cheminDocument(dossier.id)}>View document</Link>}
+          <Link to={`/radar/actions?${adv ? "site=paris&" : ""}module=${sujet.module}&statut=a_valider`}>See all {sujet.total} files</Link>
         </div>
       </article>}</div>
     </div>
@@ -111,14 +111,14 @@ export function Brouillon({ reponse, equipe }: { reponse: Reponse; equipe: Perso
   })});
   const verrou = depot.isPending || depot.isSuccess;
   return <div className="message-interne">
-    <select aria-label="Destinataire" value={destinataire} disabled={verrou} onChange={e=>choisir(e.target.value)}>
-      <option value="">Choisir un collègue</option>
+    <select aria-label="Recipient" value={destinataire} disabled={verrou} onChange={e=>choisir(e.target.value)}>
+      <option value="">Choose a colleague</option>
       {equipe.map(p=><option key={p.id} value={p.id}>{p.nom} · {p.poste}</option>)}
     </select>
-    <Textarea aria-label="Message à relire" rows={6} resizable={false} disabled={verrou} value={texte} maxLength={4000} onChange={e=>modifier(e.target.value)}/>
-    {depot.isSuccess ? <p>Message enregistré dans le journal de démonstration. Aucun envoi externe.</p> :
-      <Button disabled={!destinataire || !texte.trim() || verrou} onClick={()=>depot.mutate()}>Déposer en démo · sans envoi réel</Button>}
-    {depot.isError && <p role="alert">Dépôt impossible. Réessayez.</p>}
+    <Textarea aria-label="Message to review" rows={6} resizable={false} disabled={verrou} value={texte} maxLength={4000} onChange={e=>modifier(e.target.value)}/>
+    {depot.isSuccess ? <p>Message saved to the demo log. Nothing sent externally.</p> :
+      <Button disabled={!destinataire || !texte.trim() || verrou} onClick={()=>depot.mutate()}>Save in demo · not actually sent</Button>}
+    {depot.isError && <p role="alert">Couldn't save. Try again.</p>}
   </div>;
 }
 
@@ -126,7 +126,7 @@ export function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Pe
   const mic = useMicrophone();
   const listening = mic.state === "live";
   const waiting = mic.state === "requesting";
-  const micLabel = listening ? "Couper le micro" : "Activer la visualisation du volume";
+  const micLabel = listening ? "Turn off mic" : "Show voice level";
   const wanted = useRef(false);
   const stop = mic.stop;
   useEffect(() => {
@@ -183,27 +183,27 @@ export function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Pe
     saisir("");
   }
   const soumettre = (event:FormEvent<HTMLFormElement>) => {event.preventDefault(); envoyer(question);};
-  return <section className="radar-espace__chat" aria-label="Conversation avec Dara">
+  return <section className="radar-espace__chat" aria-label="Conversation with Dara">
     {(dossier || fil.length>0 || demande.isPending) && <div className="discussion">
-      <div className="entete-discussion"><strong>{dossier?.client_nom ?? "Conversation Dara"}</strong>
-        <Button variant="ghost" aria-label="Nouvelle conversation" onClick={fermer}><Icone nom="fermer" taille={16}/></Button>
+      <div className="entete-discussion"><strong>{dossier?.client_nom ?? "Dara conversation"}</strong>
+        <Button variant="ghost" aria-label="New conversation" onClick={fermer}><Icone nom="fermer" taille={16}/></Button>
       </div>
       <div className="fil-radar" ref={conversation} aria-live="polite">
         {dossier && <p>{dossier.titre} · {formatMontant(dossier.montant)} {dossier.unite_montant}<br/>{dossier.resume} <Link to={cheminDocument(dossier.id)}>Document</Link></p>}
         {fil.map(({question:q,reponse:r},i)=><article key={i}>
           <p className="question-radar">{q}</p>
-          <small>{r.ia ? "Dara · IA" : "Données internes · IA indisponible"} · {r.site==="lyon"?"Lyon":r.site==="paris"?"Paris":"Paris et Lyon"}</small>
+          <small>{r.ia ? "Dara · AI" : "Internal data · AI unavailable"} · {r.site==="lyon"?"Lyon":r.site==="paris"?"Paris":"Paris and Lyon"}</small>
           {r.brouillon ? <Brouillon reponse={r} equipe={equipe}/> : <p>{r.texte}</p>}
           <div className="sources-radar">{r.dossiers.map((d,i)=><Link key={d.id} to={cheminDocument(d.id)}>{i+1}. {d.client_nom}</Link>)}</div>
         </article>)}
-        {demande.isPending && <p>{demande.variables}<br/>Consultation des dossiers…</p>}
+        {demande.isPending && <p>{demande.variables}<br/>Checking the files…</p>}
       </div>
     </div>}
     {demande.isError && <p role="alert">{demande.error.message}</p>}
     <VoiceBeam stream={mic.stream} borderRadius={24} style={{width:"100%"}}>
       <form className="radar-espace__composer" onSubmit={soumettre}>
-        <Textarea ref={champ} rows={2} resizable={false} aria-label="Demander à Dara" value={question} maxLength={600}
-          placeholder={dossier ? "Que voulez-vous savoir sur ce dossier ?" : "Posez une question sur vos dossiers…"}
+        <Textarea ref={champ} rows={2} resizable={false} aria-label="Ask Dara" value={question} maxLength={600}
+          placeholder={dossier ? "What would you like to know about this file?" : "Ask about your files…"}
           onChange={e=>saisir(e.target.value)}
           onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();envoyer(question);}}}/>
         <div className="commandes-radar">
@@ -211,17 +211,17 @@ export function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Pe
           <Button variant="ghost" type="button" aria-label={micLabel} title={micLabel} aria-pressed={listening} disabled={waiting} onClick={toggleMic}>
             <Icone nom={listening?"stop":"micro"} taille={18}/>
           </Button>
-          <Button type="submit" disabled={!question.trim()||demande.isPending} aria-label="Envoyer"><Icone nom="fleche" taille={19}/></Button>
+          <Button type="submit" disabled={!question.trim()||demande.isPending} aria-label="Send"><Icone nom="fleche" taille={19}/></Button>
         </div>
       </form>
     </VoiceBeam>
-    <div role="status">{waiting && "Autorisation du micro en attente…"}{listening && "Micro actif · Volume uniquement, sans transcription."}
-      {["denied","unsupported","error"].includes(mic.state) && "Micro indisponible. Vérifiez les autorisations du navigateur."}</div>
+    <div role="status">{waiting && "Waiting for microphone permission…"}{listening && "Mic on · Level only, no transcription."}
+      {["denied","unsupported","error"].includes(mic.state) && "Microphone unavailable. Check your browser permissions."}</div>
     <div className="suggestions-radar">
-      {(dossier || dernier ? ["Comparer les trois dossiers","Total de la catégorie ?","Préparer un message à l’équipe"] :
-        adv ? ["Lister les devis à traiter","Quelles interventions facturer ?"] :
-        direction ? ["Quel est le total des impayés ?","Combien de devis à traiter ?","Quelles interventions facturer à Lyon ?"] :
-        ["Lister les devis à traiter","Quels contrats renouveler ?","Quels sont les impayés à Lyon ?"]).map(q=>
+      {(dossier || dernier ? ["Compare the three files","Category total?","Draft a message to the team"] :
+        adv ? ["List quotes to handle","Which jobs should be invoiced?"] :
+        direction ? ["What is the total unpaid?","How many quotes to handle?","Which jobs should be invoiced in Lyon?"] :
+        ["List quotes to handle","Which contracts should be renewed?","What is unpaid in Lyon?"]).map(q=>
           <Button key={q} variant="ghost" disabled={demande.isPending} onClick={()=>envoyer(q)}>{q}</Button>)}
     </div>
   </section>;
@@ -235,25 +235,25 @@ export function Bureau() {
   const espace = useQuery({queryKey:["espace",profil.id],queryFn:()=>requete<Espace>("/espace?profil="+profil.id)});
   const [discussion, changer] = useState<{sujet?:Sujet; cle:number}>({cle:0});
   const [recents] = useState(lireDocumentsRecents);
-  useEffect(()=>{document.title="Mon espace · Dara"; window.scrollTo(0,0);},[]);
+  useEffect(()=>{document.title="My workspace · Dara"; window.scrollTo(0,0);},[]);
   const data = espace.data;
-  return <div className="radar-espace" data-theme="dark" lang="fr">
+  return <div className="radar-espace" data-theme="dark" lang="en">
     <header className="barre-radar">
       <nav className="radar-espace__nav" aria-label="Dara">
-        <a href="/landing.html" aria-label="Accueil"><Icone nom="accueil" taille={16}/></a>
-        <Link to={fileProfil}><Icone nom="file" taille={16}/> {direction ? "Détail des indicateurs" : "Activité"}</Link>
+        <a href="/landing.html" aria-label="Home"><Icone nom="accueil" taille={16}/></a>
+        <Link to={fileProfil}><Icone nom="file" taille={16}/> {direction ? "Indicator details" : "Activity"}</Link>
       </nav>
       <Profils/>
     </header>
     <main className="radar-espace__contenu">
-      {espace.isPending && <p>Lecture des dossiers…</p>}
-      {espace.isError && <Button onClick={()=>void espace.refetch()}>Réessayer de charger les dossiers</Button>}
+      {espace.isPending && <p>Loading files…</p>}
+      {espace.isError && <Button onClick={()=>void espace.refetch()}>Retry loading files</Button>}
       {data && <>
-        <h1>Bonjour {data.profil.nom.split(" ")[0]}</h1>
+        <h1>Hello {data.profil.nom.split(" ")[0]}</h1>
         <Insights espace={data} discuter={sujet=>changer({sujet,cle:discussion.cle+1})}/>
         <ChatRadar key={discussion.cle} sujet={discussion.sujet} equipe={data.equipe} fermer={()=>changer({cle:discussion.cle+1})}/>
         <section className="radar-espace__recents">
-          <h2 className="radar-espace__section-titre">{recents.length ? "Documents récents" : "Dossiers à examiner"}</h2>
+          <h2 className="radar-espace__section-titre">{recents.length ? "Recent documents" : "Files to review"}</h2>
           <ul>{(recents.length ? recents : data.insights.flatMap(s=>s.dossiers.slice(0,1)).map(d=>({id:d.id,titre:d.titre,client:d.client_nom})))
             .slice(0,3).map(d=><LigneDocument document={d} key={d.id}/>)}</ul>
         </section>

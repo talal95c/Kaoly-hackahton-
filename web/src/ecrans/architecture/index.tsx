@@ -34,8 +34,8 @@ function Schema({ source, titre }: { source: string; titre: string }) {
   );
 }
 
-const euros = (v: number) => v.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 4 });
-const entier = (v: number) => v.toLocaleString("fr-FR");
+const euros = (v: number) => v.toLocaleString("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 4 });
+const entier = (v: number) => v.toLocaleString("en-GB");
 
 export default function Architecture() {
   const { data, isLoading, error, refetch } = useArchitecture();
@@ -47,32 +47,32 @@ export default function Architecture() {
     <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 16px" }}>
       <EnTetePage
         titre="Architecture"
-        sousTitre="Ces schémas sont générés par le code (registre des modules, routeur de modèles, définitions d'agents) : ils ne peuvent pas contredire ce qui tourne."
+        sousTitre="These diagrams are generated from the code (module registry, model router, agent definitions), so they can't contradict what is actually running."
       />
-      <Schema titre="Comment l'IA fait tourner Dara" source={data.schema_execution} />
+      <Schema titre="How AI runs Dara" source={data.schema_execution} />
 
-      <section className="carte" style={{ padding: 24, marginBottom: 24 }} aria-label="Coût de l'IA">
-        <h2 style={{ marginTop: 0 }}>Ce que l'IA a coûté, mesuré appel par appel</h2>
+      <section className="carte" style={{ padding: 24, marginBottom: 24 }} aria-label="AI cost">
+        <h2 style={{ marginTop: 0 }}>What AI cost, measured call by call</h2>
         <p>
-          {entier(u.appels)} appels au modèle, {entier(u.documents)} documents, {euros(u.cout_eur)} au total, soit{" "}
-          {euros(u.cout_moyen_par_document_eur)} par document. Aujourd'hui : {entier(u.appels_du_jour)} appels sur un plafond de{" "}
+          {entier(u.appels)} model calls, {entier(u.documents)} documents, {euros(u.cout_eur)} in total, i.e.{" "}
+          {euros(u.cout_moyen_par_document_eur)} per document. Today: {entier(u.appels_du_jour)} calls out of a cap of{" "}
           {entier(u.plafond_quotidien)}.
         </p>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ textAlign: "left" }}>
-                <th>Modèle</th><th>Niveau</th><th>Appels</th><th>Jetons (entrée / sortie)</th><th>Durée moyenne</th><th>Rejets du contrôleur</th><th>Coût</th>
+                <th>Model</th><th>Tier</th><th>Calls</th><th>Tokens (in / out)</th><th>Avg. duration</th><th>Checker rejections</th><th>Cost</th>
               </tr>
             </thead>
             <tbody>
               {u.par_modele.map((m) => (
                 <tr key={m.modele + m.niveau}>
                   <td>{m.modele}</td>
-                  <td>{m.niveau === "masse" ? "documents nombreux" : m.niveau === "argumente" ? "documents argumentés" : m.niveau}</td>
+                  <td>{m.niveau === "masse" ? "high-volume documents" : m.niveau === "argumente" ? "reasoned documents" : m.niveau}</td>
                   <td>{entier(m.appels)}</td>
                   <td>{entier(m.jetons_entree)} / {entier(m.jetons_sortie)}</td>
-                  <td>{(m.duree_moyenne_ms / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s</td>
+                  <td>{(m.duree_moyenne_ms / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })} s</td>
                   <td>{entier(m.rejets_controleur)}</td>
                   <td>{euros(m.cout_eur)}</td>
                 </tr>
@@ -82,20 +82,20 @@ export default function Architecture() {
         </div>
         {derniere && (
           <p className="discret">
-            Dernière exécution de la chaîne : {entier(derniere.lignes_lues)} lignes lues, {entier(derniere.actions)} actions, en{" "}
-            {(derniere.duree_ms / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s.
+            Last pipeline run: {entier(derniere.lignes_lues)} rows read, {entier(derniere.actions)} actions, in{" "}
+            {(derniere.duree_ms / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })} s.
           </p>
         )}
       </section>
 
-      <Schema titre="Comment l'IA a construit Dara" source={data.schema_construction} />
+      <Schema titre="How AI built Dara" source={data.schema_construction} />
 
-      <section className="carte" style={{ padding: 24, marginBottom: 48 }} aria-label="Registre de construction">
-        <h2 style={{ marginTop: 0 }}>Registre de construction : une ligne par sous-agent</h2>
+      <section className="carte" style={{ padding: 24, marginBottom: 48 }} aria-label="Build log">
+        <h2 style={{ marginTop: 0 }}>Build log: one row per sub-agent</h2>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ textAlign: "left" }}><th>Rôle</th><th>Modèle</th><th>Tâche</th><th>Durée</th></tr>
+              <tr style={{ textAlign: "left" }}><th>Role</th><th>Model</th><th>Task</th><th>Duration</th></tr>
             </thead>
             <tbody>
               {data.construction.map((l, i) => (

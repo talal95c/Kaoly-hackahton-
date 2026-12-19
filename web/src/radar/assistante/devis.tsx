@@ -16,7 +16,7 @@ import { Provenance } from "./messages";
 
 async function lireAction(id: string): Promise<ActionDetail> {
   const r = await fetch(`/api/actions/${encodeURIComponent(id)}`);
-  if (!r.ok) throw new Error("Le devis n'a pas pu être relu.");
+  if (!r.ok) throw new Error("Couldn't load the quote.");
   return r.json();
 }
 
@@ -73,17 +73,17 @@ export function OrigineTexte({ d, redaction }: { d: ActionDetail; redaction: str
   if (redaction === "en-cours")
     return (
       <span className="da-origine">
-        <Ripple size={20} state="thinking" label="Dara rédige" /> Dara rédige le devis…
+        <Ripple size={20} state="thinking" label="Dara is drafting" /> Dara is drafting the quote…
       </span>
     );
-  if (redaction === "echec") return <span className="da-origine">Le modèle n'a pas répondu : texte préparé par le code, chaque montant vérifié.</span>;
+  if (redaction === "echec") return <span className="da-origine">The model didn't respond: text prepared by code, every amount checked.</span>;
   if (doc?.origine === "ia")
     return (
       <span className="da-origine">
-        Rédigé par Dara{doc.modele ? ` (${doc.modele})` : ""}, chaque montant vérifié{doc.redige_le ? `, ${ilYa(doc.redige_le)}` : ""}.
+        Drafted by Dara{doc.modele ? ` (${doc.modele})` : ""}, every amount checked{doc.redige_le ? `, ${ilYa(doc.redige_le)}` : ""}.
       </span>
     );
-  return <span className="da-origine">Préparé par le code, chaque montant vérifié.</span>;
+  return <span className="da-origine">Prepared by code, every amount checked.</span>;
 }
 
 /** La carte « Devis prêt » posée dans la conversation. */
@@ -114,23 +114,23 @@ export function CarteDevis({
   return (
     <div className="da-carte">
       <div className="da-carte__tete">
-        <span className="da-carte__type">{envoye ? "Devis" : "Devis prêt"}</span>
+        <span className="da-carte__type">{envoye ? "Quote" : "Quote ready"}</span>
         {envoye ? (
           <Badge variant="success" dot>
-            Envoyé aujourd'hui{envoyeLe ? ` à ${heure(envoyeLe)}` : ""}
+            Sent today{envoyeLe ? ` at ${heure(envoyeLe)}` : ""}
           </Badge>
         ) : (
-          <Badge dot>À valider</Badge>
+          <Badge dot>To approve</Badge>
         )}
       </div>
       <strong className="da-carte__titre">{d.document?.objet ?? d.action.titre}</strong>
       <div className="da-carte__montant">
-        {euros(d.action.montant)} <span>hors taxes</span>
+        {euros(d.action.montant)} <span>excl. VAT</span>
       </div>
       <OrigineTexte d={d} redaction={redaction} />
       <div className="da-carte__pied">
         <Button variant={envoye ? "ghost" : "primary"} onClick={ouvrir} disabled={redaction === "en-cours"} {...cible}>
-          Ouvrir le devis
+          Open quote
         </Button>
       </div>
     </div>
@@ -150,7 +150,7 @@ function PieceDevis({ d }: { d: ActionDetail }) {
           {agence ? <span>{String(agence)}</span> : null}
         </div>
         <div className="da-piece__ref">
-          <span>Réf. {a.id.split(":").pop()}</span>
+          <span>Ref. {a.id.split(":").pop()}</span>
           {a.echeance ? <span>{dateLongue(a.echeance)}</span> : null}
         </div>
       </div>
@@ -162,13 +162,13 @@ function PieceDevis({ d }: { d: ActionDetail }) {
           {a.machine_id ? ` · machine ${a.machine_id}` : ""}
         </span>
       </div>
-      {doc ? <div className="da-piece__lettre">{doc.corps}</div> : <p className="da-discret">Le texte du devis n'est pas encore rédigé.</p>}
+      {doc ? <div className="da-piece__lettre">{doc.corps}</div> : <p className="da-discret">The quote text hasn't been drafted yet.</p>}
       {(a.calcul ?? []).length > 0 && (
         <table className="da-piece__lignes">
           <thead>
             <tr>
-              <th>Désignation</th>
-              <th>Montant HT</th>
+              <th>Description</th>
+              <th>Amount excl. VAT</th>
             </tr>
           </thead>
           <tbody>
@@ -181,7 +181,7 @@ function PieceDevis({ d }: { d: ActionDetail }) {
           </tbody>
           <tfoot>
             <tr>
-              <td>Total hors taxes</td>
+              <td>Total excl. VAT</td>
               <td>{euros(a.montant)}</td>
             </tr>
           </tfoot>
@@ -196,17 +196,17 @@ function PieceDevis({ d }: { d: ActionDetail }) {
                 <span>{p.libelle}</span>
                 <code>
                   {p.fichier.split("/").pop()}
-                  {typeof p.ligne === "number" ? `, ligne ${nombre(p.ligne)}` : ""}
+                  {typeof p.ligne === "number" ? `, line ${nombre(p.ligne)}` : ""}
                 </code>
-                {p.cle ? <small>Règle : {p.cle}</small> : null}
+                {p.cle ? <small>Rule: {p.cle}</small> : null}
               </div>
               {p.trouvee ? (
                 <Badge size="sm" variant="success">
-                  Relue
+                  Verified
                 </Badge>
               ) : (
                 <Badge size="sm" variant="danger">
-                  Introuvable
+                  Not found
                 </Badge>
               )}
             </li>
@@ -247,9 +247,9 @@ export function FeuilleDevis({
   cible: Record<string, string | undefined>;
 }) {
   const zone = useRef<HTMLDivElement>(null);
-  // Le bouton de fermeture du composant est libellé en anglais : on le dit en français.
+  // Le bouton de fermeture du composant reçoit un libellé explicite.
   useEffect(() => {
-    zone.current?.querySelector(".sheet__close")?.setAttribute("aria-label", "Fermer");
+    zone.current?.querySelector(".sheet__close")?.setAttribute("aria-label", "Close");
   }, []);
   const envoye = estEnvoye(d);
   return (
@@ -259,22 +259,22 @@ export function FeuilleDevis({
         open={ouvert}
         onOpenChange={changer}
         className="da-feuille"
-        title={d?.document?.objet ?? d?.action.titre ?? "Devis"}
-        description={d ? `${d.action.client_nom} · ${euros(d.action.montant)} hors taxes` : undefined}
+        title={d?.document?.objet ?? d?.action.titre ?? "Quote"}
+        description={d ? `${d.action.client_nom} · ${euros(d.action.montant)} excl. VAT` : undefined}
         footer={
           <>
-            {envoi === "echec" && <span className="da-erreur">L'envoi n'a pas abouti. Réessayez.</span>}
+            {envoi === "echec" && <span className="da-erreur">Sending failed. Try again.</span>}
             {envoye ? (
               <Badge variant="success" dot>
-                Envoyé aujourd'hui{envoyeLe ? ` à ${heure(envoyeLe)}` : ""}
+                Sent today{envoyeLe ? ` at ${heure(envoyeLe)}` : ""}
               </Badge>
             ) : null}
             <Button variant="ghost" data-close="cancel">
-              Fermer
+              Close
             </Button>
             {!envoye && (
               <Button variant="primary" onClick={valider} disabled={!d || envoi === "en-cours"} aria-busy={envoi === "en-cours" || undefined} {...cible}>
-                {envoi === "en-cours" ? "Envoi…" : "Valider et envoyer"}
+                {envoi === "en-cours" ? "Sending…" : "Approve and send"}
               </Button>
             )}
           </>

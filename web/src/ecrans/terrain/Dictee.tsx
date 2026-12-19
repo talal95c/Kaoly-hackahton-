@@ -38,7 +38,7 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
       if (!r.ok) throw new Error();
       envoyerAudio(await r.blob(), "note-test.wav");
     } catch {
-      setErreurTest("La note vocale de test n'a pas pu être chargée.");
+      setErreurTest("Couldn't load the sample voice note.");
     } finally {
       setChargeTest(false);
     }
@@ -49,7 +49,7 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
       {
         onSuccess: (d) => {
           setTexte(d.transcription);
-          setInfoIa(`Transcrit par ${d.modele_ia ?? "l'IA"}${d.duree_ms ? ` en ${formatDuree(d.duree_ms)}` : ""}`);
+          setInfoIa(`Transcribed by ${d.modele_ia ?? "AI"}${d.duree_ms ? ` in ${formatDuree(d.duree_ms)}` : ""}`);
           setPieces(
             d.pieces.map((p, i) => ({
               cle: `${p.ref ?? "inconnue"}-${i}`,
@@ -96,7 +96,7 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
   };
 
   return (
-    <Feuille ouverte={ouverte} onFermer={onFermer} titre="Compte rendu">
+    <Feuille ouverte={ouverte} onFermer={onFermer} titre="Report">
       <p className="feuille__contexte">
         {carte.client_nom}
         {carte.machine_libelle ? ` · ${carte.machine_libelle}` : ""}
@@ -107,22 +107,22 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
           <div className="message-terrain message-terrain--succes" role="status">
             <Icone nom="coche" taille={22} />
             <div>
-              <strong>{envoi.action ? "Brouillon de facture envoyé au bureau" : "Compte rendu enregistré"}</strong>
+              <strong>{envoi.action ? "Draft invoice sent to the office" : "Report saved"}</strong>
               {envoi.action ? (
                 <span className="bloc">
                   {envoi.action.titre} · <Montant valeur={envoi.action.montant} unite={envoi.action.unite_montant} />
                 </span>
               ) : (
-                <span className="bloc">Il est noté dans le journal, visible par le bureau.</span>
+                <span className="bloc">It's logged and visible to the office.</span>
               )}
             </div>
           </div>
           <Bouton variante="principal" grand plein onClick={onFermer}>
-            Terminé
+            Done
           </Bouton>
         </div>
       ) : dictee.isPending ? (
-        <Attente texte="Transcription et repérage des pièces…" />
+        <Attente texte="Transcribing and spotting parts…" />
       ) : texte === null ? (
         <div className="pile dictee-depart">
           {dictee.isError ? <MessageErreur erreur={dictee.error} /> : null}
@@ -130,11 +130,11 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
           {enregistreur.etat === "enregistre" ? (
             <>
               <button type="button" className="micro micro--actif" onClick={enregistreur.arreter}>
-                <Ripple state="listening" size={64} label="Dara écoute" />
-                <span className="micro__libelle">Arrêter et envoyer</span>
+                <Ripple state="listening" size={64} label="Dara is listening" />
+                <span className="micro__libelle">Stop and send</span>
                 <span className="micro__chrono num">{formatChrono(enregistreur.duree)}</span>
               </button>
-              <p className="discret petit centre">Dites ce que vous avez fait et les pièces posées, avec leur quantité.</p>
+              <p className="discret petit centre">Say what you did and which parts you fitted, with quantities.</p>
             </>
           ) : (
             <>
@@ -142,30 +142,30 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
                 <span className="micro__pastille" aria-hidden>
                   <Icone nom="micro" taille={34} />
                 </span>
-                <span className="micro__libelle">{enregistreur.etat === "demande" ? "Autorisation du micro…" : "Commencer la dictée"}</span>
+                <span className="micro__libelle">{enregistreur.etat === "demande" ? "Allowing microphone…" : "Start dictating"}</span>
               </button>
-              <p className="discret petit centre">Exemple : « Remplacé le pressostat haute pression, un, et rechargé deux kilos de fluide. »</p>
+              <p className="discret petit centre">Example: “Replaced one high-pressure switch and topped up two kilos of refrigerant.”</p>
             </>
           )}
           {erreurTest ? <p className="petit discret centre">{erreurTest}</p> : null}
           <Bouton grand plein variante="discret" chargement={chargeTest} onClick={() => void noteDeTest()} disabled={enregistreur.etat !== "repos"}>
-            Utiliser une note vocale de test
+            Use a sample voice note
           </Bouton>
           <Bouton grand plein variante="discret" icone="crayon" onClick={() => setTexte("")} disabled={enregistreur.etat !== "repos"}>
-            Écrire plutôt
+            Type instead
           </Bouton>
         </div>
       ) : (
         <div className="pile">
-          {infoIa ? <p className="petit discret">{infoIa}. Relisez, corrigez si besoin.</p> : null}
+          {infoIa ? <p className="petit discret">{infoIa}. Check and edit if needed.</p> : null}
           <label className="champ-terrain">
-            <span>Ce qui a été fait</span>
-            <textarea rows={5} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Décrivez l'intervention" />
+            <span>Work done</span>
+            <textarea rows={5} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Describe the job" />
           </label>
 
           <div className="pile" style={{ gap: 8 }}>
-            <h3>Pièces posées</h3>
-            {pieces.length === 0 ? <p className="discret petit">Aucune pièce repérée. Ajoutez-en depuis le catalogue si besoin.</p> : null}
+            <h3>Parts fitted</h3>
+            {pieces.length === 0 ? <p className="discret petit">No parts spotted. Add some from the catalogue if needed.</p> : null}
             <ul className="pieces-dictee">
               {pieces.map((p) => (
                 <li key={p.cle} className={classes("piece-dictee", !p.auCatalogue && "piece-dictee--hors")}>
@@ -177,21 +177,21 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
                         {p.auCatalogue ? (
                           <>
                             <span className="mono">{p.ref}</span>
-                            {typeof p.prix === "number" ? ` · ${formatMontant(p.prix)} HT l'unité` : ""}
+                            {typeof p.prix === "number" ? ` · ${formatMontant(p.prix)} excl. VAT each` : ""}
                           </>
                         ) : (
-                          "Pas au catalogue : ne sera pas facturée"
+                          "Not in the catalogue: won't be billed"
                         )}
                       </span>
                     </span>
                   </label>
                   {p.auCatalogue ? (
-                    <div className="quantite" role="group" aria-label={`Quantité de ${p.designation}`}>
-                      <button type="button" onClick={() => changerPiece(p.cle, { quantite: Math.max(1, p.quantite - 1) })} aria-label="Une de moins" disabled={p.quantite <= 1}>
+                    <div className="quantite" role="group" aria-label={`Quantity of ${p.designation}`}>
+                      <button type="button" onClick={() => changerPiece(p.cle, { quantite: Math.max(1, p.quantite - 1) })} aria-label="One less" disabled={p.quantite <= 1}>
                         <Icone nom="moins" taille={20} />
                       </button>
                       <span className="num">{p.quantite}</span>
-                      <button type="button" onClick={() => changerPiece(p.cle, { quantite: p.quantite + 1 })} aria-label="Une de plus">
+                      <button type="button" onClick={() => changerPiece(p.cle, { quantite: p.quantite + 1 })} aria-label="One more">
                         <Icone nom="plus" taille={20} />
                       </button>
                     </div>
@@ -200,16 +200,16 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
               ))}
             </ul>
             <label className="champ-terrain">
-              <span>Ajouter une pièce du catalogue</span>
-              <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Référence ou nom, deux lettres minimum" />
+              <span>Add a part from the catalogue</span>
+              <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Reference or name, at least two letters" />
             </label>
             {recherche.trim().length >= 2 ? (
               catalogue.isPending ? (
-                <p className="petit discret">Recherche dans le catalogue…</p>
+                <p className="petit discret">Searching the catalogue…</p>
               ) : catalogue.isError ? (
                 <MessageErreur erreur={catalogue.error} onReessayer={() => void catalogue.refetch()} />
               ) : catalogue.data.length === 0 ? (
-                <p className="petit discret">Aucune pièce ne correspond à « {recherche} ».</p>
+                <p className="petit discret">No part matches “{recherche}”.</p>
               ) : (
                 <ul className="catalogue">
                   {catalogue.data.slice(0, 8).map((c) => (
@@ -236,10 +236,10 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
 
           {geste.isError ? <MessageErreur erreur={geste.error} /> : null}
           <Bouton variante="principal" grand plein icone="coche" chargement={geste.isPending} disabled={!(texte ?? "").trim() && retenues.length === 0} onClick={confirmer}>
-            {retenues.length > 0 ? `Confirmer et envoyer au bureau (${retenues.length} ${retenues.length > 1 ? "pièces" : "pièce"})` : "Confirmer et envoyer au bureau"}
+            {retenues.length > 0 ? `Confirm and send to the office (${retenues.length} ${retenues.length > 1 ? "parts" : "part"})` : "Confirm and send to the office"}
           </Bouton>
           <Bouton grand plein variante="discret" disabled={geste.isPending} onClick={() => { setTexte(null); setPieces([]); setInfoIa(null); dictee.reset(); }}>
-            Recommencer la dictée
+            Dictate again
           </Bouton>
         </div>
       )}

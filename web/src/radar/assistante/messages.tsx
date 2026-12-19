@@ -33,7 +33,7 @@ export function BulleUtilisatrice({ children }: { children: ReactNode }) {
 }
 
 /** « D'où ça vient », replié par défaut, en accordéon FabricKit. */
-export function Provenance({ children, titre = "D'où ça vient" }: { children: ReactNode; titre?: string }) {
+export function Provenance({ children, titre = "Where this comes from" }: { children: ReactNode; titre?: string }) {
   return (
     <Accordion defaultValue={-1} className="da-provenance">
       <AccordionItem title={titre}>{children}</AccordionItem>

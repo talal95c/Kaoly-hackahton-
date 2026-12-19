@@ -24,7 +24,7 @@ import "./coquille.css";
 
 function Marque({ sousTitre }: { sousTitre: string }) {
   return (
-    <Link to="/radar" className="marque" aria-label="Dara, accueil">
+    <Link to="/radar" className="marque" aria-label="Dara, home">
       <span className="marque__logo" aria-hidden>
         <Icone nom="radar" taille={20} />
       </span>
@@ -56,7 +56,7 @@ function RechercheGlobale() {
     <form role="search" onSubmit={soumettre} className="coquille__recherche">
       <InputGroup>
         <Icone nom="recherche" taille={16} />
-        <InputGroupInput type="search" aria-label="Chercher un client, un n° de bon, une machine" placeholder="Client, n° de bon, machine…" value={texte} onChange={(e) => setTexte(e.target.value)} />
+        <InputGroupInput type="search" aria-label="Search a customer, work order no. or machine" placeholder="Customer, work order, machine…" value={texte} onChange={(e) => setTexte(e.target.value)} />
       </InputGroup>
     </form>
   );
@@ -73,14 +73,14 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider className="coquille">
       <a href="#contenu" className="lien-evitement">
-        Aller au contenu
+        Skip to content
       </a>
       <header className="coquille__entete">
         <div className="coquille__barre">
           <Marque sousTitre="Brévane Froid & Cuisine" />
-          <nav className="coquille__nav" aria-label="Navigation principale">
+          <nav className="coquille__nav" aria-label="Main navigation">
             <Segmented
-              aria-label="Écrans"
+              aria-label="Screens"
               value={actifNav}
               onValueChange={(v) => navigate(v)}
               options={ECRANS_BUREAU.map(({ ecran }) => ({ value: ecran.chemin, label: ecran.titre }))}
@@ -89,14 +89,14 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
           <div className="coquille__outils">
             <RechercheGlobale />
             {meta.data ? (
-              <span className="coquille__date" title="Date de référence des données">
-                Données au <strong>{formatDate(meta.data.date_reference)}</strong>
+              <span className="coquille__date" title="Data reference date">
+                Data as of <strong>{formatDate(meta.data.date_reference)}</strong>
               </span>
             ) : null}
             <Bouton variante="principal" icone="relancer" chargement={actif} onClick={actif ? relance.ouvrir : relance.lancer} className="coquille__relancer">
-              <span className="coquille__relancer-texte">{actif ? "Dara tourne…" : "Relancer Dara"}</span>
+              <span className="coquille__relancer-texte">{actif ? "Dara is running…" : "Re-run Dara"}</span>
             </Bouton>
-            <Link to="/radar" className="bouton bouton--discret">Mon espace</Link>
+            <Link to="/radar" className="bouton bouton--discret">My workspace</Link>
           </div>
         </div>
       </header>

@@ -34,13 +34,13 @@ export class ErreurApi extends Error {
 }
 
 function messageParStatut(statut: number): string {
-  if (statut === 404) return "Cet élément est introuvable. Il a peut-être été recalculé lors de la dernière exécution.";
-  if (statut === 409) return "Cette opération n'est pas possible dans l'état actuel de l'action.";
-  if (statut === 422) return "La demande a été refusée : une valeur saisie n'est pas valable.";
-  if (statut === 429) return "Le plafond d'appels au modèle est atteint pour aujourd'hui.";
-  if (statut === 502 || statut === 503 || statut === 504) return "Le serveur de Dara ne répond pas pour le moment.";
-  if (statut >= 500) return "Le serveur de Dara a rencontré un problème.";
-  return "La demande n'a pas abouti.";
+  if (statut === 404) return "This item can't be found. It may have been recomputed during the last run.";
+  if (statut === 409) return "This operation isn't possible in the action's current state.";
+  if (statut === 422) return "Request rejected: one of the values entered isn't valid.";
+  if (statut === 429) return "Today's model call limit has been reached.";
+  if (statut === 502 || statut === 503 || statut === 504) return "The Dara server isn't responding right now.";
+  if (statut >= 500) return "The Dara server ran into a problem.";
+  return "The request didn't go through.";
 }
 
 function detailLisible(corps: unknown): string | undefined {
@@ -49,7 +49,7 @@ function detailLisible(corps: unknown): string | undefined {
     if (typeof detail === "string" && detail.trim()) return detail;
     if (Array.isArray(detail) && detail.length > 0) {
       const premier = detail[0] as { msg?: unknown };
-      if (typeof premier?.msg === "string") return `Valeur refusée : ${premier.msg}`;
+      if (typeof premier?.msg === "string") return `Value rejected: ${premier.msg}`;
     }
   }
   return undefined;
@@ -63,7 +63,7 @@ export async function requete<T>(chemin: string, init?: RequestInit): Promise<T>
       headers: { Accept: "application/json", ...(typeof init?.body === "string" ? { "Content-Type": "application/json" } : {}), ...init?.headers },
     });
   } catch {
-    throw new ErreurApi(0, "Impossible de joindre le serveur de Dara. Vérifiez la connexion puis réessayez.");
+    throw new ErreurApi(0, "Can't reach the Dara server. Check your connection and try again.");
   }
   const type = reponse.headers.get("content-type") ?? "";
   if (!reponse.ok) {
@@ -78,7 +78,7 @@ export async function requete<T>(chemin: string, init?: RequestInit): Promise<T>
     throw new ErreurApi(reponse.status, detail ?? messageParStatut(reponse.status));
   }
   if (!type.includes("json")) {
-    throw new ErreurApi(reponse.status, "Le serveur de Dara n'est pas joignable à cette adresse (réponse inattendue).");
+    throw new ErreurApi(reponse.status, "The Dara server isn't reachable at this address (unexpected response).");
   }
   return (await reponse.json()) as T;
 }
@@ -123,7 +123,7 @@ export const api = {
     const corps = new FormData();
     corps.set("planif_id", planifId);
     corps.set("technicien_id", technicienId);
-    if ("photo" in source) corps.set("photo", source.photo, source.photo instanceof File ? source.photo.name : "plaque.jpg");
+    if ("photo" in source) corps.set("photo", source.photo, source.photo instanceof File ? source.photo.name : "nameplate.jpg");
     else corps.set("photo_test", source.photoTest);
     return requete<LecturePlaque>("/terrain/plaque", { method: "POST", body: corps });
   },
@@ -142,7 +142,7 @@ export const api = {
     try {
       reponse = await fetch(`/api/terrain/voix${chaineRequete({ planif_id: planifId, technicien_id: technicienId })}`);
     } catch {
-      throw new ErreurApi(0, "Impossible de joindre le serveur de Dara. Vérifiez la connexion puis réessayez.");
+      throw new ErreurApi(0, "Can't reach the Dara server. Check your connection and try again.");
     }
     const type = reponse.headers.get("content-type") ?? "";
     if (!reponse.ok) {
@@ -157,7 +157,7 @@ export const api = {
       throw new ErreurApi(reponse.status, detail ?? messageParStatut(reponse.status));
     }
     if (!type.startsWith("audio/") && !type.includes("octet-stream")) {
-      throw new ErreurApi(reponse.status, "Le serveur n'a pas renvoyé de son.");
+      throw new ErreurApi(reponse.status, "The server didn't return any audio.");
     }
     return reponse.blob();
   },
@@ -165,5 +165,5 @@ export const api = {
 
 export function messageErreur(erreur: unknown): string {
   if (erreur instanceof ErreurApi) return erreur.message;
-  return "Une erreur inattendue est survenue.";
+  return "Something unexpected went wrong.";
 }

@@ -8,7 +8,7 @@ import { EtatErreur, EtatVide, Montant, SqueletteLignes } from "../../design";
 import { formatDate, formatNombre, libelleSite } from "../../format";
 import { A_RATTRAPER, RADAR_A_REMARQUE, ROLES, lireRole, memoriserRole, modulesDuRole, trouverRole, type IdRole, type Role } from "./roles";
 
-export const ecran: DefinitionEcran = { chemin: "/aujourdhui", titre: "Aujourd’hui", ordre: 0, navigation: "bureau", icone: "accueil" };
+export const ecran: DefinitionEcran = { chemin: "/aujourdhui", titre: "Today", ordre: 0, navigation: "bureau", icone: "accueil" };
 
 /** « D’où ça vient » : la règle du module et la première preuve relue dans les fichiers. */
 function DOuCaVient({ id }: { id: string }) {
@@ -17,8 +17,8 @@ function DOuCaVient({ id }: { id: string }) {
   const preuve = detail.data.action.preuves?.[0]?.libelle;
   return (
     <span className="au-action__origine">
-      D’où ça vient : {detail.data.module.regle}
-      {preuve ? ` Preuve : ${preuve}` : ""}
+      Where it comes from: {detail.data.module.regle}
+      {preuve ? ` Evidence: ${preuve}` : ""}
     </span>
   );
 }
@@ -32,8 +32,8 @@ function LigneAction({ a }: { a: ActionResume }) {
         <span className="au-action__pourquoi">{a.resume}</span>
         <span className="au-action__meta">
           <span>{a.client_nom} · {libelleSite(a.site)}</span>
-          {a.echeance ? <span>{a.echeance_libelle ?? `avant le ${formatDate(a.echeance)}`}</span> : null}
-          {depuisTerrain ? <span className="au-chip">depuis le terrain</span> : null}
+          {a.echeance ? <span>{a.echeance_libelle ?? `by ${formatDate(a.echeance)}`}</span> : null}
+          {depuisTerrain ? <span className="au-chip">from the field</span> : null}
           <span>
             <Montant valeur={a.montant} unite={a.unite_montant} />
           </span>
@@ -55,7 +55,7 @@ function Famille({ titre, sous, modules, vert, role }: { titre: string; sous: st
       ) : actions.isError ? (
         <EtatErreur erreur={actions.error} onReessayer={() => void actions.refetch()} />
       ) : actions.data.elements.length === 0 ? (
-        <EtatVide titre="Rien à faire ici" texte="Dara n’a rien trouvé de nouveau dans ces dossiers." />
+        <EtatVide titre="Nothing to do here" texte="Dara found nothing new in these files." />
       ) : (
         <>
           <ol className="au-liste">
@@ -64,7 +64,7 @@ function Famille({ titre, sous, modules, vert, role }: { titre: string; sous: st
             ))}
           </ol>
           <Link to={`/file?role=${role.id}&module=${modules.join(",")}`} className="bouton bouton--discret">
-            Voir toutes ces actions
+            See all these actions
           </Link>
         </>
       )}
@@ -90,15 +90,15 @@ export default function Aujourdhui() {
     <div className="au-page">
       <header className="au-tete">
         <div>
-          {meta.data ? <p className="au-eyebrow">Données au {formatDate(meta.data.date_reference)}</p> : null}
-          <h1 className="au-titre">Aujourd’hui</h1>
+          {meta.data ? <p className="au-eyebrow">Data as of {formatDate(meta.data.date_reference)}</p> : null}
+          <h1 className="au-titre">Today</h1>
           <p className="au-sous">
             {meta.data
-              ? `Dara a lu toute l’entreprise (${formatNombre(meta.data.clients)} clients, ${formatNombre(meta.data.machines)} machines, Paris et Lyon). Voici la journée de ${role.nom === "Direction" ? "la direction" : role.nom}.`
-              : "Dara prépare la journée de chacun."}
+              ? `Dara has read the whole company (${formatNombre(meta.data.clients)} customers, ${formatNombre(meta.data.machines)} machines, Paris and Lyon). Here is the day for ${role.nom === "Management" ? "management" : role.nom}.`
+              : "Dara is preparing everyone's day."}
           </p>
         </div>
-        <Segmented aria-label="Rôle" value={role.id} onValueChange={choisir} options={ROLES.map((r) => ({ value: r.id, label: r.nom }))} />
+        <Segmented aria-label="Role" value={role.id} onValueChange={choisir} options={ROLES.map((r) => ({ value: r.id, label: r.nom }))} />
       </header>
 
       {modules.isError ? (
@@ -106,11 +106,11 @@ export default function Aujourdhui() {
       ) : modules.isPending ? (
         <SqueletteLignes lignes={5} hauteur={64} />
       ) : rattraper.length === 0 && remarque.length === 0 ? (
-        <EtatVide titre="Rien pour ce rôle aujourd’hui" texte="Ses modules ne sont pas encore calculés par Dara." />
+        <EtatVide titre="Nothing for this role today" texte="Dara hasn't computed its modules yet." />
       ) : (
         <div className="au-familles">
-          {rattraper.length ? <Famille titre="À rattraper" sous="Ce qui devait déjà être fait." modules={rattraper} role={role} /> : null}
-          {remarque.length ? <Famille titre="Dara a remarqué" sous="Ce que personne n’avait vu." modules={remarque} role={role} vert /> : null}
+          {rattraper.length ? <Famille titre="To catch up" sous="What should already have been done." modules={rattraper} role={role} /> : null}
+          {remarque.length ? <Famille titre="Dara noticed" sous="What nobody had spotted." modules={remarque} role={role} vert /> : null}
         </div>
       )}
     </div>

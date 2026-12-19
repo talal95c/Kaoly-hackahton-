@@ -32,7 +32,7 @@ export function ecrireEtat(e: EtatDemo | null) {
 export async function demarrerDemo(): Promise<void> {
   const r = await fetch("/api/demo/demarrer", { method: "POST" });
   if (!r.ok) {
-    let detail = `Le serveur de démonstration ne répond pas (${r.status}).`;
+    let detail = `The demo server isn't responding (${r.status}).`;
     try {
       detail = (await r.json()).detail ?? detail;
     } catch {

@@ -22,10 +22,10 @@ import "../espace.css";
 import "./presidente.css";
 
 const MOTIFS: Record<string, string> = {
-  m1: "devis à traiter",
-  m3: "interventions à facturer",
-  m5: "contrats à examiner",
-  m7: "dossiers de recouvrement",
+  m1: "quotes to handle",
+  m3: "jobs to invoice",
+  m5: "contracts to review",
+  m7: "collection cases",
 };
 const ICONES: Record<string, NomIcone> = { m7: "horloge", m1: "document", m3: "euro", m5: "relancer" };
 const TEINTES: Record<string, string> = { m7: "#ffceb8", m1: "#d8c6ff", m3: "#f3e2a6", m5: "#c3d3ea" };
@@ -80,7 +80,7 @@ function CarteDevis({ ouvert, ouvrir }: { ouvert: boolean; ouvrir: () => void })
   const c = q.data?.comptes;
   return (
     <CarteInsight
-      titre="Devis"
+      titre="Quotes"
       icone="envoi"
       teinte="#bad6ff"
       rang={0}
@@ -92,9 +92,9 @@ function CarteDevis({ ouvert, ouvrir }: { ouvert: boolean; ouvrir: () => void })
         q.isPending ? (
           <Skeleton width="80%" />
         ) : c ? (
-          `envoyés · ${nombre(c.pret)} prêts · ${nombre(c.signe)} signés`
+          `sent · ${nombre(c.pret)} ready · ${nombre(c.signe)} signed`
         ) : (
-          "état des devis indisponible"
+          "quote status unavailable"
         )
       }
     />
@@ -105,10 +105,10 @@ function CarteR404A({ ouvert, ouvrir }: { ouvert: boolean; ouvrir: () => void })
   const q = useR404A();
   const cible = useCibleDemo("insight-r404a");
   const d = q.data;
-  const fin = d ? new Date(`${d.fin_entretien}T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "";
+  const fin = d ? new Date(`${d.fin_entretien}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "";
   return (
     <CarteInsight
-      titre="Plan R404A"
+      titre="R404A plan"
       icone="goutte"
       teinte="#9de5d8"
       rang={1}
@@ -117,7 +117,7 @@ function CarteR404A({ ouvert, ouvrir }: { ouvert: boolean; ouvrir: () => void })
       cible={cible}
       valeur={q.isPending ? <Skeleton width={64} height={22} /> : d ? nombre(d.machines_r404a) : "—"}
       motif={
-        q.isPending ? <Skeleton width="80%" /> : d ? `machines chez ${nombre(d.clients_r404a)} clients · échéance ${fin}` : "plan R404A indisponible"
+        q.isPending ? <Skeleton width="80%" /> : d ? `machines at ${nombre(d.clients_r404a)} clients · deadline ${fin}` : "R404A plan unavailable"
       }
     />
   );
@@ -130,13 +130,13 @@ function OngletDossiers({ sujet }: { sujet: Sujet }) {
         <div>
           <h2>{sujet.titre}</h2>
           <p>
-            {formatNombre(sujet.total)} {MOTIFS[sujet.module] ?? "dossiers"} · {formatMontantCourt(sujet.montant)}
+            {formatNombre(sujet.total)} {MOTIFS[sujet.module] ?? "cases"} · {formatMontantCourt(sujet.montant)}
           </p>
         </div>
       </header>
       {sujet.conseil && <p className="pres-conseil">{sujet.conseil}</p>}
       {sujet.dossiers.length === 0 ? (
-        <p className="pres-vide">Aucun dossier dans cette catégorie.</p>
+        <p className="pres-vide">No cases in this category.</p>
       ) : (
         <ul className="pres-dossiers">
           {sujet.dossiers.map((d) => (
@@ -156,7 +156,7 @@ function OngletDossiers({ sujet }: { sujet: Sujet }) {
         </ul>
       )}
       <Link className="pres-lien" to={`/radar/actions?module=${sujet.module}&statut=a_valider`}>
-        Voir les {formatNombre(sujet.total)} dossiers
+        See all {formatNombre(sujet.total)} cases
       </Link>
     </div>
   );
@@ -172,14 +172,14 @@ export default function EspacePresidente() {
   const barre = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = "Aujourd'hui · Dara";
+    document.title = "Today · Dara";
     window.scrollTo(0, 0);
   }, []);
 
   const data = espace.data;
   const sujets = (data?.insights ?? []).filter((s) => s.total > 0 || s.dossiers.length > 0);
   const libelle = (id: string) =>
-    id === AUJOURDHUI ? "Aujourd'hui" : id === "devis" ? "Devis" : id === "r404a" ? "Plan R404A" : sujets.find((s) => `m:${s.module}` === id)?.titre ?? id;
+    id === AUJOURDHUI ? "Today" : id === "devis" ? "Quotes" : id === "r404a" ? "R404A plan" : sujets.find((s) => `m:${s.module}` === id)?.titre ?? id;
   const onglets: Onglet[] = ouverts.map((id) => ({ id, libelle: libelle(id), fermable: id !== AUJOURDHUI }));
 
   const choisir = (id: string) => {
@@ -215,15 +215,15 @@ export default function EspacePresidente() {
       ) : (
         (() => {
           const s = sujets.find((x) => `m:${x.module}` === id);
-          return s ? <OngletDossiers sujet={s} /> : <p className="pres-vide">Cette catégorie n'est plus disponible.</p>;
+          return s ? <OngletDossiers sujet={s} /> : <p className="pres-vide">This category is no longer available.</p>;
         })()
       ),
   }));
 
   return (
-    <div className="radar-espace pres" data-theme="dark" lang="fr">
+    <div className="radar-espace pres" data-theme="dark" lang="en">
       <header className="barre-radar pres-barre">
-        <a href="/" className="pres-marque" aria-label="Dara, accueil">
+        <a href="/" className="pres-marque" aria-label="Dara, home">
           <Icone nom="radar" taille={18} /> Dara
         </a>
         <Profils />
@@ -243,7 +243,7 @@ export default function EspacePresidente() {
           hidden={actif !== AUJOURDHUI}
         >
           <div className="pres-accueil">
-            <h1>Bonjour {data ? data.profil.nom.split(" ")[0] : profil.nom.split(" ")[0]}</h1>
+            <h1>Hello {data ? data.profil.nom.split(" ")[0] : profil.nom.split(" ")[0]}</h1>
             <p className="pres-date">{data ? dateLongue(data.date) : "\u00a0"}</p>
           </div>
 
@@ -268,9 +268,9 @@ export default function EspacePresidente() {
           </div>
           {espace.isError && (
             <div className="pres-vide" role="alert">
-              <p>Les indicateurs n'ont pas pu être chargés.</p>
+              <p>Couldn't load the indicators.</p>
               <Button variant="ghost" onClick={() => void espace.refetch()}>
-                Réessayer
+                Try again
               </Button>
             </div>
           )}

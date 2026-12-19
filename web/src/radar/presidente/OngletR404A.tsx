@@ -9,7 +9,7 @@ import { dateLongue, euros, minusculeInitiale, nombre, useR404A, type R404A } fr
 import { Citation } from "./Citation";
 
 const dateAvecAnnee = (iso: string) =>
-  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /** « 3 ans et 0 mois » : le temps qui reste jusqu'à la fin de l'échéance (horloge réelle). */
 function useTempsRestant(fin: string) {
@@ -25,13 +25,13 @@ function useTempsRestant(fin: string) {
   mois = Math.max(0, mois);
   const ans = Math.floor(mois / 12);
   const reste = mois % 12;
-  const texte = [ans ? `${nombre(ans)} an${ans > 1 ? "s" : ""}` : "", reste ? `${nombre(reste)} mois` : ""].filter(Boolean).join(" et ") || `${nombre(jours)} jours`;
+  const texte = [ans ? `${nombre(ans)} year${ans > 1 ? "s" : ""}` : "", reste ? `${nombre(reste)} month${reste > 1 ? "s" : ""}` : ""].filter(Boolean).join(" and ") || `${nombre(jours)} days`;
   return { jours, texte };
 }
 
 const libelleMois = (m: string, court = false) =>
   /^\d{4}-\d{2}/.test(m)
-    ? new Date(`${m.slice(0, 7)}-15T12:00:00`).toLocaleDateString("fr-FR", court ? { month: "short", year: "2-digit" } : { month: "long", year: "numeric" })
+    ? new Date(`${m.slice(0, 7)}-15T12:00:00`).toLocaleDateString("en-GB", court ? { month: "short", year: "2-digit" } : { month: "long", year: "numeric" })
     : m;
 
 function Echeance({ d }: { d: R404A }) {
@@ -40,15 +40,15 @@ function Echeance({ d }: { d: R404A }) {
     <section className="pres-r404a__tete">
       <div>
         <Badge variant="outline" size="sm">
-          Règle
+          Rule
         </Badge>
-        <p className="pres-regle">{d.regle ?? "La règle n'a pas été renvoyée par le serveur."}</p>
+        <p className="pres-regle">{d.regle ?? "The server did not return the rule."}</p>
       </div>
       <div className="pres-echeance">
-        <span>Fin de l'entretien</span>
+        <span>Servicing ends</span>
         <strong>{dateAvecAnnee(d.fin_entretien)}</strong>
         <span>
-          dans {reste.texte} · {nombre(reste.jours)} jours
+          in {reste.texte} · {nombre(reste.jours)} days
         </span>
       </div>
     </section>
@@ -57,9 +57,9 @@ function Echeance({ d }: { d: R404A }) {
 
 function Chiffres({ d }: { d: R404A }) {
   const items = [
-    { valeur: d.machines_r404a, libelle: "machines au R404A" },
-    { valeur: d.clients_r404a, libelle: "clients concernés" },
-    { valeur: d.machines_pannes, libelle: "machines déjà tombées en panne au moins trois fois en deux ans" },
+    { valeur: d.machines_r404a, libelle: "R404A machines" },
+    { valeur: d.clients_r404a, libelle: "clients affected" },
+    { valeur: d.machines_pannes, libelle: "machines that broke down at least three times in two years" },
   ];
   return (
     <ul className="pres-chiffres">
@@ -92,15 +92,15 @@ function Parc({ d }: { d: R404A }) {
   }, [zones]);
   const surTournees = zones.reduce((s, z) => s + (z.sur_tournees ?? 0), 0);
 
-  if (!zones.length) return <p className="pres-vide">La répartition du parc par code postal n'est pas disponible.</p>;
+  if (!zones.length) return <p className="pres-vide">Installed base by postcode is not available.</p>;
   return (
     <section className="pres-bloc">
       <header className="pres-bloc__tete">
-        <h3>Où est le parc</h3>
+        <h3>Where the machines are</h3>
         <p>
           {avecTournees
-            ? `Les ${nombre(zones.length)} codes postaux les plus équipés. Encadrées : les machines chez des clients déjà sur les tournées de la semaine (${nombre(surTournees)}).`
-            : "Les villes les plus équipées."}
+            ? `Top ${nombre(zones.length)} postcodes by machine count. Outlined: machines at clients already on this week's rounds (${nombre(surTournees)}).`
+            : "Top cities by machine count."}
         </p>
       </header>
       <div className="pres-parc">
@@ -116,12 +116,12 @@ function Parc({ d }: { d: R404A }) {
                   className="pres-tuile"
                   data-tournee={z.sur_tournees > 0 ? "" : undefined}
                   style={{ flexGrow: z.machines, ["--part" as string]: (z.machines / max).toFixed(3) }}
-                  title={`${z.ville} (${z.code_postal}) : ${nombre(z.machines)} machines${z.sur_tournees ? `, dont ${nombre(z.sur_tournees)} sur les tournées de la semaine` : ""}`}
+                  title={`${z.ville} (${z.code_postal}) : ${nombre(z.machines)} machines${z.sur_tournees ? `, ${nombre(z.sur_tournees)} on this week's rounds` : ""}`}
                 >
                   <span className="pres-tuile__cp">{z.code_postal}</span>
                   <strong>{nombre(z.machines)}</strong>
                   <span className="pres-tuile__ville">{z.ville}</span>
-                  {z.sur_tournees > 0 && <span className="pres-tuile__tournee">{nombre(z.sur_tournees)} sur tournée</span>}
+                  {z.sur_tournees > 0 && <span className="pres-tuile__tournee">{nombre(z.sur_tournees)} on rounds</span>}
                 </div>
               ))}
             </div>
@@ -138,9 +138,9 @@ function Tournees({ d }: { d: R404A }) {
   return (
     <section className="pres-bloc">
       <header className="pres-bloc__tete">
-        <h3>Déjà sur les tournées de la semaine</h3>
+        <h3>Already on this week's rounds</h3>
         <p>
-          {nombre(t.total)} rendez-vous tombent sur une machine au R404A : le technicien est sur place, la conversation ne coûte aucun déplacement.
+          {nombre(t.total)} visits land on an R404A machine: the technician is already on site, so the conversation costs no extra trip.
         </p>
       </header>
       {t.exemples.length > 0 && (
@@ -172,10 +172,10 @@ function Plan({ d }: { d: R404A }) {
       {plan.length === 0 ? (
         <>
           <header className="pres-bloc__tete">
-            <h3>Plan de remplacement</h3>
+            <h3>Replacement plan</h3>
             <p>
-              Le plan mois par mois n'est pas encore calculé par le serveur.
-              {d.mois_creux?.length ? ` Mois creux de l'historique : ${d.mois_creux.map((m) => m.mois).join(", ")}.` : ""}
+              The month-by-month plan hasn't been computed yet.
+              {d.mois_creux?.length ? ` Historically quiet months: ${d.mois_creux.map((m) => m.mois).join(", ")}.` : ""}
             </p>
           </header>
         </>
@@ -183,9 +183,9 @@ function Plan({ d }: { d: R404A }) {
         <ChartCard className="pres-graphe">
           <ChartHeader>
             <div>
-              <ChartTitle>Plan de remplacement prévisionnel</ChartTitle>
+              <ChartTitle>Forecast replacement plan</ChartTitle>
               <ChartFigure>
-                {nombre(dernier?.cumul)} <small>machines remplacées d'ici {libelleMois(dernier?.mois ?? "")}</small>
+                {nombre(dernier?.cumul)} <small>machines replaced by {libelleMois(dernier?.mois ?? "")}</small>
               </ChartFigure>
             </div>
           </ChartHeader>
@@ -194,7 +194,7 @@ function Plan({ d }: { d: R404A }) {
             values={valeurs}
             color="#8fb8ff"
             name="Machines"
-            title="Machines à remplacer par mois"
+            title="Machines to replace per month"
             format={(v) => `${nombre(v)} machines`}
             axis={(v) => nombre(v)}
           />
@@ -202,12 +202,12 @@ function Plan({ d }: { d: R404A }) {
             {creux.length > 0 && (
               <p>
                 <Badge size="sm" dot className="pres-creux">
-                  Mois creux renforcés
+                  Quiet months boosted
                 </Badge>{" "}
                 {creux.map((c) => libelleMois(c.mois)).join(", ")}
               </p>
             )}
-            {d.capacite_mensuelle != null && <p>Capacité des équipes : {nombre(d.capacite_mensuelle)} remplacements par mois.</p>}
+            {d.capacite_mensuelle != null && <p>Team capacity: {nombre(d.capacite_mensuelle)} replacements per month.</p>}
             {d.methode_plan && <p className="pres-petit">{d.methode_plan}</p>}
           </div>
         </ChartCard>
@@ -237,19 +237,19 @@ function Voix() {
     setEtat("chargement");
     try {
       const r = await fetch("/api/demo/r404a/voix");
-      if (r.status === 503) throw new Error("La voix de synthèse est indisponible pour le moment. Le script reste lisible ci-dessus.");
-      if (!r.ok) throw new Error(`La voix n'a pas pu être préparée (erreur ${r.status}). Le script reste lisible ci-dessus.`);
+      if (r.status === 503) throw new Error("Voice playback is unavailable right now. The script is still readable above.");
+      if (!r.ok) throw new Error(`Couldn't prepare the voice (error ${r.status}). The script is still readable above.`);
       setSrc(URL.createObjectURL(await r.blob()));
       setEtat("");
     } catch (e) {
-      setMessage(e instanceof Error && e.message ? e.message : "La voix n'a pas répondu. Le script reste lisible ci-dessus.");
+      setMessage(e instanceof Error && e.message ? e.message : "The voice didn't respond. The script is still readable above.");
       setEtat("erreur");
     }
   };
   return (
     <div className="pres-voix">
       <Button variant="soft" size="sm" onClick={ecouter} disabled={etat === "chargement"} aria-busy={etat === "chargement" || undefined}>
-        {etat === "chargement" ? "Préparation de la voix…" : src ? "Réécouter le script" : "Écouter le script"}
+        {etat === "chargement" ? "Preparing voice…" : src ? "Replay script" : "Listen to script"}
       </Button>
       <audio ref={audio} src={src ?? undefined} controls hidden={!src} className="pres-voix__audio" />
       {etat === "erreur" && (
@@ -266,29 +266,29 @@ function Proposition({ p }: { p: NonNullable<R404A["proposition"]> }) {
     <section className="pres-bloc pres-proposition">
       <header className="pres-proposition__tete">
         <div>
-          <span className="pres-petit">Proposition de remplacement</span>
+          <span className="pres-petit">Replacement proposal</span>
           <h3>{p.client_nom}</h3>
           <p>
-            {minusculeInitiale(p.machine)} · {nombre(p.pannes_24_mois)} pannes en 24 mois
+            {minusculeInitiale(p.machine)} · {nombre(p.pannes_24_mois)} breakdowns in 24 months
           </p>
         </div>
         <Badge variant="outline" size="sm" dot>
-          Aperçu, non envoyé
+          Preview, not sent
         </Badge>
       </header>
       <dl className="pres-proposition__faits">
         <div>
-          <dt>Remplacement</dt>
-          <dd>{euros(p.montant_ht)} HT</dd>
+          <dt>Replacement</dt>
+          <dd>{euros(p.montant_ht)} excl. VAT</dd>
         </div>
         {p.visite && (
           <div>
-            <dt>Prochaine visite</dt>
+            <dt>Next visit</dt>
             <dd>{p.visite}</dd>
           </div>
         )}
         <div>
-          <dt>Deux créneaux en {p.mois_creux}</dt>
+          <dt>Two slots in {p.mois_creux}</dt>
           <dd>
             {p.creneaux.map((c) => (
               <span key={c.date} className="pres-creneau">
@@ -299,20 +299,20 @@ function Proposition({ p }: { p: NonNullable<R404A["proposition"]> }) {
         </div>
       </dl>
       <div className="pres-script">
-        <span className="pres-petit">Script d'appel</span>
+        <span className="pres-petit">Call script</span>
         <p>{p.script}</p>
         <Voix />
       </div>
       {p.preuves.length > 0 && (
         <Accordion defaultValue={-1} className="pres-provenance">
-          <AccordionItem title="D'où ça vient">
+          <AccordionItem title="Where this comes from">
             <ol className="pres-preuves">
               {p.preuves.map((x, i) => (
                 <li key={i}>
                   {x.libelle}
                   <span className="pres-source">
                     {x.fichier.split("/").pop()}
-                    {x.ligne ? `, ligne ${nombre(x.ligne)}` : ""}
+                    {x.ligne ? `, line ${nombre(x.ligne)}` : ""}
                   </span>
                 </li>
               ))}
@@ -337,9 +337,9 @@ export function OngletR404A() {
   if (q.isError)
     return (
       <div className="pres-vide" role="alert">
-        <p>Le plan R404A n'a pas pu être chargé : {q.error.message}</p>
+        <p>Couldn't load the R404A plan: {q.error.message}</p>
         <Button variant="ghost" onClick={() => void q.refetch()}>
-          Réessayer
+          Try again
         </Button>
       </div>
     );
@@ -348,8 +348,8 @@ export function OngletR404A() {
     <div className="pres-pile">
       <header className="pres-entete">
         <div>
-          <h2>Plan R404A</h2>
-          <p>Un marché qui vient tout seul : le parc à remplacer avant l'échéance, planifié selon la capacité des équipes.</p>
+          <h2>R404A plan</h2>
+          <p>A market that comes to us: machines to replace before the deadline, scheduled around team capacity.</p>
         </div>
       </header>
       <Echeance d={d} />
@@ -360,7 +360,7 @@ export function OngletR404A() {
         <Tournees d={d} />
       </div>
       <Plan d={d} />
-      {d.proposition ? <Proposition p={d.proposition} /> : <p className="pres-vide">Aucune proposition préparée pour l'instant.</p>}
+      {d.proposition ? <Proposition p={d.proposition} /> : <p className="pres-vide">No proposal prepared yet.</p>}
     </div>
   );
 }

@@ -75,7 +75,7 @@ export function BarreOnglets({
 
   return (
     <div className="fui fui-tabs pres-onglets">
-      <div ref={liste} className="tabs__list pres-onglets__liste" role="tablist" aria-label="Onglets ouverts" onKeyDown={clavier}>
+      <div ref={liste} className="tabs__list pres-onglets__liste" role="tablist" aria-label="Open tabs" onKeyDown={clavier}>
         <span ref={indicateur} className="tabs__indicator" aria-hidden="true" />
         {onglets.map((o) => {
           const choisi = o.id === actif;
@@ -94,7 +94,7 @@ export function BarreOnglets({
                 {o.libelle}
               </button>
               {o.fermable && (
-                <button type="button" className="pres-onglet__fermer" tabIndex={-1} aria-label={`Fermer l'onglet ${o.libelle}`} onClick={() => fermer(o.id)}>
+                <button type="button" className="pres-onglet__fermer" tabIndex={-1} aria-label={`Close tab ${o.libelle}`} onClick={() => fermer(o.id)}>
                   <Icone nom="fermer" taille={12} />
                 </button>
               )}

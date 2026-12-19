@@ -7,16 +7,16 @@ import { Bouton, ChampRecherche, CodeModule, EnTetePage, EtatErreur, EtatVide, E
 import { formatDate, formatDelai, formatMontantCourt, formatNombre, joursAvant, libelleNature, libelleOrigineCourte, libelleSite, libelleTypeAction } from "../../format";
 import "./styles.css";
 
-export const ecran: DefinitionEcran = { chemin: "/secours/file", titre: "File d'actions (secours)", ordre: 90, navigation: null };
+export const ecran: DefinitionEcran = { chemin: "/secours/file", titre: "Action queue (fallback)", ordre: 90, navigation: null };
 
 const TAILLE = 25;
 const STATUTS = [
-  { id: "a_valider", libelle: "À valider" },
-  { id: "deposee", libelle: "Dans la boîte d'envoi" },
-  { id: "validee", libelle: "Validées" },
-  { id: "encaissee", libelle: "Encaissées" },
-  { id: "ignoree", libelle: "Ignorées" },
-  { id: "toutes", libelle: "Toutes" },
+  { id: "a_valider", libelle: "To review" },
+  { id: "deposee", libelle: "In outbox" },
+  { id: "validee", libelle: "Approved" },
+  { id: "encaissee", libelle: "Paid" },
+  { id: "ignoree", libelle: "Dismissed" },
+  { id: "toutes", libelle: "All" },
 ] as const;
 
 function lireFiltres(p: URLSearchParams) {
@@ -32,7 +32,7 @@ function lireFiltres(p: URLSearchParams) {
 }
 
 function Echeance({ a, reference }: { a: ActionResume; reference?: string }) {
-  if (!a.echeance) return <span className="discret petit">{a.echeance_libelle ?? "Sans échéance"}</span>;
+  if (!a.echeance) return <span className="discret petit">{a.echeance_libelle ?? "No due date"}</span>;
   const jours = joursAvant(a.echeance, reference);
   const ton = jours !== null && jours < 0 ? "alerte" : jours !== null && jours <= 14 ? "attention" : "";
   return (
@@ -71,14 +71,14 @@ function LigneAction({ a, reference }: { a: ActionResume; reference?: string }) 
           <EtiquetteStatut statut={a.statut} />
           <span className="rang" style={{ gap: 4 }}>
             {a.origine_document ? (
-              <Etiquette contour titre="Origine du document prêt">
+              <Etiquette contour titre="Source of the ready document">
                 {a.origine_document === "ia" ? <Icone nom="ia" taille={12} /> : <Icone nom="document" taille={12} />}
                 {libelleOrigineCourte(a.origine_document)}
               </Etiquette>
             ) : null}
             {a.origine_terrain ? (
-              <Etiquette ton="info" titre="Action née d'un geste de technicien">
-                Terrain
+              <Etiquette ton="info" titre="Action triggered by a technician in the field">
+                Field
               </Etiquette>
             ) : null}
           </span>
@@ -126,8 +126,8 @@ export default function File() {
   return (
     <div className="page">
       <EnTetePage
-        titre="File d'actions"
-        sousTitre="Chaque ligne est un montant déjà gagné ou à gagner tout de suite, avec ses preuves et un document prêt. Les plus rentables et les plus urgentes d'abord."
+        titre="Action queue"
+        sousTitre="Each row is money earned or ready to collect, with its evidence and a ready-to-send document. Highest value and most urgent first."
         actions={
           donnees ? (
             <div className="file-total num">
@@ -137,18 +137,18 @@ export default function File() {
         }
       />
 
-      <div className="file-modules" role="group" aria-label="Filtrer par module">
+      <div className="file-modules" role="group" aria-label="Filter by module">
         <button type="button" className={classes("pastille-module", !f.module && "pastille-module--active")} aria-pressed={!f.module} onClick={() => changer("module", "")}>
-          <span className="pastille-module__nom">Tous les modules</span>
+          <span className="pastille-module__nom">All modules</span>
         </button>
         {modules.isPending
           ? Array.from({ length: 7 }, (_, i) => <Squelette key={i} largeur={150} hauteur={52} />)
           : modules.isError
             ? (
                 <span className="petit texte-alerte">
-                  Modules indisponibles.{" "}
+                  Modules unavailable.{" "}
                   <button type="button" className="lien-bouton" onClick={() => void modules.refetch()}>
-                    Réessayer
+                    Retry
                   </button>
                 </span>
               )
@@ -172,7 +172,7 @@ export default function File() {
       </div>
 
       <div className="file-barre">
-        <div className="file-statuts" role="tablist" aria-label="Statut">
+        <div className="file-statuts" role="tablist" aria-label="Status">
           {STATUTS.map((s) => (
             <button key={s.id} role="tab" type="button" className="onglet" aria-selected={f.statut === s.id} onClick={() => changer("statut", s.id === "a_valider" ? "" : s.id)}>
               {s.libelle}
@@ -182,7 +182,7 @@ export default function File() {
         <div className="file-controles">
           <div className="file-controles__recherche">
             <ChampRecherche
-              libelle="Client, n° de bon, machine…"
+              libelle="Customer, job no., machine…"
               value={texte}
               onChange={(e) => {
                 setTexte(e.target.value);
@@ -196,20 +196,20 @@ export default function File() {
             value={f.site}
             onChange={(e) => changer("site", e.target.value)}
             options={[
-              { valeur: "", libelle: "Paris et Lyon" },
+              { valeur: "", libelle: "Paris and Lyon" },
               { valeur: "paris", libelle: "Paris" },
               { valeur: "lyon", libelle: "Lyon" },
             ]}
           />
           <Selecteur
-            libelle="Trier par"
+            libelle="Sort by"
             cache
             value={f.tri}
             onChange={(e) => changer("tri", e.target.value === "score" ? "" : e.target.value)}
             options={[
-              { valeur: "score", libelle: "Tri : priorité" },
-              { valeur: "montant", libelle: "Tri : montant" },
-              { valeur: "echeance", libelle: "Tri : échéance" },
+              { valeur: "score", libelle: "Sort: priority" },
+              { valeur: "montant", libelle: "Sort: amount" },
+              { valeur: "echeance", libelle: "Sort: due date" },
             ]}
           />
         </div>
@@ -219,10 +219,10 @@ export default function File() {
         <div className="ligne-action ligne-action--entete" aria-hidden>
           <span>Module</span>
           <span>Action</span>
-          <span>Client</span>
-          <span className="droite">Montant</span>
-          <span>Échéance</span>
-          <span>Statut</span>
+          <span>Customer</span>
+          <span className="droite">Amount</span>
+          <span>Due</span>
+          <span>Status</span>
         </div>
         {actions.isPending ? (
           <SqueletteLignes lignes={8} hauteur={52} />
@@ -231,12 +231,12 @@ export default function File() {
         ) : actions.data.elements.length === 0 ? (
           filtresActifs ? (
             <EtatVide
-              titre="Aucune action ne correspond à ces filtres"
-              texte={f.q ? `Rien pour « ${f.q} ». Essayez un nom de client, un n° de bon ou un identifiant de machine.` : "Changez de statut, de module ou de site."}
-              action={<Bouton onClick={effacer}>Effacer les filtres</Bouton>}
+              titre="No actions match these filters"
+              texte={f.q ? `Nothing for “${f.q}”. Try a customer name, job number or machine ID.` : "Try another status, module or site."}
+              action={<Bouton onClick={effacer}>Clear filters</Bouton>}
             />
           ) : (
-            <EtatVide titre="La file est vide" texte="Dara n'a rien trouvé à valider pour le moment. Relancez Dara pour relire les fichiers." />
+            <EtatVide titre="The queue is empty" texte="Dara found nothing to review yet. Run Dara again to re-read the files." />
           )
         ) : (
           <ul className="file-lignes">
@@ -250,17 +250,17 @@ export default function File() {
       {donnees && donnees.total > 0 ? (
         <nav className="file-pagination" aria-label="Pagination">
           <span className="petit discret num">
-            {formatNombre(debut)}–{formatNombre(fin)} sur {formatNombre(donnees.total)}
+            {formatNombre(debut)}–{formatNombre(fin)} of {formatNombre(donnees.total)}
           </span>
           <div className="rang">
             <Bouton icone="retour" disabled={donnees.page <= 1} onClick={() => changer("page", String(donnees.page - 1), true)}>
-              Précédente
+              Previous
             </Bouton>
             <span className="petit num">
-              Page {formatNombre(donnees.page)} sur {formatNombre(pages)}
+              Page {formatNombre(donnees.page)} of {formatNombre(pages)}
             </span>
             <Bouton disabled={donnees.page >= pages} onClick={() => changer("page", String(donnees.page + 1), true)}>
-              Suivante
+              Next
               <Icone nom="fleche" taille={16} />
             </Bouton>
           </div>

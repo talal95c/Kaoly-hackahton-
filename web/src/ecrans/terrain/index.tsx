@@ -23,7 +23,7 @@ import { Button } from "@/components/fabricui/button";
 import "./styles.css";
 import "./simple.css";
 
-export const ecran: DefinitionEcran = { chemin: "/terrain", titre: "Version technicien", ordre: 100, navigation: "terrain", icone: "terrain" };
+export const ecran: DefinitionEcran = { chemin: "/terrain", titre: "Technician app", ordre: 100, navigation: "terrain", icone: "terrain" };
 
 const CLE_TECHNICIEN = "radar.technicien";
 function lireTechnicien(): string | null {
@@ -62,9 +62,9 @@ function Bilan({ carte, actionId, resume, onRetour }: { carte: CarteIntervention
   const unite = a?.unite_montant ?? resume?.unite_montant;
   const note = compteRendu(carte);
   const etapes: { titre: string; detail?: React.ReactNode; etat: "fait" | "encours" | "avenir" }[] = [
-    { titre: "Compte rendu transmis", detail: note ? `« ${note.length > 90 ? note.slice(0, 90) + "…" : note} »` : "Le bureau a votre passage", etat: "fait" },
+    { titre: "Report sent", detail: note ? `“${note.length > 90 ? note.slice(0, 90) + "…" : note}”` : "The office has your visit", etat: "fait" },
     {
-      titre: "Devis préparé par Dara",
+      titre: "Quote prepared by Dara",
       detail: titre ? (
         <>
           {titre}
@@ -78,8 +78,8 @@ function Bilan({ carte, actionId, resume, onRetour }: { carte: CarteIntervention
       ) : undefined,
       etat: q.isPending && !resume ? "encours" : "fait",
     },
-    { titre: valide ? "Vérifié et envoyé par le bureau" : "Le bureau vérifie le devis", etat: valide ? "fait" : "encours" },
-    { titre: recu ? "Le client a reçu son devis" : "Le client reçoit son devis", etat: recu ? "fait" : valide ? "encours" : "avenir" },
+    { titre: valide ? "Checked and sent by the office" : "The office is checking the quote", etat: valide ? "fait" : "encours" },
+    { titre: recu ? "The customer has received the quote" : "The customer gets the quote", etat: recu ? "fait" : valide ? "encours" : "avenir" },
   ];
 
   return (
@@ -88,12 +88,12 @@ function Bilan({ carte, actionId, resume, onRetour }: { carte: CarteIntervention
         <Icone nom="coche" taille={40} />
       </motion.span>
       <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.08, duration: 0.3 }}>
-        <h1 className="tx-titre">Mission terminée</h1>
+        <h1 className="tx-titre">Job done</h1>
         <p className="tx-sous">{carte.client_nom}</p>
       </motion.div>
 
       <section className="tx-suite">
-        <h2>Et maintenant ?</h2>
+        <h2>What happens next</h2>
         <ol>
           {etapes.map((e, i) => (
             <motion.li key={e.titre} data-etat={e.etat} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07 }}>
@@ -111,7 +111,7 @@ function Bilan({ carte, actionId, resume, onRetour }: { carte: CarteIntervention
 
       <div className="tx-bas">
         <Button variant="primary" size="lg" className="tx-principal" onClick={onRetour}>
-          Retour à mes missions
+          Back to my jobs
         </Button>
       </div>
     </div>
@@ -169,9 +169,9 @@ function Mission({ carte, technicienId, onRetour }: { carte: CarteIntervention; 
   return (
     <div className="tx tx-mission">
       <button type="button" className="tx-retour" onClick={onRetour}>
-        <Icone nom="fleche" taille={16} /> Mes missions
+        <Icone nom="fleche" taille={16} /> My jobs
       </button>
-      <p className="tx-creneau">{carte.creneau ?? "Horaire à confirmer"}</p>
+      <p className="tx-creneau">{carte.creneau ?? "Time to be confirmed"}</p>
       <h1 className="tx-titre">{carte.client_nom}</h1>
       {carte.machine_libelle ? <p className="tx-sous">{carte.machine_libelle}</p> : null}
 
@@ -179,25 +179,25 @@ function Mission({ carte, technicienId, onRetour }: { carte: CarteIntervention; 
         <span className="tx-micro__rond" aria-hidden>
           <Icone nom="micro" taille={34} />
         </span>
-        <strong>{note ? "Compte rendu enregistré" : "Dicter le compte rendu"}</strong>
-        <span>{note ? "Toucher pour compléter" : "Parlez, Dara s'occupe du reste"}</span>
+        <strong>{note ? "Report saved" : "Dictate your report"}</strong>
+        <span>{note ? "Tap to add more" : "Just talk, Dara does the rest"}</span>
       </button>
-      {note ? <p className="tx-note">« {note} »</p> : null}
+      {note ? <p className="tx-note">“{note}”</p> : null}
 
       <button type="button" className="tx-lien" onClick={() => setFeuille("plaque")}>
-        <Icone nom="appareil" taille={18} /> Photo de la plaque
+        <Icone nom="appareil" taille={18} /> Nameplate photo
       </button>
 
       <div className="tx-bas">
         {enAttente ? (
           <p className="tx-info" role="status">
-            Hors ligne : la mission sera envoyée dès le retour du réseau.
+            Offline: the job will be sent as soon as you're back online.
           </p>
         ) : null}
         {geste.isError && !enAttente ? <MessageErreur erreur={messageErreur(geste.error)} /> : null}
         <Button variant="primary" size="lg" className="tx-principal" disabled={envoi} aria-busy={envoi} onClick={terminer}>
           {envoi ? <span className="tx-roue" aria-hidden /> : null}
-          {envoi ? "Envoi au bureau…" : "C'est fait, lance le devis"}
+          {envoi ? "Sending to the office…" : "Done — send the quote"}
         </Button>
       </div>
 
@@ -245,7 +245,7 @@ function Journee({ technicienId, onChanger }: { technicienId: string; onChanger:
     return (
       <div className="tx">
         <MessageErreur erreur={profil.error} onReessayer={() => void profil.refetch()} />
-        {!individuel && <Button onClick={onChanger}>Choisir un technicien</Button>}
+        {!individuel && <Button onClick={onChanger}>Choose a technician</Button>}
       </div>
     );
   const t = f.technicien;
@@ -272,15 +272,15 @@ function Journee({ technicienId, onChanger }: { technicienId: string; onChanger:
             </span>
             {!individuel && (
               <button type="button" className="tx-lien tx-lien--petit" onClick={onChanger}>
-                Changer
+                Switch
               </button>
             )}
           </header>
-          <h1 className="tx-titre">Bonjour {t.prenom}</h1>
-          <p className="tx-sous">{jour ? `${formatJour(jour)} · ${pluriel(missions.length, "mission")}` : "Aucune mission cette semaine"}</p>
+          <h1 className="tx-titre">Hi {t.prenom}</h1>
+          <p className="tx-sous">{jour ? `${formatJour(jour)} · ${pluriel(missions.length, "job")}` : "No jobs this week"}</p>
 
           {jours.length > 1 ? (
-            <nav className="tx-jours" aria-label="Choisir le jour">
+            <nav className="tx-jours" aria-label="Choose a day">
               {jours.map((d) => (
                 <button key={d} type="button" aria-pressed={d === jour} onClick={() => maj((p) => p.set("jour", d))}>
                   {formatJourCourt(d)}

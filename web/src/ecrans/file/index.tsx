@@ -40,25 +40,25 @@ import {
 import { lireRole, memoriserRole, modulesDuRole, trouverRole } from "../accueil/roles";
 import "./styles.css";
 
-export const ecran: DefinitionEcran = { chemin: "/file", titre: "File d'actions", ordre: 10, navigation: "bureau", icone: "file" };
+export const ecran: DefinitionEcran = { chemin: "/file", titre: "Action queue", ordre: 10, navigation: "bureau", icone: "file" };
 
 /** La fiche complète d'une action (écran 2). */
 export const cheminFiche = (id: string) => `/actions/${encodeURIComponent(id)}`;
 
 const TAILLE = 25;
 const STATUTS: { id: string; libelle: string }[] = [
-  { id: "a_valider", libelle: "À valider" },
-  { id: "deposee", libelle: "Dans la boîte d'envoi" },
-  { id: "encaissee", libelle: "Encaissées" },
-  { id: "ignoree", libelle: "Ignorées" },
-  { id: "toutes", libelle: "Toutes" },
+  { id: "a_valider", libelle: "To review" },
+  { id: "deposee", libelle: "In outbox" },
+  { id: "encaissee", libelle: "Paid" },
+  { id: "ignoree", libelle: "Dismissed" },
+  { id: "toutes", libelle: "All" },
 ];
 
 const MESSAGES: Partial<Record<VerbeAction, string>> = {
-  valider: "Validée : le document est dans la boîte d'envoi de démonstration.",
-  ignorer: "Action ignorée. Vous pouvez la rétablir depuis l'onglet « Ignorées ».",
-  retablir: "Action remise à valider.",
-  encaisser: "Marquée encaissée.",
+  valider: "Approved: the document is in the demo outbox.",
+  ignorer: "Action dismissed. You can restore it from the Dismissed tab.",
+  retablir: "Action moved back to review.",
+  encaisser: "Marked as paid.",
 };
 
 function lireFiltres(p: URLSearchParams) {
@@ -83,7 +83,7 @@ function useDecider(id: string) {
   const decider = (verbe: VerbeAction) => {
     setEnCours(verbe);
     decision.mutate(verbe, {
-      onSuccess: () => toast(MESSAGES[verbe] ?? "C'est fait."),
+      onSuccess: () => toast(MESSAGES[verbe] ?? "Done."),
       onError: (e) => toast(messageErreur(e), "erreur"),
       onSettled: () => setEnCours(null),
     });
@@ -98,15 +98,15 @@ function BoutonsDecision({ id, statut, compact, onModifier }: { id: string; stat
     return (
       <div className={classes("fb-decision", compact && "fb-decision--compact")}>
         <Bouton variante="principal" icone="coche" chargement={enCours === "valider"} disabled={occupe} onClick={() => decider("valider")}>
-          Valider
+          Approve
         </Bouton>
         {onModifier ? (
           <Bouton icone="crayon" disabled={occupe} onClick={onModifier}>
-            Modifier
+            Edit
           </Bouton>
         ) : null}
         <Bouton variante="discret" icone="ignorer" chargement={enCours === "ignorer"} disabled={occupe} onClick={() => decider("ignorer")}>
-          Ignorer
+          Dismiss
         </Bouton>
       </div>
     );
@@ -115,11 +115,11 @@ function BoutonsDecision({ id, statut, compact, onModifier }: { id: string; stat
     <div className={classes("fb-decision", compact && "fb-decision--compact")}>
       {statut === "deposee" || statut === "validee" ? (
         <Bouton variante="succes" icone="euro" chargement={enCours === "encaisser"} disabled={occupe} onClick={() => decider("encaisser")}>
-          Marquer encaissé
+          Mark as paid
         </Bouton>
       ) : null}
       <Bouton variante="discret" icone="relancer" chargement={enCours === "retablir"} disabled={occupe} onClick={() => decider("retablir")}>
-        Rétablir
+        Restore
       </Bouton>
     </div>
   );
@@ -128,7 +128,7 @@ function BoutonsDecision({ id, statut, compact, onModifier }: { id: string; stat
 /* ---------------------------------------------------------------- lignes */
 
 function Echeance({ a, reference }: { a: ActionResume; reference?: string }) {
-  if (!a.echeance) return <span className="discret petit">Sans échéance</span>;
+  if (!a.echeance) return <span className="discret petit">No due date</span>;
   const jours = joursAvant(a.echeance, reference);
   const ton = jours !== null && jours < 0 ? "alerte" : jours !== null && jours <= 14 ? "attention" : "";
   return (
@@ -151,8 +151,8 @@ function Ligne({ a, active, href, reference }: { a: ActionResume; active: boolea
           <span className="fb-ligne__client">
             {a.client_nom} · {libelleSite(a.site)}
             {a.origine_terrain ? (
-              <Etiquette ton="info" titre="Action née d'un geste de technicien">
-                Terrain
+              <Etiquette ton="info" titre="Action triggered by a field technician">
+                Field
               </Etiquette>
             ) : null}
           </span>
@@ -206,18 +206,18 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
     modifier.mutate(edition, {
       onSuccess: () => {
         setEdition(null);
-        toast("Document enregistré. Le contrôleur l'a relu.");
+        toast("Document saved and re-checked.");
       },
       onError: (e) => toast(messageErreur(e), "erreur"),
     });
   };
 
   return (
-    <aside className="carte fb-apercu" aria-label={`Aperçu : ${a.titre}`}>
+    <aside className="carte fb-apercu" aria-label={`Preview: ${a.titre}`}>
       <div className="fb-apercu__tete">
         <CodeModule code={module.code} titre={module.nom} />
         <EtiquetteStatut statut={statut} />
-        <Link to={fermer} className="bouton bouton--discret pousse" aria-label="Fermer l'aperçu">
+        <Link to={fermer} className="bouton bouton--discret pousse" aria-label="Close preview">
           <Icone nom="fermer" taille={16} />
         </Link>
       </div>
@@ -226,18 +226,18 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
 
       <dl className="fb-chiffres">
         <div>
-          <dt>Montant</dt>
+          <dt>Amount</dt>
           <dd className="num">
             {formatMontant(a.montant)} {a.unite_montant}
           </dd>
         </div>
         <div>
-          <dt>Chance d'aboutir</dt>
+          <dt>Likelihood</dt>
           <dd className="num">{formatPourcent(a.probabilite)}</dd>
         </div>
         <div>
-          <dt>Échéance</dt>
-          <dd className="num">{a.echeance ? formatDate(a.echeance) : "Aucune"}</dd>
+          <dt>Due date</dt>
+          <dd className="num">{a.echeance ? formatDate(a.echeance) : "None"}</dd>
         </div>
         <div>
           <dt>Client</dt>
@@ -250,7 +250,7 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
 
       {(a.calcul ?? []).length > 0 ? (
         <section className="fb-bloc">
-          <h3>Le calcul</h3>
+          <h3>Calculation</h3>
           <table className="fb-calcul">
             <tbody>
               {(a.calcul ?? []).map((l, i) => (
@@ -275,7 +275,7 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
 
       <section className="fb-bloc">
         <h3>
-          {pluriel(preuves.length, "preuve")} dans les fichiers
+          {pluriel(preuves.length, "evidence row")} in the files
         </h3>
         <ul className="fb-preuves">
           {preuves.map((p, i) => (
@@ -286,7 +286,7 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
                 <span className="discret petit mono">
                   {" "}
                   {p.fichier.split("/").at(-1)}
-                  {p.ligne ? `, ligne ${formatNombre(p.ligne)}` : ""}
+                  {p.ligne ? `, row ${formatNombre(p.ligne)}` : ""}
                 </span>
               </span>
             </li>
@@ -295,17 +295,17 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
       </section>
 
       <section className="fb-bloc">
-        <h3>{doc ? `${libelleTypeDocument(doc.type_document)} prêt à partir` : "Document"}</h3>
+        <h3>{doc ? `${libelleTypeDocument(doc.type_document)} ready to send` : "Document"}</h3>
         {edition ? (
           <div className="pile">
-            <Champ libelle="Objet" value={edition.objet} onChange={(e) => setEdition({ ...edition, objet: e.target.value })} />
-            <ZoneTexte libelle="Texte" rows={10} value={edition.corps} onChange={(e) => setEdition({ ...edition, corps: e.target.value })} />
+            <Champ libelle="Subject" value={edition.objet} onChange={(e) => setEdition({ ...edition, objet: e.target.value })} />
+            <ZoneTexte libelle="Text" rows={10} value={edition.corps} onChange={(e) => setEdition({ ...edition, corps: e.target.value })} />
             <div className="rang">
               <Bouton variante="principal" icone="coche" chargement={modifier.isPending} disabled={!edition.objet.trim() || !edition.corps.trim()} onClick={enregistrer}>
-                Enregistrer
+                Save
               </Bouton>
               <Bouton variante="discret" disabled={modifier.isPending} onClick={() => setEdition(null)}>
-                Annuler
+                Cancel
               </Bouton>
             </div>
           </div>
@@ -313,18 +313,18 @@ function Apercu({ id, fermer }: { id: string; fermer: string }) {
           <div className="fb-document">
             <div className="fb-document__meta">
               <Etiquette contour>{libelleOrigineCourte(doc.origine)}</Etiquette>
-              {doc.destinataire ? <span className="petit discret">À : {doc.destinataire}</span> : null}
+              {doc.destinataire ? <span className="petit discret">To: {doc.destinataire}</span> : null}
             </div>
             <p className="fb-document__objet">{doc.objet}</p>
             <div className="fb-document__corps">{doc.corps}</div>
           </div>
         ) : (
-          <EtatVide titre="Pas encore de document" texte="Ouvrez la fiche complète pour lancer la rédaction." />
+          <EtatVide titre="No document yet" texte="Open the full details to start drafting." />
         )}
       </section>
 
       <Link to={cheminFiche(a.id)} className="bouton bouton--plein">
-        Ouvrir la fiche complète <Icone nom="fleche" taille={16} />
+        Open full details <Icone nom="fleche" taille={16} />
       </Link>
     </aside>
   );
@@ -380,8 +380,8 @@ export default function File() {
   return (
     <div className="page fb-page">
       <EnTetePage
-        titre="File d'actions"
-        sousTitre="Chaque ligne est de l'argent déjà gagné ou à gagner tout de suite. Les plus rentables et les plus urgentes d'abord : validez, modifiez ou ignorez."
+        titre="Action queue"
+        sousTitre="Every row is money already earned or ready to collect. Highest value and most urgent first: approve, edit or dismiss."
         actions={
           donnees ? (
             <div className="fb-total num">
@@ -396,28 +396,28 @@ export default function File() {
       {role ? (
         <div className="fb-role">
           <span>
-            Rôle : <strong>{role.nom}</strong>
-            {modulesRole && modulesRole.length === 0 ? <span className="discret"> · ses modules ne sont pas encore branchés</span> : null}
+            Role: <strong>{role.nom}</strong>
+            {modulesRole && modulesRole.length === 0 ? <span className="discret"> · its modules are not connected yet</span> : null}
           </span>
           <Link to="/aujourdhui" className="bouton bouton--discret">
-            Changer de rôle
+            Switch role
           </Link>
           {role.modules ? (
             <Link to="/file?role=direction" className="bouton bouton--discret">
-              Voir toutes les actions
+              See all actions
             </Link>
           ) : null}
         </div>
       ) : null}
 
-      <div className="fb-modules" role="group" aria-label="Filtrer par module">
+      <div className="fb-modules" role="group" aria-label="Filter by module">
         <button type="button" className={classes("fb-pastille", !f.module && "fb-pastille--active")} aria-pressed={!f.module} onClick={() => changer("module", "")}>
-          Tous les modules
+          All modules
         </button>
         {modules.isPending
           ? Array.from({ length: 3 }, (_, i) => <Squelette key={i} largeur={140} hauteur={40} />)
           : modules.isError
-            ? <span className="petit fb-ton-alerte">Modules indisponibles.</span>
+            ? <span className="petit fb-ton-alerte">Modules unavailable.</span>
             : modules.data.filter((m) => !modulesRole || modulesRole.includes(m.manifeste.id)).map((m) => (
                 <button
                   key={m.manifeste.id}
@@ -436,7 +436,7 @@ export default function File() {
       </div>
 
       <div className="fb-barre">
-        <div className="fb-statuts" role="tablist" aria-label="Statut">
+        <div className="fb-statuts" role="tablist" aria-label="Status">
           {STATUTS.map((s) => (
             <button key={s.id} role="tab" type="button" className="onglet" aria-selected={f.statut === s.id} onClick={() => changer("statut", s.id === "a_valider" ? "" : s.id)}>
               {s.libelle}
@@ -445,7 +445,7 @@ export default function File() {
         </div>
         <div className="fb-controles">
           <ChampRecherche
-            libelle="Client, n° de bon, machine…"
+            libelle="Customer, order no., machine…"
             value={texte}
             onChange={(e) => {
               setTexte(e.target.value);
@@ -458,20 +458,20 @@ export default function File() {
             value={f.site}
             onChange={(e) => changer("site", e.target.value)}
             options={[
-              { valeur: "", libelle: "Paris et Lyon" },
+              { valeur: "", libelle: "Paris and Lyon" },
               { valeur: "paris", libelle: "Paris" },
               { valeur: "lyon", libelle: "Lyon" },
             ]}
           />
           <Selecteur
-            libelle="Trier par"
+            libelle="Sort by"
             cache
             value={f.tri}
             onChange={(e) => changer("tri", e.target.value === "score" ? "" : e.target.value)}
             options={[
-              { valeur: "score", libelle: "Tri : priorité" },
-              { valeur: "montant", libelle: "Tri : montant" },
-              { valeur: "echeance", libelle: "Tri : échéance" },
+              { valeur: "score", libelle: "Sort: priority" },
+              { valeur: "montant", libelle: "Sort: amount" },
+              { valeur: "echeance", libelle: "Sort: due date" },
             ]}
           />
         </div>
@@ -486,14 +486,14 @@ export default function File() {
           ) : elements.length === 0 ? (
             filtresActifs ? (
               <EtatVide
-                titre="Aucune action ne correspond"
-                texte={f.q ? `Rien pour « ${f.q} ». Essayez un nom de client, un n° de bon ou une machine.` : "Changez de statut, de module ou de site."}
-                action={<Bouton onClick={() => setParams(new URLSearchParams())}>Effacer les filtres</Bouton>}
+                titre="No matching actions"
+                texte={f.q ? `Nothing for “${f.q}”. Try a customer name, order no. or machine.` : "Try another status, module or site."}
+                action={<Bouton onClick={() => setParams(new URLSearchParams())}>Clear filters</Bouton>}
               />
             ) : modulesRole && modulesRole.length === 0 ? (
-              <EtatVide titre="Les modules de ce rôle ne sont pas encore branchés" texte="Ses actions apparaîtront ici dès que Dara les calcule." action={<Link to="/file?role=direction" className="bouton">Voir toutes les actions</Link>} />
+              <EtatVide titre="This role's modules are not connected yet" texte="Its actions will show up here as soon as Dara computes them." action={<Link to="/file?role=direction" className="bouton">See all actions</Link>} />
             ) : (
-              <EtatVide titre="Tout est traité" texte="Il ne reste aucune action à valider." />
+              <EtatVide titre="All caught up" texte="Nothing left to review." />
             )
           ) : (
             <ul className="fb-lignes">
@@ -505,13 +505,13 @@ export default function File() {
           {donnees && donnees.total > donnees.taille ? (
             <nav className="fb-pagination" aria-label="Pagination">
               <Bouton icone="retour" disabled={donnees.page <= 1} onClick={() => changer("page", String(donnees.page - 1), true)}>
-                Précédente
+                Previous
               </Bouton>
               <span className="petit num">
-                Page {formatNombre(donnees.page)} sur {formatNombre(pages)}
+                Page {formatNombre(donnees.page)} of {formatNombre(pages)}
               </span>
               <Bouton disabled={donnees.page >= pages} onClick={() => changer("page", String(donnees.page + 1), true)}>
-                Suivante <Icone nom="fleche" taille={16} />
+                Next <Icone nom="fleche" taille={16} />
               </Bouton>
             </nav>
           ) : null}
@@ -520,7 +520,7 @@ export default function File() {
           <Apercu id={choisie} fermer={lien("action", "")} />
         ) : (
           <aside className="carte fb-apercu fb-apercu--vide">
-            <EtatVide titre="Choisissez une action" texte="Vous verrez le calcul, les lignes des fichiers qui le prouvent et le document prêt à partir." />
+            <EtatVide titre="Select an action" texte="See the calculation, the file rows that prove it and the document ready to send." />
           </aside>
         )}
       </div>

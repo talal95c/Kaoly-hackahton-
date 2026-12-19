@@ -7,11 +7,11 @@ import { Button } from "../../components/fabricui/button";
 import { euros, ilYa, nombre, useDevisEtats, type EtatDevis, type LigneDevis } from "../../demo/api";
 
 export const ETATS_DEVIS: { cle: EtatDevis; libelle: string }[] = [
-  { cle: "demande", libelle: "Demandé" },
-  { cle: "pret", libelle: "Prêt" },
-  { cle: "envoye", libelle: "Envoyé" },
-  { cle: "signe", libelle: "Signé" },
-  { cle: "relance", libelle: "Relancé" },
+  { cle: "demande", libelle: "Requested" },
+  { cle: "pret", libelle: "Ready" },
+  { cle: "envoye", libelle: "Sent" },
+  { cle: "signe", libelle: "Signed" },
+  { cle: "relance", libelle: "Followed up" },
 ];
 
 const echapper = (s: string | null | undefined) =>
@@ -31,17 +31,17 @@ const colonnes: DataTableColumn<LigneDevis>[] = [
         r.demo && recente(r.date_etat) ? `<span class="pres-dt-instant">${echapper(ilYa(r.date_etat!))}</span>` : ""
       }</span>`,
   },
-  { key: "objet", label: "Objet", width: "30%", html: (r) => `<span class="pres-dt-objet">${echapper(r.objet)}</span>` },
-  { key: "montant", label: "Montant HT", align: "end", sort: (r) => r.montant_ht ?? -1, html: (r) => echapper(euros(r.montant_ht)) },
+  { key: "objet", label: "Subject", width: "30%", html: (r) => `<span class="pres-dt-objet">${echapper(r.objet)}</span>` },
+  { key: "montant", label: "Amount (excl. VAT)", align: "end", sort: (r) => r.montant_ht ?? -1, html: (r) => echapper(euros(r.montant_ht)) },
   {
     key: "etat",
-    label: "État",
+    label: "Status",
     skeleton: "badge",
     sort: (r) => ETATS_DEVIS.findIndex((e) => e.cle === r.etat),
     html: (r) =>
       `<span class="badge badge--sm badge--dot pres-etat" data-etat="${r.etat}">${echapper(ETATS_DEVIS.find((e) => e.cle === r.etat)?.libelle ?? r.etat)}</span>`,
   },
-  { key: "libelle", label: "Dernier mouvement", html: (r) => `<span class="pres-dt-discret">${echapper(r.libelle_etat)}</span>` },
+  { key: "libelle", label: "Latest activity", html: (r) => `<span class="pres-dt-discret">${echapper(r.libelle_etat)}</span>` },
 ];
 
 export function OngletDevis() {
@@ -66,9 +66,9 @@ export function OngletDevis() {
   if (q.isError)
     return (
       <div className="pres-vide" role="alert">
-        <p>L'état des devis n'a pas pu être chargé : {q.error.message}</p>
+        <p>Couldn't load quote status: {q.error.message}</p>
         <Button variant="ghost" onClick={() => void q.refetch()}>
-          Réessayer
+          Try again
         </Button>
       </div>
     );
@@ -77,13 +77,13 @@ export function OngletDevis() {
     <div className="pres-pile">
       <header className="pres-entete">
         <div>
-          <h2>Devis</h2>
+          <h2>Quotes</h2>
           <p>
-            {nombre(d.lignes.length)} devis suivis, mis à jour à chaque geste de l'équipe.
+            {nombre(d.lignes.length)} quotes tracked, updated live as the team works.
           </p>
         </div>
       </header>
-      <ul className="pres-comptes" aria-label="Devis par état">
+      <ul className="pres-comptes" aria-label="Quotes by status">
         {ETATS_DEVIS.map((e) => (
           <li key={e.cle} className="pres-compte" data-etat={e.cle}>
             <Badge size="sm" dot className="pres-etat" data-etat={e.cle}>
@@ -94,7 +94,7 @@ export function OngletDevis() {
         ))}
       </ul>
       {lignes.length === 0 ? (
-        <p className="pres-vide">Aucun devis dans l'export commercial pour l'instant.</p>
+        <p className="pres-vide">No quotes in the sales export yet.</p>
       ) : (
         <div className="pres-table">
           <DataTable<LigneDevis>
@@ -102,15 +102,15 @@ export function OngletDevis() {
             columns={colonnes}
             rowId={(r) => r.id}
             pageSize={8}
-            empty={() => ({ title: "Aucun devis" })}
-            summary={(vue, de, a) => `<b>${nombre(de)}–${nombre(a)}</b> sur ${nombre(vue.length)}`}
+            empty={() => ({ title: "No quotes" })}
+            summary={(vue, de, a) => `<b>${nombre(de)}–${nombre(a)}</b> of ${nombre(vue.length)}`}
             onRender={(tbody) =>
               tbody.querySelectorAll<HTMLTableRowElement>("tr[data-id]").forEach((tr) => tr.classList.toggle("pres-dt-demo", demo.has(tr.dataset.id ?? "")))
             }
           />
         </div>
       )}
-      <p className="pres-source">Source : {d.source}</p>
+      <p className="pres-source">Source: {d.source}</p>
     </div>
   );
 }

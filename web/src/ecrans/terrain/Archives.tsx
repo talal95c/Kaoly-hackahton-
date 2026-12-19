@@ -8,13 +8,13 @@ import { formatDate, formatDateHeure, pluriel, texteHumain } from "../../format"
 
 type Visite = ProfilTerrain["historique"][number];
 const types: Record<string, string> = {
-  depannage: "Dépannage", revisite: "Revisite", preventive: "Entretien préventif",
-  controle_etancheite: "Contrôle d’étanchéité", visite_devis: "Visite pour devis", installation: "Installation",
+  depannage: "Breakdown", revisite: "Return visit", preventive: "Preventive maintenance",
+  controle_etancheite: "Leak check", visite_devis: "Quote visit", installation: "Installation",
 };
 export const typeVisite = (type: string) => types[type] ?? texteHumain(type);
 const etats: Record<string, string> = {
-  resolu: "Résolu", non_resolu: "Non résolu", piece_a_commander: "Pièce à commander",
-  devis_a_faire: "Devis à faire", client_absent: "Client absent", annulee: "Annulée", terminee: "Terminée",
+  resolu: "Resolved", non_resolu: "Not resolved", piece_a_commander: "Part to order",
+  devis_a_faire: "Quote needed", client_absent: "Customer absent", annulee: "Cancelled", terminee: "Completed",
 };
 const etat = (v: Visite) => v.statut === "terminee" && v.resultat ? v.resultat : v.statut;
 const normaliser = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -35,15 +35,15 @@ function VisitePassee({ v, rapport }: { v: Visite; rapport: boolean }) {
         <time>{formatDate(v.date_intervention)}</time>
         <Badge variant={statut === "resolu" ? "success" : "default"}>{etats[statut] ?? texteHumain(statut)}</Badge>
       </span>
-      <strong>{v.client_nom || "Client non renseigné"}</strong>
+      <strong>{v.client_nom || "Customer not specified"}</strong>
       <span>{[typeVisite(v.type), v.machine, v.duree_min != null && v.duree_min + " min"].filter(Boolean).join(" · ")}</span>
     </summary>
     <div className="texte-rapport">
-      {v.symptome && <p><b>Motif</b> {v.symptome}</p>}
-      <h3>Compte rendu {v.rapport === "papier" ? "papier" : ""}</h3>
-      <p>{v.compte_rendu || "Aucun compte rendu renseigné."}</p>
+      {v.symptome && <p><b>Reason</b> {v.symptome}</p>}
+      <h3>{v.rapport === "papier" ? "Paper report" : "Report"}</h3>
+      <p>{v.compte_rendu || "No report recorded."}</p>
       <small>{[v.intervention_id, v.equipement_id].filter(Boolean).join(" · ")}</small>
-      {v.attribution && <small>Attribution déduite · {v.attribution}</small>}
+      {v.attribution && <small>Inferred attribution · {v.attribution}</small>}
     </div>
   </details>;
 }
@@ -71,26 +71,26 @@ export function Archives({ profil, rapport }: { profil: ProfilTerrain; rapport: 
   return <div className="archives">
     <div className="recherche-archives">
       <InputGroup><Icone nom="recherche" taille={18}/>
-        <InputGroupInput type="search" aria-label="Rechercher dans les archives" placeholder="Client, machine, mot du rapport…"
+        <InputGroupInput type="search" aria-label="Search the archives" placeholder="Customer, machine, word in the report…"
           value={q} onChange={e => {chercher(e.target.value); aller(0);}} />
       </InputGroup>
-      <select aria-label="Année" value={annee} onChange={e => {choisir(e.target.value); aller(0);}}>
-        <option value="">Toutes les années</option>
+      <select aria-label="Year" value={annee} onChange={e => {choisir(e.target.value); aller(0);}}>
+        <option value="">All years</option>
         {[...annees].filter(Boolean).sort().reverse().map(a => <option key={a}>{a}</option>)}
       </select>
     </div>
-    <p className="info-profil" role="status">{rapport ? pluriel(visites.length + recents.length, "compte rendu", "comptes rendus") : pluriel(visites.length, "intervention passée", "interventions passées")} · Les plus récents en premier</p>
+    <p className="info-profil" role="status">{rapport ? pluriel(visites.length + recents.length, "report") : pluriel(visites.length, "past job")} · Most recent first</p>
     {page === 0 && recents.map(({carte, geste},i) => <article className="archive texte-rapport" key={carte.planif_id+i}>
-      <div className="ligne-profil"><time>{formatDateHeure(geste.horodatage)}</time><Badge variant="success">Journal terrain</Badge></div>
+      <div className="ligne-profil"><time>{formatDateHeure(geste.horodatage)}</time><Badge variant="success">Field log</Badge></div>
       <strong>{carte.client_nom}</strong>
       <p>{geste.note}</p><small>{geste.libelle} · {carte.planif_id}</small>
     </article>)}
     {visites.slice(page*taille,(page+1)*taille).map(v => <VisitePassee key={v.intervention_id} v={v} rapport={rapport}/>)}
-    {!visites.length && !recents.length && <p>Aucun résultat pour cette sélection.</p>}
-    {pages > 1 && <nav aria-label="Pages des archives" className="pagination-profil">
-      <Button variant="ghost" disabled={!page} onClick={()=>changer(page-1)}>Précédent</Button>
+    {!visites.length && !recents.length && <p>No results for this selection.</p>}
+    {pages > 1 && <nav aria-label="Archive pages" className="pagination-profil">
+      <Button variant="ghost" disabled={!page} onClick={()=>changer(page-1)}>Previous</Button>
       <span>{page+1} / {pages}</span>
-      <Button disabled={page+1>=pages} onClick={()=>changer(page+1)}>Suivant</Button>
+      <Button disabled={page+1>=pages} onClick={()=>changer(page+1)}>Next</Button>
     </nav>}
   </div>;
 }

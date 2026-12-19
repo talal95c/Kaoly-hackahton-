@@ -11,7 +11,7 @@ import "./demo.css";
 
 export const ecran: DefinitionEcran = { chemin: "/app/:chapitre?", titre: "Dara", ordre: 1, navigation: null, plein: true };
 
-const CHAPITRES = ["Dara", "Vos outils", "Le fil d'un devis", "Le marché R404A", "Le résumé"] as const;
+const CHAPITRES = ["Dara", "Your tools", "A quote's journey", "The R404A market", "Summary"] as const;
 
 /** Le panneau latéral : devis et propositions s'y ouvrent comme une pièce, à côté de la conversation. */
 type Panneau = { titre: string; contenu: ReactNode } | null;
@@ -31,18 +31,18 @@ function BarreDuHaut() {
   }, []);
   return (
     <header className="demo-barre">
-      <a href="/" className="demo-logo" aria-label="Dara, page d'accueil">
+      <a href="/" className="demo-logo" aria-label="Dara, home page">
         <span className="demo-logo__point" aria-hidden="true" /> Dara
       </a>
       <span className="demo-barre__espace">Brévane Froid &amp; Cuisine</span>
-      <span className="demo-badge" title="Rien ne part réellement : les envois arrivent dans une boîte de démonstration.">
-        Mode démonstration
+      <span className="demo-badge" title="Nothing is actually sent: outgoing messages land in a demo outbox.">
+        Demo mode
       </span>
       <span className="demo-barre__droite">
-        {meta.data?.socle_construit_le && <span className="demo-discret">Données lues {ilYa(meta.data.socle_construit_le)}</span>}
-        {flux !== "ouvert" && <span className="demo-discret" role="status">Reconnexion au direct…</span>}
-        <Link to="/aujourdhui" className="demo-lien">Actions du jour</Link>
-        <span className="demo-avatar" title="Équipe ADV de Brévane">ADV</span>
+        {meta.data?.socle_construit_le && <span className="demo-discret">Data read {ilYa(meta.data.socle_construit_le)}</span>}
+        {flux !== "ouvert" && <span className="demo-discret" role="status">Reconnecting to live…</span>}
+        <Link to="/aujourdhui" className="demo-lien">Today's actions</Link>
+        <span className="demo-avatar" title="Brévane sales admin team">ADV</span>
       </span>
     </header>
   );
@@ -115,8 +115,8 @@ export default function Session() {
               <div className="demo-panneau__tete">
                 <strong>{panneau.titre}</strong>
                 <span className="demo-panneau__actions">
-                  <button type="button" className="demo-lien" onClick={() => window.print()}>Télécharger en PDF</button>
-                  <button type="button" className="demo-lien" onClick={() => setPanneau(null)} aria-label="Fermer le panneau">Fermer</button>
+                  <button type="button" className="demo-lien" onClick={() => window.print()}>Download as PDF</button>
+                  <button type="button" className="demo-lien" onClick={() => setPanneau(null)} aria-label="Close panel">Close</button>
                 </span>
               </div>
               <div className="demo-panneau__corps">{panneau.contenu}</div>
@@ -124,7 +124,7 @@ export default function Session() {
           )}
         </div>
         <footer className="demo-pied">
-          <nav className="demo-points" aria-label="Repères de la session">
+          <nav className="demo-points" aria-label="Session milestones">
             {CHAPITRES.map((titre, i) => (
               <button
                 key={titre}

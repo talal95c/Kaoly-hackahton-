@@ -1,11 +1,11 @@
-/** Formats fr-FR et libellés humains. Aucune valeur technique (snake_case, null, NaN) ne doit atteindre l'écran. */
+/** en-GB formats and human labels. Aucune valeur technique (snake_case, null, NaN) ne doit atteindre l'écran. */
 
-const euros2 = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const euros0 = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-const centimes = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 4 });
-const nombre = new Intl.NumberFormat("fr-FR");
-const nombre1 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-const pourcent = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 0 });
+const euros2 = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const euros0 = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const centimes = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const nombre = new Intl.NumberFormat("en-GB");
+const nombre1 = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+const pourcent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 0 });
 
 const fini = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -45,12 +45,12 @@ export function lireDate(v: string | null | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-const fmtDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-const fmtDateCourte = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-const fmtJourCourt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" });
-const fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
-const fmtDateHeure = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const fmtDateCourte = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const fmtJour = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const fmtJourCourt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric" });
+const fmtHeure = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+const fmtDateHeure = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** 26 novembre 2026 */
 export const formatDate = (v: string | null | undefined) => {
@@ -90,11 +90,11 @@ export function joursAvant(echeance: string | null | undefined, reference: strin
 
 export function formatDelai(jours: number | null): string {
   if (jours === null) return "";
-  if (jours === 0) return "aujourd'hui";
-  if (jours === 1) return "demain";
-  if (jours === -1) return "depuis hier";
-  if (jours < 0) return `dépassée de ${nombre.format(-jours)} jours`;
-  return `dans ${nombre.format(jours)} jours`;
+  if (jours === 0) return "today";
+  if (jours === 1) return "tomorrow";
+  if (jours === -1) return "since yesterday";
+  if (jours < 0) return `${nombre.format(-jours)} days overdue`;
+  return `in ${nombre.format(jours)} days`;
 }
 
 /** Dernier recours : « facture_a_emettre » → « Facture a emettre ». */
@@ -107,11 +107,11 @@ export function texteHumain(v: string | null | undefined): string {
 const choisir = (table: Record<string, string>, v: string | null | undefined) => (v ? table[v] ?? texteHumain(v) : "");
 
 export const LIBELLES_STATUT: Record<string, string> = {
-  a_valider: "À valider",
-  validee: "Validée",
-  deposee: "Dans la boîte d'envoi",
-  encaissee: "Encaissée",
-  ignoree: "Ignorée",
+  a_valider: "To review",
+  validee: "Approved",
+  deposee: "In outbox",
+  encaissee: "Collected",
+  ignoree: "Dismissed",
 };
 export const libelleStatut = (v: string | null | undefined) => choisir(LIBELLES_STATUT, v);
 
@@ -119,107 +119,107 @@ export const LIBELLES_SITE: Record<string, string> = { paris: "Paris", lyon: "Ly
 export const libelleSite = (v: string | null | undefined) => choisir(LIBELLES_SITE, v);
 
 export const LIBELLES_NATURE: Record<string, string> = {
-  recurrent_annuel: "Récurrent, par an",
-  ponctuel: "Ponctuel",
-  tresorerie: "Trésorerie à encaisser",
+  recurrent_annuel: "Recurring, per year",
+  ponctuel: "One-off",
+  tresorerie: "Cash to collect",
 };
 export const libelleNature = (v: string | null | undefined) => choisir(LIBELLES_NATURE, v);
 
 const TYPES_ACTION: Record<string, string> = {
-  facture_a_emettre: "Facture à émettre",
-  relance_impaye: "Relance d'impayé",
-  devis_remplacement: "Devis de remplacement",
-  devis_a_envoyer: "Devis à envoyer",
-  avoir_a_emettre: "Avoir à émettre",
-  reconquete: "Contrat à reconquérir",
-  abonnement: "Abonnement à proposer",
-  renouvellement: "Contrat à renouveler",
-  devis_a_relancer: "Devis à relancer",
-  relance_devis: "Relance de devis",
-  controle_etancheite: "Contrôle d'étanchéité",
-  proposition_contrat: "Proposition de contrat",
-  renouvellement_contrat: "Renouvellement de contrat",
-  revision_contrat: "Révision de contrat",
-  dossier_garantie: "Dossier de garantie",
-  avoir: "Avoir",
+  facture_a_emettre: "Invoice to issue",
+  relance_impaye: "Payment reminder",
+  devis_remplacement: "Replacement quote",
+  devis_a_envoyer: "Quote to send",
+  avoir_a_emettre: "Credit note to issue",
+  reconquete: "Contract to win back",
+  abonnement: "Maintenance plan to offer",
+  renouvellement: "Contract to renew",
+  devis_a_relancer: "Quote to follow up",
+  relance_devis: "Quote follow-up",
+  controle_etancheite: "Leak check",
+  proposition_contrat: "Contract proposal",
+  renouvellement_contrat: "Contract renewal",
+  revision_contrat: "Contract review",
+  dossier_garantie: "Warranty claim",
+  avoir: "Credit note",
 };
 export const libelleTypeAction = (v: string | null | undefined) => choisir(TYPES_ACTION, v);
 
 const TYPES_DOCUMENT: Record<string, string> = {
-  facture: "Facture",
-  relance: "Relance",
-  devis: "Devis",
-  proposition: "Proposition",
-  dossier_garantie: "Dossier de garantie",
-  avoir: "Avoir",
-  courrier: "Courrier",
+  facture: "Invoice",
+  relance: "Reminder",
+  devis: "Quote",
+  proposition: "Proposal",
+  dossier_garantie: "Warranty claim",
+  avoir: "Credit note",
+  courrier: "Letter",
 };
 export const libelleTypeDocument = (v: string | null | undefined) => choisir(TYPES_DOCUMENT, v);
 
-const NIVEAUX: Record<string, string> = { masse: "Modèle rapide", argumente: "Modèle fort" };
+const NIVEAUX: Record<string, string> = { masse: "Fast model", argumente: "Strong model" };
 export const libelleNiveau = (v: string | null | undefined) => choisir(NIVEAUX, v);
 
 const EVENEMENTS: Record<string, string> = {
-  creee: "Détectée",
-  redigee: "Document rédigé",
-  controlee: "Document contrôlé",
-  validee: "Validée",
-  modifiee: "Document modifié",
-  ignoree: "Ignorée",
-  deposee: "Déposée dans la boîte d'envoi",
-  encaissee: "Encaissée",
-  retablie: "Remise à valider",
-  geste_terrain: "Geste d'un technicien",
-  execution: "Exécution de Dara",
-  rejet_controleur: "Rejetée par le contrôleur",
+  creee: "Detected",
+  redigee: "Document drafted",
+  controlee: "Document checked",
+  validee: "Approved",
+  modifiee: "Document edited",
+  ignoree: "Dismissed",
+  deposee: "Placed in outbox",
+  encaissee: "Collected",
+  retablie: "Back to review",
+  geste_terrain: "Technician action",
+  execution: "Dara run",
+  rejet_controleur: "Rejected by checker",
 };
 export const libelleEvenement = (v: string | null | undefined) => choisir(EVENEMENTS, v);
 
 export function libelleActeur(v: string | null | undefined): string {
   if (!v) return "";
   if (v === "radar") return "Dara";
-  if (v === "bureau") return "Bureau";
-  if (v.startsWith("technicien:")) return `Technicien ${v.slice("technicien:".length)}`;
-  if (v.startsWith("ia:")) return `IA (${v.slice(3)})`;
+  if (v === "bureau") return "Office";
+  if (v.startsWith("technicien:")) return `Technician ${v.slice("technicien:".length)}`;
+  if (v.startsWith("ia:")) return `AI (${v.slice(3)})`;
   return texteHumain(v);
 }
 
 const GESTES: Record<string, string> = {
-  piece_posee: "Pièce posée",
-  devis_demande: "Devis demandé",
-  controle_fait: "Contrôle d'étanchéité fait",
+  piece_posee: "Part fitted",
+  devis_demande: "Quote requested",
+  controle_fait: "Leak check done",
 };
 export const libelleGeste = (v: string | null | undefined) => choisir(GESTES, v);
 
-const UNITES: Record<string, string> = { eur: "€", nombre: "", pourcent: "%", jours: "jours" };
+const UNITES: Record<string, string> = { eur: "€", nombre: "", pourcent: "%", jours: "days" };
 export function formatIndicateur(valeur: number, unite: string | undefined): string {
   if (unite === "eur") return formatMontantArrondi(valeur);
   if (unite === "pourcent") return formatPourcent(valeur > 1 ? valeur / 100 : valeur);
-  if (unite === "jours") return `${formatDecimal(valeur)} jours`;
+  if (unite === "jours") return `${formatDecimal(valeur)} days`;
   return `${formatNombre(valeur)}${UNITES[unite ?? ""] ? ` ${UNITES[unite ?? ""]}` : ""}`;
 }
 
 /** Valeur brute d'une cellule de fichier (preuve, ligne du socle) rendue lisible. */
 export function formatValeurBrute(v: string | number | boolean | null | undefined): string {
-  if (v === null || v === undefined || v === "") return "vide";
-  if (typeof v === "boolean") return v ? "oui" : "non";
-  if (typeof v === "number") return Number.isFinite(v) ? nombre.format(v) : "vide";
-  if (v === "NaN" || v === "nan" || v === "None" || v === "null") return "vide";
+  if (v === null || v === undefined || v === "") return "empty";
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (typeof v === "number") return Number.isFinite(v) ? nombre.format(v) : "empty";
+  if (v === "NaN" || v === "nan" || v === "None" || v === "null") return "empty";
   return v;
 }
 
 export function libelleOrigine(origine: string | null | undefined, modele?: string | null, precalcule?: boolean, redigeLe?: string | null): string {
   if (origine === "ia") {
-    if (precalcule) return redigeLe ? `Rédigé à l'avance le ${formatDate(redigeLe)}${modele ? ` par ${modele}` : ""}` : "Rédigé à l'avance par le modèle";
-    return modele ? `Rédigé par ${modele}` : "Rédigé par le modèle";
+    if (precalcule) return redigeLe ? `Pre-drafted on ${formatDate(redigeLe)}${modele ? ` by ${modele}` : ""}` : "Pre-drafted by the model";
+    return modele ? `Drafted by ${modele}` : "Drafted by the model";
   }
-  if (origine === "modifie") return "Modifié par le bureau";
-  if (origine === "gabarit") return "Gabarit rempli par le code";
-  return "Pas encore de document";
+  if (origine === "modifie") return "Edited by the office";
+  if (origine === "gabarit") return "Template filled by code";
+  return "No document yet";
 }
 
 export const libelleOrigineCourte = (v: string | null | undefined) =>
-  v === "ia" ? "IA" : v === "modifie" ? "Modifié" : v === "gabarit" ? "Gabarit" : "—";
+  v === "ia" ? "AI" : v === "modifie" ? "Edited" : v === "gabarit" ? "Template" : "—";
 
 export function pluriel(n: number, singulier: string, plurielForme?: string): string {
   return `${formatNombre(n)} ${n > 1 ? plurielForme ?? `${singulier}s` : singulier}`;

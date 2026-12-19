@@ -172,7 +172,7 @@ export function Squelette({ largeur = "100%", hauteur = 14, style }: { largeur?:
 }
 export function SqueletteLignes({ lignes = 6, hauteur = 44 }: { lignes?: number; hauteur?: number }) {
   return (
-    <div className="pile" style={{ gap: 8, padding: 16 }} role="status" aria-label="Chargement en cours">
+    <div className="pile" style={{ gap: 8, padding: 16 }} role="status" aria-label="Loading">
       {Array.from({ length: lignes }, (_, i) => (
         <Squelette key={i} hauteur={hauteur} largeur={`${100 - ((i * 7) % 18)}%`} />
       ))}
@@ -191,7 +191,7 @@ export function EtatVide({ titre, texte, action, centre }: { titre: string; text
     </div>
   );
 }
-export function EtatErreur({ erreur, onReessayer, titre = "Les données n'ont pas pu être chargées", centre }: { erreur: unknown; onReessayer?: () => void; titre?: string; centre?: boolean }) {
+export function EtatErreur({ erreur, onReessayer, titre = "Couldn't load the data", centre }: { erreur: unknown; onReessayer?: () => void; titre?: string; centre?: boolean }) {
   return (
     <div className={classes("etat", "etat--erreur", centre && "etat--centre")} role="alert">
       <Icone nom="alerte" taille={28} />
@@ -199,7 +199,7 @@ export function EtatErreur({ erreur, onReessayer, titre = "Les données n'ont pa
       <p className="etat__texte">{messageErreur(erreur)}</p>
       {onReessayer ? (
         <Bouton icone="relancer" onClick={onReessayer}>
-          Réessayer
+          Try again
         </Bouton>
       ) : null}
     </div>
@@ -258,7 +258,7 @@ export function EnTetePage({ titre, sousTitre, actions, ariane }: { titre: React
   return (
     <header className="entete-page">
       <div className="entete-page__textes">
-        {ariane ? <nav className="fil-ariane" aria-label="Fil d'Ariane">{ariane}</nav> : null}
+        {ariane ? <nav className="fil-ariane" aria-label="Breadcrumb">{ariane}</nav> : null}
         <h1>{titre}</h1>
         {sousTitre ? <p className="entete-page__sous-titre">{sousTitre}</p> : null}
       </div>
@@ -295,7 +295,7 @@ function Panneau({ ouvert, onFermer, titre, children, pied, mode }: { ouvert: bo
       <div className={mode} role="dialog" aria-modal="true" aria-label={typeof titre === "string" ? titre : undefined} tabIndex={-1} ref={ref}>
         <div className="tiroir__tete">
           {typeof titre === "string" ? <h2>{titre}</h2> : titre}
-          <Bouton variante="discret" className="pousse" icone="fermer" onClick={onFermer} aria-label="Fermer" />
+          <Bouton variante="discret" className="pousse" icone="fermer" onClick={onFermer} aria-label="Close" />
         </div>
         <div className="tiroir__corps">{children}</div>
         {pied ? <div className="tiroir__pied">{pied}</div> : null}
@@ -335,7 +335,7 @@ export function FournisseurToasts({ children }: { children: ReactNode }) {
           >
             <Icone nom={t.ton === "erreur" ? "alerte" : "coche"} taille={16} />
             <span>{t.texte}</span>
-            <button type="button" onClick={() => retirer(t.id)} aria-label="Fermer le message">
+            <button type="button" onClick={() => retirer(t.id)} aria-label="Dismiss message">
               <Icone nom="fermer" taille={14} />
             </button>
           </div>

@@ -16,12 +16,12 @@ import { Relecture } from "./Relecture";
 import { terrain, accueilTerrain, adv, direction } from "./Profils";
 import { NavigationRadar } from "./NavigationRadar";
 
-const taches = { a_valider: "À traiter", deposee: "Déposées en démo", encaissee: "Encaissées", ignoree: "Ignorées", validee: "Validées" };
+const taches = { a_valider: "To do", deposee: "Filed in demo", encaissee: "Collected", ignoree: "Ignored", validee: "Approved" };
 const suivi: Record<string, string> = {
-  en_cours: "En intervention", planifiee: "Planifiée", en_attente_piece: "Pièces attendues",
-  terminee: "Terminée", annulee: "Annulée", client_absent: "Client absent",
-  a_envoyer: "Devis à envoyer", en_attente: "Devis envoyé · réponse attendue",
-  sans_reponse: "Devis sans réponse", accepte: "Devis accepté", refuse: "Devis refusé",
+  en_cours: "On site", planifiee: "Scheduled", en_attente_piece: "Awaiting parts",
+  terminee: "Completed", annulee: "Cancelled", client_absent: "Customer absent",
+  a_envoyer: "Quote to send", en_attente: "Quote sent · awaiting reply",
+  sans_reponse: "Quote unanswered", accepte: "Quote accepted", refuse: "Quote declined",
 };
 type Dossier = {
   piece: string | null; priorite: string | null; materiel: string | null;
@@ -33,36 +33,36 @@ type Dossier = {
   envoi: string | null; reponse: string | null; montant: number | null;
 };
 
-const dateCourte = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const dateCourte = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 
 function jour(date: string | null) {
   return date ? dateCourte.format(new Date(date + "T12:00:00")) : "";
 }
 
 const symboles: Record<string, NomIcone> = {
-  "Intervention": "outil", "Pièce attendue": "piece", "Terminée": "coche",
-  "Devis accepté": "coche", "Devis refusé": "fermer", "Annulée": "fermer",
-  "Client absent": "fermer", "Devis demandé": "document", "Envoyé": "envoi",
+  "Visit": "outil", "Part awaited": "piece", "Completed": "coche",
+  "Quote accepted": "coche", "Quote declined": "fermer", "Cancelled": "fermer",
+  "Customer absent": "fermer", "Quote requested": "document", "Sent": "envoi",
 };
 
 function Parcours({ dossier: d }: { dossier: Dossier }) {
   const interruption = d.etat === "annulee" || d.etat === "client_absent";
   const etapes = d.devis
     ? [
-        ...(d.etat ? [{ nom: "Intervention", date: d.visite }] : []),
-        { nom: "Devis demandé", date: d.demande },
-        { nom: "Envoyé", date: d.envoi },
-        { nom: d.reponse ? suivi[d.statut] : "Réponse client", date: d.reponse },
+        ...(d.etat ? [{ nom: "Visit", date: d.visite }] : []),
+        { nom: "Quote requested", date: d.demande },
+        { nom: "Sent", date: d.envoi },
+        { nom: d.reponse ? suivi[d.statut] : "Customer reply", date: d.reponse },
       ]
     : [
-        { nom: d.etat === "en_attente_piece" ? "Pièce attendue" : "Planification" },
-        { nom: interruption ? suivi[d.statut] : "Intervention", date: d.visite },
-        ...(!interruption ? [{ nom: "Terminée" }] : []),
+        { nom: d.etat === "en_attente_piece" ? "Part awaited" : "Scheduling" },
+        { nom: interruption ? suivi[d.statut] : "Visit", date: d.visite },
+        ...(!interruption ? [{ nom: "Completed" }] : []),
       ];
   const position = d.devis
     ? etapes.length - (d.reponse ? 1 : d.envoi ? 2 : 3)
     : d.etat === "terminee" ? 2 : interruption || d.etat === "en_cours" ? 1 : 0;
-  const statutCourt = d.statut === "en_attente" ? "Chez le client" : suivi[d.statut];
+  const statutCourt = d.statut === "en_attente" ? "With customer" : suivi[d.statut];
 
   return <Accordion defaultValue={-1}>
     <AccordionItem title={
@@ -87,11 +87,11 @@ function Parcours({ dossier: d }: { dossier: Dossier }) {
             </li>
           ))}
         </ol>
-        {d.devis && <strong>{d.objet} · {formatMontant(d.montant)} HT</strong>}
+        {d.devis && <strong>{d.objet} · {formatMontant(d.montant)} excl. VAT</strong>}
         <p>{[libelleSite(d.site), d.technicien].filter(Boolean).join(" · ")}</p>
         {d.rapport && <p>{d.rapport}</p>}
         <small>{[d.id, d.intervention, d.machine, !d.devis && d.objet].filter(Boolean).join(" · ")}</small>
-        <Link to={"/radar/actions?q=" + encodeURIComponent(d.client)}>Tâches du client →</Link>
+        <Link to={"/radar/actions?q=" + encodeURIComponent(d.client)}>Customer tasks →</Link>
       </div>
     </AccordionItem>
   </Accordion>;
@@ -105,10 +105,10 @@ function Interventions({ lignes, total, filtrer }: {
   const attente = premier.statut === "en_attente_piece";
   return <>
     <div className="volume-visites">
-      <div><strong>{attente ? "Visites bloquées" : "Interventions en cours"}</strong>
-        <small>{premier.urgents} en priorité 1 sur {total}</small></div>
+      <div><strong>{attente ? "Blocked visits" : "Jobs in progress"}</strong>
+        <small>{premier.urgents} priority 1 of {total}</small></div>
       {(["paris","lyon"] as const).filter(site=>premier[site]>0).map(site =>
-        <button key={site} onClick={()=>filtrer(site)} aria-label={"Filtrer sur "+libelleSite(site)}>
+        <button key={site} onClick={()=>filtrer(site)} aria-label={"Filter by "+libelleSite(site)}>
           {libelleSite(site)} <span><i style={{width:(100*premier[site]/total)+"%"}}/></span> {premier[site]}
         </button>)}
     </div>
@@ -116,12 +116,12 @@ function Interventions({ lignes, total, filtrer }: {
       <article key={d.id} data-piece={attente}>
         <div><Icone nom={attente ? "piece" : "outil"}/>{libelleSite(d.site)}
           <time>{jour(d.jour)} · {d.objet}</time></div>
-        <strong>{attente ? d.piece || "Pièce à préciser" : d.client}</strong>
+        <strong>{attente ? d.piece || "Part to be specified" : d.client}</strong>
         <p>{[attente && d.client, d.materiel].filter(Boolean).join(" · ")}</p>
         <div><span data-urgent={d.priorite==="P1"}>{d.priorite==="P1"?"Urgent":d.priorite}</span>{d.technicien}</div>
-        <details><summary>Voir le dossier</summary><p>{d.rapport}</p>
+        <details><summary>View file</summary><p>{d.rapport}</p>
           <small>{[d.id,d.machine,d.intervention].filter(Boolean).join(" · ")}</small>
-          <Link to={"/radar/actions?q="+encodeURIComponent(d.client)}>Tâches du client →</Link>
+          <Link to={"/radar/actions?q="+encodeURIComponent(d.client)}>Customer tasks →</Link>
         </details>
       </article>)}</div>
   </>;
@@ -146,7 +146,7 @@ function File() {
   const meta = useMeta();
   const modules = useModules();
   useEffect(() => { saisir(q); }, [q]);
-  useEffect(() => { document.title = "Activité · Dara"; }, []);
+  useEffect(() => { document.title = "Activity · Dara"; }, []);
   function changer(champs: Record<string, string>) {
     const suite = new URLSearchParams(params);
     if (!params.size && adv) { suite.set("site", site); suite.set("module", module); }
@@ -173,21 +173,21 @@ function File() {
   const resultat = historique ? dossiers : actions;
   const total = resultat.data?.total ?? 0;
   const vues = [
-    ["À traiter", "a_valider", "file"], ["En intervention", "en_cours", "outil"],
-    ["Pièces attendues", "en_attente_piece", "piece"], ["Chez le client", "en_attente", "envoi"],
-    ["Devis acceptés", "accepte", "coche"],
+    ["To do", "a_valider", "file"], ["On site", "en_cours", "outil"],
+    ["Awaiting parts", "en_attente_piece", "piece"], ["With customer", "en_attente", "envoi"],
+    ["Quotes accepted", "accepte", "coche"],
   ] as const;
   return <MotionConfig reducedMotion="user"><div className="radar-cadre radar-activite" data-theme="dark">
     <NavigationRadar historique={historique} />
     <main>
       <header>
         <div>
-          <Link className="retour-radar" to="/radar">← Mon espace Dara</Link>
-          <h1>{historique ? "Suivi des dossiers" : direction ? "Détail des indicateurs" : adv ? "Bureau des ventes" : "Activité commerciale"}</h1>
+          <Link className="retour-radar" to="/radar">← My Dara workspace</Link>
+          <h1>{historique ? "File tracking" : direction ? "Indicator details" : adv ? "Sales desk" : "Sales activity"}</h1>
           <p>{meta.data && formatDate(meta.data.date_reference)}</p>
         </div>
-        <Segmented aria-label="Agence" value={site || "tous"}
-          options={[{ value: "tous", label: "Toutes" }, { value: "paris", label: "Paris" }, { value: "lyon", label: "Lyon" }]}
+        <Segmented aria-label="Branch" value={site || "tous"}
+          options={[{ value: "tous", label: "All" }, { value: "paris", label: "Paris" }, { value: "lyon", label: "Lyon" }]}
           onValueChange={value => changer({ site: value === "tous" ? "" : value })} />
       </header>
       <div className="suivi-cartes">
@@ -198,56 +198,56 @@ function File() {
             <Icone nom={icone} taille={22} /><span>{nom}</span>
           </motion.button>)}
       </div>
-      <h2>{historique ? suivi[statut] || "Dossiers" : module === "m1" ? "Devis et relances" : statut === "a_valider" ? "Décisions en attente" : "Tâches"} <span>{resultat.data && formatNombre(total)}</span></h2>
+      <h2>{historique ? suivi[statut] || "Files" : module === "m1" ? "Quotes and follow-ups" : statut === "a_valider" ? "Pending decisions" : "Tasks"} <span>{resultat.data && formatNombre(total)}</span></h2>
       <form onSubmit={event => { event.preventDefault(); changer({ q: texte.trim() }); }}>
-        <div className="suivi-recherche"><Input type="search" aria-label="Recherche" placeholder={historique ? "Client, technicien, matériel…" : "Rechercher un client ou un dossier…"}
+        <div className="suivi-recherche"><Input type="search" aria-label="Search" placeholder={historique ? "Customer, technician, equipment…" : "Search for a customer or file…"}
           value={texte} onChange={event => { saisir(event.target.value); if (!event.target.value) changer({ q: "" }); }} />
-          <Button type="submit" variant="ghost" aria-label="Rechercher"><Icone nom="recherche" /></Button>
+          <Button type="submit" variant="ghost" aria-label="Search"><Icone nom="recherche" /></Button>
         </div>
         <Button type="button" variant="soft" aria-expanded={filtres} onClick={() => afficherFiltres(!filtres)}>
-          Filtres{module || (statut && !vues.some(v => v[1] === statut)) ? " •" : ""}
+          Filters{module || (statut && !vues.some(v => v[1] === statut)) ? " •" : ""}
         </Button>
         {filtres && <div className="suivi-filtres">
-        <Select label="Statut" value={statut || "tous"}
+        <Select label="Status" value={statut || "tous"}
           onValueChange={value => changer({ statut: value === "tous" ? "" : value })}
-          options={[{ value: "tous", label: "Tous les statuts" },
+          options={[{ value: "tous", label: "All statuses" },
             ...Object.entries(historique ? suivi : taches).map(([value, label]) => ({ value, label }))]} />
-        {!historique && <Select label="Activité" value={module || "tous"}
+        {!historique && <Select label="Activity" value={module || "tous"}
           onValueChange={value => changer({ module: value === "tous" ? "" : value })}
-          options={[{ value: "tous", label: "Toutes les activités" },
+          options={[{ value: "tous", label: "All activities" },
             ...(modules.data ?? []).map(({ manifeste }) => ({ value: manifeste.id, label: manifeste.nom }))]} />}
         </div>}
       </form>
-      {resultat.isPending && <div role="status" aria-label="Chargement">
+      {resultat.isPending && <div role="status" aria-label="Loading">
         {[1, 2, 3].map(id => <Skeleton key={id} shape="block" width="100%" height={58} />)}
       </div>}
-      {resultat.isError && <Button onClick={() => resultat.refetch()}>Chargement impossible · Réessayer</Button>}
-      {resultat.isSuccess && !total && <p>Aucun résultat pour ces filtres.</p>}
-      {page > 1 && !total && resultat.isSuccess && <Button onClick={()=>changer({page:"1"})}>Première page</Button>}
+      {resultat.isError && <Button onClick={() => resultat.refetch()}>Couldn't load · Try again</Button>}
+      {resultat.isSuccess && !total && <p>No results for these filters.</p>}
+      {page > 1 && !total && resultat.isSuccess && <Button onClick={()=>changer({page:"1"})}>First page</Button>}
       {message && <p role="status">{message}</p>}
       {module && !historique && <button className="filtre-actif" onClick={()=>changer({module:""})}>
-        {modules.data?.find(m=>m.manifeste.id===module)?.manifeste.nom ?? "Activité filtrée"} ×</button>}
+        {modules.data?.find(m=>m.manifeste.id===module)?.manifeste.nom ?? "Filtered activity"} ×</button>}
       {historique ? (["en_cours","en_attente_piece"].includes(statut)
         ? <Interventions lignes={dossiers.data?.elements.slice(0,limite) ?? []} total={total} filtrer={site=>changer({site})}/>
         : dossiers.data?.elements.slice(0, limite).map(d => <Parcours key={d.id} dossier={d} />)) :
         actions.data?.elements.slice(0, limite).map(a => <article className="decision-radar" key={a.id}>
           <div className="icone-decision"><Icone nom={a.module==="m1"?"document":a.module==="m7"?"horloge":"euro"}/></div>
           <Link to={"/actions/" + encodeURIComponent(a.id)}>
-            <small>{libelleTypeAction(a.type_action)} · {libelleSite(a.site)}{a.origine_terrain && " · Depuis le terrain"}</small>
+            <small>{libelleTypeAction(a.type_action)} · {libelleSite(a.site)}{a.origine_terrain && " · From the field"}</small>
             <strong>{a.client_nom}</strong>
             <p>{a.resume}</p>
           </Link>
           <div className="montant-decision">{formatMontant(a.montant)} {a.unite_montant}
-            <small>{a.statut === "a_valider" ? a.echeance && "Échéance "+jour(a.echeance) : libelleStatut(a.statut)}</small></div>
+            <small>{a.statut === "a_valider" ? a.echeance && "Due "+jour(a.echeance) : libelleStatut(a.statut)}</small></div>
           <div className="outils-decision">
             <Relecture id={a.id} confirmer={confirmer}/>
-            <Button variant="ghost" onClick={() => changer({ vue: "suivi", statut: "", q: a.client_nom, module: "" })}>Suivi →</Button>
+            <Button variant="ghost" onClick={() => changer({ vue: "suivi", statut: "", q: a.client_nom, module: "" })}>Tracking →</Button>
           </div>
         </article>)}
       {total > 20 && <footer>
-        <Button variant="soft" disabled={page <= 1} onClick={() => changer({ page: String(page - 1) })}>Précédent</Button>
+        <Button variant="soft" disabled={page <= 1} onClick={() => changer({ page: String(page - 1) })}>Previous</Button>
         {page} / {Math.ceil(total / 20)}
-        <Button variant="soft" disabled={page * 20 >= total} onClick={() => changer({ page: String(page + 1) })}>Suivant</Button>
+        <Button variant="soft" disabled={page * 20 >= total} onClick={() => changer({ page: String(page + 1) })}>Next</Button>
       </footer>}
     </main>
   </div></MotionConfig>;

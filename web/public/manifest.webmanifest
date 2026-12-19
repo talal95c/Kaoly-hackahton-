@@ -1,7 +1,7 @@
 {
-  "name": "Dara terrain",
+  "name": "Dara Field",
   "short_name": "Dara",
-  "lang": "fr",
+  "lang": "en",
   "start_url": "/terrain",
   "scope": "/",
   "display": "standalone",

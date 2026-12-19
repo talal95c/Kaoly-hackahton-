@@ -65,14 +65,14 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
         } else if (trace.type === "erreur") {
           fin.current = true;
           fermerFlux();
-          setErreur(trace.detail ?? "L'exécution s'est arrêtée sur une erreur.");
+          setErreur(trace.detail ?? "The run stopped on an error.");
           setEtat("erreur");
         }
       };
       es.onerror = () => {
         if (fin.current) return;
         fermerFlux();
-        setErreur("Le flux en direct s'est interrompu. Les données déjà calculées restent valables.");
+        setErreur("The live feed was interrupted. Results already computed are still valid.");
         setEtat("erreur");
         void client.invalidateQueries();
       };
@@ -99,13 +99,13 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
               <Icone nom="radar" taille={22} />
             </span>
             <div>
-              <h2>Relancer Dara</h2>
+              <h2>Re-run Dara</h2>
               <p className="petit discret">
-                {etat === "demarrage" && "Démarrage de l'exécution…"}
-                {etat === "en_cours" && (dejaEnCours ? "Une exécution était déjà en cours : vous la suivez en direct." : "Lecture des fichiers bruts en direct…")}
-                {etat === "fini" && "Exécution terminée, les écrans sont à jour."}
-                {etat === "erreur" && "Exécution interrompue."}
-                {etat === "repos" && "Relit tous les fichiers et recalcule la file d'actions."}
+                {etat === "demarrage" && "Starting the run…"}
+                {etat === "en_cours" && (dejaEnCours ? "A run was already in progress: you're following it live." : "Reading the raw files live…")}
+                {etat === "fini" && "Run complete, screens are up to date."}
+                {etat === "erreur" && "Run interrupted."}
+                {etat === "repos" && "Re-reads every file and recomputes the action queue."}
               </p>
             </div>
           </div>
@@ -113,17 +113,17 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
         pied={
           <>
             <Bouton variante="discret" onClick={() => setOuvert(false)}>
-              Fermer
+              Close
             </Bouton>
             <Bouton variante="principal" icone="relancer" chargement={actif} onClick={() => void lancer()}>
-              {etat === "fini" || etat === "erreur" ? "Relancer encore" : "Relancer Dara"}
+              {etat === "fini" || etat === "erreur" ? "Run again" : "Re-run Dara"}
             </Bouton>
           </>
         }
       >
         {etat === "repos" ? (
           <p className="etat__texte">
-            Dara relit chaque fichier de Brévane, rapproche les bons, les factures, les contrats et le parc, puis recalcule chaque action et son montant. Les étapes défilent ici en direct.
+            Dara re-reads every Brévane file, matches work orders, invoices, contracts and the installed base, then recomputes each action and its amount. Steps stream here live.
           </p>
         ) : (
           <ol className="flux">
@@ -131,12 +131,12 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
               <li key={i} className="flux__ligne">
                 <span className="flux__puce" aria-hidden />
                 <div className="flux__texte">
-                  <strong>{t.etape ? texteHumain(t.etape) : "Étape"}</strong>
+                  <strong>{t.etape ? texteHumain(t.etape) : "Step"}</strong>
                   {t.objet ? <span className="mono flux__objet">{t.objet}</span> : null}
                   {t.detail ? <span className="petit discret">{t.detail}</span> : null}
                 </div>
                 <div className="flux__chiffres num">
-                  {typeof t.lignes === "number" ? <span>{pluriel(t.lignes, "ligne")}</span> : null}
+                  {typeof t.lignes === "number" ? <span>{pluriel(t.lignes, "row")}</span> : null}
                   {typeof t.actions === "number" ? <span>{pluriel(t.actions, "action")}</span> : null}
                   {typeof t.euros === "number" ? <span>{formatMontantArrondi(t.euros)}</span> : null}
                   {typeof t.duree_ms === "number" ? <span className="discret">{formatDuree(t.duree_ms)}</span> : null}
@@ -146,7 +146,7 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
             {actif ? (
               <li className="flux__ligne flux__ligne--attente">
                 <span className="flux__puce flux__puce--active" aria-hidden />
-                <span className="discret petit">{etapes.length === 0 ? "En attente de la première étape…" : "Étape suivante…"}</span>
+                <span className="discret petit">{etapes.length === 0 ? "Waiting for the first step…" : "Next step…"}</span>
               </li>
             ) : null}
             <div ref={bas} />
@@ -155,7 +155,7 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
         {etat === "fini" && derniere?.type === "fin" ? (
           <div className="flux__bilan">
             <div>
-              <span className="chiffre__libelle">Lignes lues</span>
+              <span className="chiffre__libelle">Rows read</span>
               <strong className="num">{formatNombre(derniere.lignes)}</strong>
             </div>
             <div>
@@ -163,11 +163,11 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
               <strong className="num">{formatNombre(derniere.actions)}</strong>
             </div>
             <div>
-              <span className="chiffre__libelle">Montant détecté</span>
+              <span className="chiffre__libelle">Amount detected</span>
               <strong className="num">{formatMontantArrondi(derniere.euros)}</strong>
             </div>
             <div>
-              <span className="chiffre__libelle">Durée</span>
+              <span className="chiffre__libelle">Duration</span>
               <strong className="num">{formatDuree(derniere.duree_ms)}</strong>
             </div>
           </div>

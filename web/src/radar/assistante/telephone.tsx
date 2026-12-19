@@ -33,23 +33,23 @@ export function CarteTelephone({
     <div className="da-carte da-telephone">
       <div className="da-carte__tete">
         <span className="da-carte__type">
-          <Icone nom="appareil" taille={15} /> Sur le téléphone de {prenom}
+          <Icone nom="appareil" taille={15} /> On {prenom}'s phone
         </span>
         {attente && (
           <Badge busy size="sm">
-            En attente du terrain
+            Waiting for the field
           </Badge>
         )}
       </div>
       <div className="da-telephone__lien">
         <code title={lien}>{lien.replace(/^https?:\/\//, "")}</code>
-        <Button variant="soft" size="sm" onClick={copier} data-tip="Copier le lien" aria-label="Copier le lien">
-          {copie === "ok" ? "Lien copié" : copie === "echec" ? "Copie refusée" : "Copier"}
+        <Button variant="soft" size="sm" onClick={copier} data-tip="Copy link" aria-label="Copy link">
+          {copie === "ok" ? "Link copied" : copie === "echec" ? "Copy blocked" : "Copy"}
         </Button>
       </div>
       <div className="da-carte__pied">
         <Button variant="ghost" onClick={ouvrir} {...cible}>
-          Ouvrir ici en vue mobile
+          Open here in mobile view
         </Button>
       </div>
     </div>
@@ -63,7 +63,7 @@ function useHeure() {
     const id = window.setInterval(() => setH(new Date()), 15_000);
     return () => window.clearInterval(id);
   }, []);
-  return h.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return h.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
 /**
@@ -92,9 +92,9 @@ export function TiroirTelephone({ ouvert, changer, lien, prenom }: { ouvert: boo
   }, [ouvert, changer]);
   return (
     <div className="da-iphone-calque" data-ouvert={ouvert ? "" : undefined} aria-hidden={!ouvert} style={{ ["--k" as string]: k }}>
-      <button type="button" className="da-iphone-fond" aria-label="Fermer le téléphone" tabIndex={ouvert ? 0 : -1} onClick={() => changer(false)} />
+      <button type="button" className="da-iphone-fond" aria-label="Close phone" tabIndex={ouvert ? 0 : -1} onClick={() => changer(false)} />
       <div className="da-iphone-scene">
-        <div className="da-iphone" role="dialog" aria-label={`Téléphone de ${prenom}`}>
+        <div className="da-iphone" role="dialog" aria-label={`${prenom}'s phone`}>
           <span className="da-iphone__bouton da-iphone__bouton--action" aria-hidden />
           <span className="da-iphone__bouton da-iphone__bouton--plus" aria-hidden />
           <span className="da-iphone__bouton da-iphone__bouton--moins" aria-hidden />
@@ -109,14 +109,14 @@ export function TiroirTelephone({ ouvert, changer, lien, prenom }: { ouvert: boo
             </div>
             <span className="da-iphone__ile" aria-hidden />
             <div className="da-iphone__vue">
-              {charge ? <iframe src={lien} title={`Appli terrain de ${prenom}`} allow="microphone; camera" tabIndex={ouvert ? 0 : -1} /> : null}
+              {charge ? <iframe src={lien} title={`${prenom}'s field app`} allow="microphone; camera" tabIndex={ouvert ? 0 : -1} /> : null}
             </div>
             <span className="da-iphone__reflet" aria-hidden />
             <span className="da-iphone__barre" aria-hidden />
           </div>
         </div>
         <button type="button" className="da-iphone-fermer" tabIndex={ouvert ? 0 : -1} onClick={() => changer(false)}>
-          Fermer
+          Close
         </button>
       </div>
     </div>

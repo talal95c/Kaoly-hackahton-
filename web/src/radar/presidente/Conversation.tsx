@@ -12,7 +12,7 @@ import { ChatRadar, type Personne } from "../EspaceRadar";
 import { Icone } from "../../design/icones";
 import { Citation } from "./Citation";
 
-const QUESTION = "Qu'est-ce qu'on a fait aujourd'hui ?";
+const QUESTION = "What did we do today?";
 /** Les libellés du serveur peuvent encore porter l'ancien nom du produit. */
 const dara = (s: string) => s.replace(/\bRadar\b/g, "Dara");
 
@@ -35,9 +35,9 @@ function ReponseResume() {
   if (q.isError)
     return (
       <div className="pres-reponse" role="alert">
-        <p>Je n'arrive pas à relire le journal : {q.error.message}</p>
+        <p>I couldn't read the activity log: {q.error.message}</p>
         <Button variant="ghost" size="sm" onClick={() => void q.refetch()}>
-          Réessayer
+          Try again
         </Button>
       </div>
     );
@@ -45,13 +45,13 @@ function ReponseResume() {
   return (
     <div className="pres-reponse">
       <span className="pres-reponse__qui">
-        <Icone nom="radar" taille={15} /> Dara · depuis le journal
+        <Icone nom="radar" taille={15} /> Dara · from the activity log
       </span>
       {frise.length === 0 ? (
-        <p>Rien n'est encore passé dans le journal aujourd'hui : il se remplit au fil des gestes de l'équipe.</p>
+        <p>Nothing in the activity log yet today. It fills up as the team works.</p>
       ) : (
         <>
-          <p>Aujourd'hui, voici ce qui s'est passé, dans l'ordre :</p>
+          <p>Here's what happened today, in order:</p>
           <ol className="pres-frise">
             {frise.map((f, i) => (
               <li key={i} style={{ ["--i" as string]: i }}>
@@ -67,9 +67,9 @@ function ReponseResume() {
       )}
       {m3.encore_facturables != null && (
         <>
-          <p className="pres-reponse__plus">Et j'ai trouvé autre chose.</p>
+          <p className="pres-reponse__plus">I also found something else.</p>
           <p>
-            {nombre(m3.encore_facturables)} interventions réalisées n'ont jamais été facturées. Elles restent facturables pour{" "}
+            {nombre(m3.encore_facturables)} completed jobs were never invoiced. They can still be billed for{" "}
             <strong>{euros(m3.montant_encore_facturable)}</strong>.
           </p>
           <Citation c={m3.citation} />
@@ -77,8 +77,8 @@ function ReponseResume() {
       )}
       {marches.marches.length > 0 && (
         <p>
-          {marches.marches.map((m) => `${dara(m.libelle)} : ${millions(m.resultat_attendu)}`).join(" · ")}. Au total, <strong>{millions(marches.total)}</strong> de
-          résultat attendu sur les marchés préparés.
+          {marches.marches.map((m) => `${dara(m.libelle)}: ${millions(m.resultat_attendu)}`).join(" · ")}. In total, <strong>{millions(marches.total)}</strong> in
+          expected profit across the prepared markets.
         </p>
       )}
       <a
@@ -90,7 +90,7 @@ function ReponseResume() {
           quitterDemo("/#offre");
         }}
       >
-        Revenir à l'accueil <Icone nom="fleche" taille={15} />
+        Back to home <Icone nom="fleche" taille={15} />
       </a>
     </div>
   );
@@ -101,7 +101,7 @@ export function Conversation({ equipe }: { equipe: Personne[] }) {
   const [cle, setCle] = useState(0);
   const cible = useCibleDemo("question-resume");
   return (
-    <section className="pres-conversation" aria-label="Demander à Dara">
+    <section className="pres-conversation" aria-label="Ask Dara">
       {demande && (
         <div className="pres-echange" aria-live="polite">
           <p className="pres-bulle">{QUESTION}</p>
