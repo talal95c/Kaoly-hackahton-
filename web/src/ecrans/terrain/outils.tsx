@@ -2,43 +2,55 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, messageErreur } from "../../api/client";
 import { Bouton, Icone } from "../../design";
+import { Drawer, type DrawerHandle } from "@/components/fabricui/drawer";
+import { Ripple } from "@/components/fabricui/ripple";
 
+/** Feuille du bas : le tiroir FabricKit (on le tire vers le bas pour le fermer ; Échap aussi). */
 export function Feuille({ ouverte, onFermer, titre, children }: { ouverte: boolean; onFermer: () => void; titre: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const tiroir = useRef<DrawerHandle>(null);
+  const corps = useRef<HTMLDivElement>(null);
+  const hote = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!ouverte) return;
-    ref.current?.focus();
-    const surTouche = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
-    window.addEventListener("keydown", surTouche);
     const avant = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener("keydown", surTouche);
       document.body.style.overflow = avant;
     };
-  }, [ouverte, onFermer]);
-  if (!ouverte) return null;
+  }, [ouverte]);
+  /* Le contenu change de hauteur (transcription, pièces) : le tiroir recalcule s'il doit défiler. */
+  useEffect(() => {
+    const el = corps.current;
+    if (!ouverte || !el) return;
+    const obs = new ResizeObserver(() => {
+      const racine = hote.current?.querySelector(".fui-drawer");
+      if (racine?.hasAttribute("data-open") && !racine.hasAttribute("data-cloth") && !racine.hasAttribute("data-moving")) tiroir.current?.snapTo(0);
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [ouverte]);
   return (
-    <div className="feuille-voile" onMouseDown={(e) => e.target === e.currentTarget && onFermer()}>
-      <div className="feuille" role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1} ref={ref}>
-        <div className="feuille__tete">
-          <h2>{titre}</h2>
-          <button type="button" className="feuille__fermer" onClick={onFermer} aria-label="Fermer">
-            <Icone nom="fermer" taille={22} />
-          </button>
+    <div className="feuille-hote" ref={hote} data-ouverte={ouverte || undefined}>
+      <Drawer ref={tiroir} label={titre} open={ouverte} onOpenChange={(o) => { if (!o) onFermer(); }} width={560}>
+        <div className="feuille" ref={corps}>
+          <div className="feuille__tete">
+            <h2>{titre}</h2>
+            <button type="button" className="feuille__fermer" onClick={onFermer} aria-label="Fermer">
+              <Icone nom="fermer" taille={22} />
+            </button>
+          </div>
+          <div className="feuille__corps">{children}</div>
         </div>
-        <div className="feuille__corps">{children}</div>
-      </div>
+      </Drawer>
     </div>
   );
 }
 
+/** Attente d'un vrai traitement IA : l'orbe FabricKit réfléchit pendant la requête. */
 export function Attente({ texte }: { texte: string }) {
   return (
     <div className="attente" role="status">
-      <span className="attente__balayage" aria-hidden>
-        <Icone nom="radar" taille={28} />
-      </span>
+      <Ripple state="thinking" size={64} label={texte} />
       <p>{texte}</p>
     </div>
   );
@@ -154,7 +166,7 @@ export function useEnregistreur(surFin: (e: Enregistrement) => void) {
   return { etat, erreur, duree, demarrer, arreter };
 }
 
-/* ---------- Voix de Radar ---------- */
+/* ---------- Voix de Dara ---------- */
 export function useEcouter(planifId: string, technicienId: string) {
   const [etat, setEtat] = useState<"repos" | "chargement" | "lecture">("repos");
   const [erreur, setErreur] = useState<string | null>(null);

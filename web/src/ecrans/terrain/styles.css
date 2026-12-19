@@ -763,3 +763,263 @@
   color: var(--accent-fort);
   font-weight: 600;
 }
+
+/* ===== Dara terrain : une carte par écran, tout à portée de pouce ===== */
+/* Feuilles du bas : tiroir FabricKit posé sur tout l écran */
+.feuille-hote {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.feuille-hote .feuille {
+  width: 100%;
+  max-height: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
+  color: var(--encre);
+}
+.feuille-hote .feuille__tete {
+  padding: 0 var(--e-2) var(--e-2) var(--e-4);
+}
+.feuille-hote .feuille__tete h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.feuille-hote .feuille__fermer {
+  color: var(--encre-2);
+}
+.feuille-hote .feuille__corps {
+  overflow: visible;
+}
+.terrain-coquille .feuille-hote .attente {
+  color: var(--encre);
+}
+.attente .fui-ripple {
+  color: var(--bleu);
+}
+
+/* Micro : grand, rond, au centre */
+.terrain-coquille .micro {
+  min-height: 200px;
+  gap: 12px;
+  border-radius: 24px;
+  background: var(--accent-pale);
+  color: var(--encre);
+  box-shadow: inset 0 0 0 1px var(--accent-ligne);
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.terrain-coquille .micro:active {
+  transform: scale(0.98);
+}
+.micro__pastille {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: #0b0d12;
+}
+.terrain-coquille .micro--actif {
+  background: var(--alerte-pale);
+  box-shadow: inset 0 0 0 1px var(--alerte);
+  color: var(--encre);
+}
+.micro--actif .fui-ripple {
+  color: var(--alerte);
+}
+
+/* Carte d intervention au premier plan */
+.terrain .intervention--focus,
+.terrain .envoye {
+  gap: 18px;
+  padding: 20px;
+  border-radius: 22px;
+}
+.ligne-statut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--encre-2);
+  font-size: 13px;
+}
+.ligne-statut time {
+  margin-right: auto;
+  display: inline-block;
+}
+.ligne-statut time::first-letter {
+  text-transform: uppercase;
+}
+.intervention__client {
+  font-size: 1.625rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--encre);
+  margin: 4px 0 2px;
+}
+.micro-carte {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 104px;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--accent-pale);
+  box-shadow: inset 0 0 0 1px var(--accent-ligne);
+  color: var(--encre);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.micro-carte:active {
+  transform: scale(0.985);
+}
+.micro-carte:focus-visible {
+  outline: 2px solid var(--bleu);
+  outline-offset: 2px;
+}
+.micro-carte__pastille {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: #0b0d12;
+}
+.micro-carte__texte {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.micro-carte__texte strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.micro-carte__texte span {
+  font-size: 14px;
+  color: var(--encre-2);
+}
+.gestes-secondaires {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.terrain .fui-btn.cible-pouce {
+  min-height: 52px;
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  white-space: normal;
+  line-height: 1.2;
+  border-radius: 14px;
+}
+.terrain .fui-btn.ecoute-active {
+  background: var(--encre);
+  color: var(--fond);
+}
+.barre-pouce {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  margin: 0 -20px -20px;
+  padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 0 0 22px 22px;
+  background: linear-gradient(to bottom, transparent, var(--surface) 22%);
+}
+.terrain .fui-btn.bouton-devis {
+  min-height: 62px;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 18px;
+}
+.terrain .fui-btn .roue {
+  width: 18px;
+  height: 18px;
+}
+.retour-journee {
+  align-self: flex-start;
+  text-transform: none;
+}
+.terrain .retour-journee::first-letter {
+  text-transform: uppercase;
+}
+
+/* Succès : envoyé au bureau */
+.terrain .envoye {
+  align-items: stretch;
+  text-align: center;
+  padding-top: 36px;
+}
+.envoye__coche {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--succes);
+  color: #0b1a12;
+}
+.envoye__texte h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.envoye__texte p {
+  margin: 4px 0 0;
+  color: var(--encre-2);
+}
+.envoye__action {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--succes-pale);
+}
+.envoye__action strong {
+  font-weight: 560;
+}
+.envoye__montant {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.envoye .gestes-faits {
+  text-align: left;
+}
+.envoye__suite {
+  display: grid;
+  gap: 8px;
+}
+
+/* Mobile : l intervention prend tout l écran, sans la fiche du technicien */
+@media (max-width: 850px) {
+  .profil-terrain--focus .fiche-terrain {
+    display: none;
+  }
+  .profil-terrain--focus .profil-grille {
+    margin-top: 0;
+  }
+}
+@media (max-width: 380px) {
+  .gestes-secondaires {
+    grid-template-columns: 1fr;
+  }
+  .intervention__client {
+    font-size: 1.4rem;
+  }
+}

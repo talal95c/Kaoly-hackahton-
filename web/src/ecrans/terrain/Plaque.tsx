@@ -92,7 +92,7 @@ export function FeuillePlaque({ carte, technicienId, ouverte, onFermer }: { cart
             <Icone nom="coche" taille={22} />
             <div>
               <strong>Fiche machine complétée</strong>
-              <span className="bloc">Le bureau voit la mise à jour. Radar a recalculé ce qu'il sait de la machine.</span>
+              <span className="bloc">Le bureau voit la mise à jour. Dara a recalculé ce qu'il sait de la machine.</span>
             </div>
           </div>
           {resultat.action ? (

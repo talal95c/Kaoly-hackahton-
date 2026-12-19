@@ -5,6 +5,7 @@ import type { ActionResume, CarteIntervention } from "../../api/modeles";
 import { Bouton, Icone, Montant, classes } from "../../design";
 import { formatDuree, formatMontant } from "../../format";
 import { Attente, Feuille, MessageErreur, formatChrono, useEnregistreur } from "./outils";
+import { Ripple } from "@/components/fabricui/ripple";
 
 interface LignePiece {
   cle: string;
@@ -37,7 +38,7 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
       if (!r.ok) throw new Error();
       envoyerAudio(await r.blob(), "note-test.wav");
     } catch {
-      setErreurTest("La note vocale de test n'a pas pu �tre charg�e.");
+      setErreurTest("La note vocale de test n'a pas pu être chargée.");
     } finally {
       setChargeTest(false);
     }
@@ -129,7 +130,7 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
           {enregistreur.etat === "enregistre" ? (
             <>
               <button type="button" className="micro micro--actif" onClick={enregistreur.arreter}>
-                <span className="micro__onde" aria-hidden />
+                <Ripple state="listening" size={64} label="Dara écoute" />
                 <span className="micro__libelle">Arrêter et envoyer</span>
                 <span className="micro__chrono num">{formatChrono(enregistreur.duree)}</span>
               </button>
@@ -138,7 +139,9 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
           ) : (
             <>
               <button type="button" className="micro" onClick={() => void enregistreur.demarrer()} disabled={enregistreur.etat === "demande"}>
-                <Icone nom="micro" taille={32} />
+                <span className="micro__pastille" aria-hidden>
+                  <Icone nom="micro" taille={34} />
+                </span>
                 <span className="micro__libelle">{enregistreur.etat === "demande" ? "Autorisation du micro…" : "Commencer la dictée"}</span>
               </button>
               <p className="discret petit centre">Exemple : « Remplacé le pressostat haute pression, un, et rechargé deux kilos de fluide. »</p>

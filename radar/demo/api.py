@@ -16,8 +16,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 
 from radar import config
+from radar.demo import etats, prechauffe
 from radar.formats import date_fr, euros
 from radar.registre import modules
+from radar.terrain.regles import FIN_ENTRETIEN_R404A
 
 routeur = APIRouter(prefix="/api/demo", tags=["démo"])
 
@@ -172,6 +174,14 @@ def devis(requete: Request) -> dict:
     }
 
 
+@routeur.get("/devis/etats")
+def devis_etats(requete: Request) -> dict:
+    """L'onglet Devis de la présidente : le devis de la démo en premier, puis les derniers devis de l'export."""
+    e = _etat(requete)
+    _, devis_id, _ = _etapes(e.journal, DEMO_PLANIF)
+    return etats.devis_etats(e, devis_id)
+
+
 # ---------------------------------------------------------------- chapitre 4 : le marché R404A
 def _creneaux(cur, site: str) -> tuple[str, list[dict]]:
     """Le mois le plus creux de l'historique (dépannages et préventives, moyenne par mois calendaire),
@@ -258,7 +268,7 @@ def r404a(requete: Request) -> dict:
         "machines_pannes": ind.get("machines_pannes"),
         "signature_rapide_pct": ind.get("signature_rapide"),
         "signature_lente_pct": ind.get("signature_lente"),
-        "fin_entretien": "2029-12-31",
+        "fin_entretien": FIN_ENTRETIEN_R404A.isoformat(),
         "villes": [{"ville": v, "code_postal": cp, "machines": int(n)} for v, cp, n in villes],
         "tournees": {
             "total": len(tournees),
@@ -268,6 +278,8 @@ def r404a(requete: Request) -> dict:
             ],
         },
         "mois_creux": [{"mois": _MOIS[int(m) - 1], "interventions_par_mois": int(n)} for m, n in saison],
+        "parc_par_cp": etats.parc_par_cp(cur),
+        **etats.plan_remplacement(cur, int(ind.get("machines_r404a") or 0), FIN_ENTRETIEN_R404A, {int(m) for m, _ in saison}),
         "proposition": _proposition(cur),
     }
 
@@ -385,6 +397,24 @@ def rejouer(requete: Request) -> dict:
     """Remet le dossier de démo dans son état de départ : un événement de plus au journal, rien n'est effacé."""
     ev = _etat(requete).journal.ajouter("demo_rejouee", None, "demo", {"planif_id": DEMO_PLANIF})
     return {"coupure": ev.id, "horodatage": ev.horodatage.isoformat()}
+
+
+@routeur.post("/demarrer")
+def demarrer(requete: Request) -> dict:
+    """Le bouton « Démo » : remet le dossier Opale à zéro (comme « Rejouer ») et préchauffe, en tâche de fond,
+    la rédaction IA du devis et la voix du script R404A, pour que le parcours n'attende jamais un modèle."""
+    e = _etat(requete)
+    depart = rejouer(requete)
+    try:
+        devis_chaud = prechauffe.prechauffer_devis(e, DEMO_PLANIF, DEMO_TECHNICIEN)
+    except Exception:  # noqa: BLE001
+        devis_chaud = False
+    try:
+        prop = _proposition(e.curseur())
+        voix_chaude = prechauffe.prechauffer_voix(e, prop["script"] if prop else None)
+    except Exception:  # noqa: BLE001
+        voix_chaude = False
+    return {**depart, "prechauffe": {"devis": devis_chaud, "r404a": voix_chaude}}
 
 
 @routeur.get("/note-vocale-test", responses={200: {"content": {"audio/wav": {}}}})
