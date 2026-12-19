@@ -1,0 +1,11 @@
+{
+ "produit": "Radar",
+ "date_reference": "2026-12-01",
+ "socle_construit_le": "2026-12-19T12:43:34.437026Z",
+ "clients": 5381,
+ "machines": 28580,
+ "actions": 295,
+ "ia_disponible": true,
+ "appels_ia_du_jour": 0,
+ "plafond_ia_quotidien": 300
+}

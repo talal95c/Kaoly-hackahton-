@@ -1,0 +1,2438 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Radar",
+  "description": "Chaque euro que Brévane a gagné sans l'encaisser.",
+  "version": "1.0"
+ },
+ "paths": {
+  "/api/sante": {
+   "get": {
+    "summary": "Sante",
+    "operationId": "sante_api_sante_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Sante Api Sante Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/meta": {
+   "get": {
+    "summary": "Meta",
+    "operationId": "meta_api_meta_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Meta"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/modules": {
+   "get": {
+    "summary": "Lire Modules",
+    "operationId": "lire_modules_api_modules_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ModuleEtat"
+         },
+         "type": "array",
+         "title": "Response Lire Modules Api Modules Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions": {
+   "get": {
+    "summary": "Lire Actions",
+    "operationId": "lire_actions_api_actions_get",
+    "parameters": [
+     {
+      "name": "module",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Module"
+      }
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "paris",
+          "lyon"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Site"
+      }
+     },
+     {
+      "name": "statut",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "a_valider",
+          "validee",
+          "deposee",
+          "encaissee",
+          "ignoree"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Statut"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "tri",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "score",
+        "montant",
+        "echeance"
+       ],
+       "type": "string",
+       "default": "score",
+       "title": "Tri"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "taille",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 25,
+       "title": "Taille"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PageActions"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}": {
+   "get": {
+    "summary": "Lire Action",
+    "operationId": "lire_action_api_actions__action_id__get",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}/valider": {
+   "post": {
+    "summary": "Valider",
+    "operationId": "valider_api_actions__action_id__valider_post",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}/ignorer": {
+   "post": {
+    "summary": "Route",
+    "operationId": "route_api_actions__action_id__ignorer_post",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}/encaisser": {
+   "post": {
+    "summary": "Route",
+    "operationId": "route_api_actions__action_id__encaisser_post",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}/retablir": {
+   "post": {
+    "summary": "Route",
+    "operationId": "route_api_actions__action_id__retablir_post",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}/rediger": {
+   "post": {
+    "summary": "Regenerer",
+    "description": "Régénère le document en direct avec le modèle du niveau déclaré par le module.",
+    "operationId": "regenerer_api_actions__action_id__rediger_post",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/actions/{action_id}/document": {
+   "put": {
+    "summary": "Modifier Document",
+    "operationId": "modifier_document_api_actions__action_id__document_put",
+    "parameters": [
+     {
+      "name": "action_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentModifie"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boite-envoi": {
+   "get": {
+    "summary": "Boite Envoi",
+    "operationId": "boite_envoi_api_boite_envoi_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EnvoiDemo"
+         },
+         "type": "array",
+         "title": "Response Boite Envoi Api Boite Envoi Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/architecture": {
+   "get": {
+    "summary": "Architecture",
+    "operationId": "architecture_api_architecture_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Architecture"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/executions": {
+   "get": {
+    "summary": "Lire Executions",
+    "operationId": "lire_executions_api_executions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Execution"
+         },
+         "type": "array",
+         "title": "Response Lire Executions Api Executions Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Relancer",
+    "description": "Rejoue toute la chaîne sur les fichiers bruts. Suivre /api/executions/flux pour les traces en direct.",
+    "operationId": "relancer_api_executions_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReponseRelance"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/executions/flux": {
+   "get": {
+    "summary": "Flux Execution",
+    "operationId": "flux_execution_api_executions_flux_get",
+    "parameters": [
+     {
+      "name": "execution_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Execution Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Action": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "Identifiant stable : '<module>:<cle>', ex. 'm3:LY26-5799'"
+     },
+     "module": {
+      "type": "string",
+      "title": "Module",
+      "description": "Identifiant du module, ex. 'm3'"
+     },
+     "type_action": {
+      "type": "string",
+      "title": "Type Action",
+      "description": "ex. facture_a_emettre, relance_impaye, devis_remplacement"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "resume": {
+      "type": "string",
+      "title": "Resume",
+      "description": "Une phrase : quoi faire et pourquoi"
+     },
+     "site": {
+      "type": "string",
+      "enum": [
+       "paris",
+       "lyon"
+      ],
+      "title": "Site"
+     },
+     "client_id": {
+      "type": "string",
+      "title": "Client Id"
+     },
+     "client_nom": {
+      "type": "string",
+      "title": "Client Nom"
+     },
+     "machine_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Machine Id"
+     },
+     "technicien_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Technicien Id"
+     },
+     "montant": {
+      "type": "number",
+      "title": "Montant",
+      "description": "Montant en euros, calculé par les règles"
+     },
+     "unite_montant": {
+      "type": "string",
+      "enum": [
+       "HT",
+       "TTC"
+      ],
+      "title": "Unite Montant",
+      "default": "HT"
+     },
+     "nature_montant": {
+      "type": "string",
+      "enum": [
+       "recurrent_annuel",
+       "ponctuel",
+       "tresorerie"
+      ],
+      "title": "Nature Montant"
+     },
+     "contribution_resultat": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contribution Resultat",
+      "description": "Part du montant qui va au résultat (marge d'un devis). None : tout le montant y va."
+     },
+     "probabilite": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Probabilite",
+      "description": "Chance d'aboutir, mesurée sur l'historique",
+      "default": 1.0
+     },
+     "echeance": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Echeance"
+     },
+     "echeance_libelle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Echeance Libelle",
+      "description": "ex. 'Règle des 6 semaines'"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "Tri de la file : valeur × probabilité × urgence",
+      "default": 0
+     },
+     "regle_id": {
+      "type": "string",
+      "title": "Regle Id",
+      "description": "Identifiant de la règle appliquée, ex. 'facturation.hors_contrat.depannage'"
+     },
+     "calcul": {
+      "items": {
+       "$ref": "#/components/schemas/LigneCalcul"
+      },
+      "type": "array",
+      "title": "Calcul"
+     },
+     "preuves": {
+      "items": {
+       "$ref": "#/components/schemas/Preuve"
+      },
+      "type": "array",
+      "title": "Preuves"
+     },
+     "faits": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Faits",
+      "description": "Faits typés passés à la rédaction ; le contrôleur n'accepte dans le document que ces valeurs"
+     },
+     "question": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question",
+      "description": "Question fermée à l'utilisateur en cas de doute"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "module",
+     "type_action",
+     "titre",
+     "resume",
+     "site",
+     "client_id",
+     "client_nom",
+     "montant",
+     "nature_montant",
+     "regle_id"
+    ],
+    "title": "Action",
+    "description": "Une action chiffrée produite par un détecteur. Immuable : son état vit dans le journal."
+   },
+   "ActionDetail": {
+    "properties": {
+     "action": {
+      "$ref": "#/components/schemas/Action"
+     },
+     "statut": {
+      "type": "string",
+      "enum": [
+       "a_valider",
+       "validee",
+       "deposee",
+       "encaissee",
+       "ignoree"
+      ],
+      "title": "Statut"
+     },
+     "module": {
+      "$ref": "#/components/schemas/ManifesteModule"
+     },
+     "document": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Document"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "preuves": {
+      "items": {
+       "$ref": "#/components/schemas/PreuveRelue"
+      },
+      "type": "array",
+      "title": "Preuves"
+     },
+     "evenements": {
+      "items": {
+       "$ref": "#/components/schemas/Evenement"
+      },
+      "type": "array",
+      "title": "Evenements"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action",
+     "statut",
+     "module",
+     "document",
+     "preuves",
+     "evenements"
+    ],
+    "title": "ActionDetail"
+   },
+   "ActionResume": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "module": {
+      "type": "string",
+      "title": "Module"
+     },
+     "code_module": {
+      "type": "string",
+      "title": "Code Module"
+     },
+     "type_action": {
+      "type": "string",
+      "title": "Type Action"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "resume": {
+      "type": "string",
+      "title": "Resume"
+     },
+     "site": {
+      "type": "string",
+      "enum": [
+       "paris",
+       "lyon"
+      ],
+      "title": "Site"
+     },
+     "client_id": {
+      "type": "string",
+      "title": "Client Id"
+     },
+     "client_nom": {
+      "type": "string",
+      "title": "Client Nom"
+     },
+     "machine_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Machine Id"
+     },
+     "montant": {
+      "type": "number",
+      "title": "Montant"
+     },
+     "unite_montant": {
+      "type": "string",
+      "enum": [
+       "HT",
+       "TTC"
+      ],
+      "title": "Unite Montant"
+     },
+     "nature_montant": {
+      "type": "string",
+      "enum": [
+       "recurrent_annuel",
+       "ponctuel",
+       "tresorerie"
+      ],
+      "title": "Nature Montant"
+     },
+     "probabilite": {
+      "type": "number",
+      "title": "Probabilite"
+     },
+     "echeance": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Echeance"
+     },
+     "echeance_libelle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Echeance Libelle"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "statut": {
+      "type": "string",
+      "enum": [
+       "a_valider",
+       "validee",
+       "deposee",
+       "encaissee",
+       "ignoree"
+      ],
+      "title": "Statut"
+     },
+     "origine_document": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "ia",
+         "gabarit",
+         "modifie"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Origine Document"
+     },
+     "origine_terrain": {
+      "type": "boolean",
+      "title": "Origine Terrain",
+      "description": "Action née d'un geste de technicien",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "module",
+     "code_module",
+     "type_action",
+     "titre",
+     "resume",
+     "site",
+     "client_id",
+     "client_nom",
+     "machine_id",
+     "montant",
+     "unite_montant",
+     "nature_montant",
+     "probabilite",
+     "echeance",
+     "echeance_libelle",
+     "score",
+     "statut"
+    ],
+    "title": "ActionResume"
+   },
+   "Architecture": {
+    "properties": {
+     "schema_execution": {
+      "type": "string",
+      "title": "Schema Execution",
+      "description": "Diagramme Mermaid généré par le registre : comment l'IA fait tourner Radar"
+     },
+     "schema_construction": {
+      "type": "string",
+      "title": "Schema Construction",
+      "description": "Diagramme Mermaid : comment l'IA a construit Radar"
+     },
+     "modules": {
+      "items": {
+       "$ref": "#/components/schemas/ManifesteModule"
+      },
+      "type": "array",
+      "title": "Modules"
+     },
+     "executions": {
+      "items": {
+       "$ref": "#/components/schemas/Execution"
+      },
+      "type": "array",
+      "title": "Executions"
+     },
+     "usage_ia": {
+      "$ref": "#/components/schemas/UsageIA"
+     },
+     "construction": {
+      "items": {
+       "$ref": "#/components/schemas/LigneConstruction"
+      },
+      "type": "array",
+      "title": "Construction"
+     }
+    },
+    "type": "object",
+    "required": [
+     "schema_execution",
+     "schema_construction",
+     "modules",
+     "executions",
+     "usage_ia",
+     "construction"
+    ],
+    "title": "Architecture"
+   },
+   "Controle": {
+    "properties": {
+     "conforme": {
+      "type": "boolean",
+      "title": "Conforme"
+     },
+     "ecarts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ecarts",
+      "description": "Nombres, dates, identifiants absents des faits"
+     },
+     "verifies": {
+      "type": "integer",
+      "title": "Verifies",
+      "description": "Nombre de valeurs vérifiées dans le texte",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "conforme"
+    ],
+    "title": "Controle",
+    "description": "Verdict du contrôleur déterministe sur un document."
+   },
+   "Document": {
+    "properties": {
+     "action_id": {
+      "type": "string",
+      "title": "Action Id"
+     },
+     "type_document": {
+      "type": "string",
+      "title": "Type Document",
+      "description": "facture, relance, devis, proposition, dossier_garantie, avoir…"
+     },
+     "destinataire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Destinataire"
+     },
+     "objet": {
+      "type": "string",
+      "title": "Objet"
+     },
+     "corps": {
+      "type": "string",
+      "title": "Corps"
+     },
+     "origine": {
+      "type": "string",
+      "enum": [
+       "ia",
+       "gabarit",
+       "modifie"
+      ],
+      "title": "Origine",
+      "description": "ia : rédigé par le modèle ; gabarit : modèle rempli par le code"
+     },
+     "modele": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modele"
+     },
+     "version_prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version Prompt"
+     },
+     "precalcule": {
+      "type": "boolean",
+      "title": "Precalcule",
+      "description": "Rédigé à l'avance par le vrai modèle, servi depuis le journal",
+      "default": false
+     },
+     "redige_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Redige Le"
+     },
+     "jetons_entree": {
+      "type": "integer",
+      "title": "Jetons Entree",
+      "default": 0
+     },
+     "jetons_sortie": {
+      "type": "integer",
+      "title": "Jetons Sortie",
+      "default": 0
+     },
+     "duree_ms": {
+      "type": "integer",
+      "title": "Duree Ms",
+      "default": 0
+     },
+     "cout_eur": {
+      "type": "number",
+      "title": "Cout Eur",
+      "default": 0
+     },
+     "tentatives": {
+      "type": "integer",
+      "title": "Tentatives",
+      "default": 1
+     },
+     "controle": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Controle"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "action_id",
+     "type_document",
+     "objet",
+     "corps",
+     "origine"
+    ],
+    "title": "Document",
+    "description": "Le document prêt à partir, attaché à une action."
+   },
+   "DocumentModifie": {
+    "properties": {
+     "objet": {
+      "type": "string",
+      "title": "Objet"
+     },
+     "corps": {
+      "type": "string",
+      "title": "Corps"
+     }
+    },
+    "type": "object",
+    "required": [
+     "objet",
+     "corps"
+    ],
+    "title": "DocumentModifie"
+   },
+   "Entretien": {
+    "properties": {
+     "qui": {
+      "type": "string",
+      "title": "Qui"
+     },
+     "citation": {
+      "type": "string",
+      "title": "Citation"
+     },
+     "fichier": {
+      "type": "string",
+      "title": "Fichier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "qui",
+     "citation",
+     "fichier"
+    ],
+    "title": "Entretien",
+    "description": "Ce qui est dit en entretien, à confronter au chiffre mesuré."
+   },
+   "EnvoiDemo": {
+    "properties": {
+     "action_id": {
+      "type": "string",
+      "title": "Action Id"
+     },
+     "module": {
+      "type": "string",
+      "title": "Module"
+     },
+     "code_module": {
+      "type": "string",
+      "title": "Code Module"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "client_nom": {
+      "type": "string",
+      "title": "Client Nom"
+     },
+     "destinataire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Destinataire"
+     },
+     "type_document": {
+      "type": "string",
+      "title": "Type Document"
+     },
+     "objet": {
+      "type": "string",
+      "title": "Objet"
+     },
+     "corps": {
+      "type": "string",
+      "title": "Corps"
+     },
+     "montant": {
+      "type": "number",
+      "title": "Montant"
+     },
+     "depose_le": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Depose Le"
+     },
+     "origine": {
+      "type": "string",
+      "enum": [
+       "ia",
+       "gabarit",
+       "modifie"
+      ],
+      "title": "Origine"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action_id",
+     "module",
+     "code_module",
+     "titre",
+     "client_nom",
+     "destinataire",
+     "type_document",
+     "objet",
+     "corps",
+     "montant",
+     "depose_le",
+     "origine"
+    ],
+    "title": "EnvoiDemo",
+    "description": "Un document validé, déposé dans la boîte d'envoi de démonstration. Rien n'est réellement envoyé."
+   },
+   "EtapeExecution": {
+    "properties": {
+     "etape": {
+      "type": "string",
+      "title": "Etape"
+     },
+     "objet": {
+      "type": "string",
+      "title": "Objet"
+     },
+     "lignes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lignes"
+     },
+     "actions": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actions"
+     },
+     "euros": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Euros"
+     },
+     "duree_ms": {
+      "type": "integer",
+      "title": "Duree Ms",
+      "default": 0
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "etape",
+     "objet"
+    ],
+    "title": "EtapeExecution"
+   },
+   "Evenement": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "horodatage": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Horodatage"
+     },
+     "action_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "description": "creee, redigee, controlee, validee, modifiee, ignoree, deposee, encaissee, geste_terrain, execution…"
+     },
+     "acteur": {
+      "type": "string",
+      "title": "Acteur",
+      "description": "radar, bureau, technicien:<id>, ia:<modele>",
+      "default": "radar"
+     },
+     "donnees": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Donnees"
+     }
+    },
+    "type": "object",
+    "required": [
+     "horodatage",
+     "type"
+    ],
+    "title": "Evenement",
+    "description": "Une ligne du journal en ajout seul."
+   },
+   "Execution": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "debut": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Debut"
+     },
+     "fin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fin"
+     },
+     "declencheur": {
+      "type": "string",
+      "title": "Declencheur",
+      "description": "fabrication de l'image, bouton Relancer Radar…"
+     },
+     "date_reference": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Reference"
+     },
+     "etapes": {
+      "items": {
+       "$ref": "#/components/schemas/EtapeExecution"
+      },
+      "type": "array",
+      "title": "Etapes"
+     },
+     "lignes_lues": {
+      "type": "integer",
+      "title": "Lignes Lues",
+      "default": 0
+     },
+     "actions": {
+      "type": "integer",
+      "title": "Actions",
+      "default": 0
+     },
+     "euros": {
+      "type": "number",
+      "title": "Euros",
+      "default": 0
+     },
+     "duree_ms": {
+      "type": "integer",
+      "title": "Duree Ms",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "debut",
+     "declencheur",
+     "date_reference"
+    ],
+    "title": "Execution",
+    "description": "Une exécution complète de la chaîne (fichiers bruts → actions)."
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Indicateur": {
+    "properties": {
+     "cle": {
+      "type": "string",
+      "title": "Cle"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "valeur": {
+      "type": "number",
+      "title": "Valeur"
+     },
+     "unite": {
+      "type": "string",
+      "enum": [
+       "eur",
+       "nombre",
+       "pourcent",
+       "jours"
+      ],
+      "title": "Unite",
+      "default": "nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cle",
+     "libelle",
+     "valeur"
+    ],
+    "title": "Indicateur",
+    "description": "Un chiffre mesuré par le module sur le socle, affiché en tête d'écran."
+   },
+   "LigneCalcul": {
+    "properties": {
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "quantite": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantite"
+     },
+     "unite": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unite"
+     },
+     "prix_unitaire": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prix Unitaire"
+     },
+     "montant": {
+      "type": "number",
+      "title": "Montant"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source",
+      "description": "D'où vient le prix : grille 2026, catalogue, contrat…"
+     }
+    },
+    "type": "object",
+    "required": [
+     "libelle",
+     "montant"
+    ],
+    "title": "LigneCalcul",
+    "description": "Une ligne du détail de calcul d'un montant."
+   },
+   "LigneConstruction": {
+    "properties": {
+     "horodatage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Horodatage"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     },
+     "modele": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modele"
+     },
+     "tache": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tache"
+     },
+     "resultat": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resultat"
+     },
+     "duree_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duree S"
+     }
+    },
+    "type": "object",
+    "title": "LigneConstruction",
+    "description": "Une exécution de sous-agent pendant la construction (orchestration/registre-construction.jsonl)."
+   },
+   "ManifesteModule": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "ex. 'm3'"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code",
+      "description": "ex. 'M3'"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom",
+      "description": "ex. 'Tout facturer'"
+     },
+     "promesse": {
+      "type": "string",
+      "title": "Promesse",
+      "description": "Une phrase pour l'écran"
+     },
+     "ordre": {
+      "type": "integer",
+      "title": "Ordre"
+     },
+     "lit": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Lit",
+      "description": "Tables du socle lues par le détecteur"
+     },
+     "regle": {
+      "type": "string",
+      "title": "Regle",
+      "description": "La règle métier, en une ou deux phrases"
+     },
+     "source_regle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Regle",
+      "description": "Référence : grille 2026, règlement UE 2024/573…"
+     },
+     "types_action": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Types Action"
+     },
+     "type_document": {
+      "type": "string",
+      "title": "Type Document"
+     },
+     "niveau_redaction": {
+      "type": "string",
+      "enum": [
+       "masse",
+       "argumente"
+      ],
+      "title": "Niveau Redaction"
+     },
+     "nature_montant": {
+      "type": "string",
+      "enum": [
+       "recurrent_annuel",
+       "ponctuel",
+       "tresorerie"
+      ],
+      "title": "Nature Montant"
+     },
+     "entretien": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Entretien"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "nom",
+     "promesse",
+     "ordre",
+     "lit",
+     "regle",
+     "types_action",
+     "type_document",
+     "niveau_redaction",
+     "nature_montant"
+    ],
+    "title": "ManifesteModule",
+    "description": "La carte d'identité d'un module. Le registre découvre les dossiers qui en exportent un."
+   },
+   "Meta": {
+    "properties": {
+     "produit": {
+      "type": "string",
+      "title": "Produit",
+      "default": "Radar"
+     },
+     "date_reference": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Reference"
+     },
+     "socle_construit_le": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Socle Construit Le"
+     },
+     "clients": {
+      "type": "integer",
+      "title": "Clients"
+     },
+     "machines": {
+      "type": "integer",
+      "title": "Machines"
+     },
+     "actions": {
+      "type": "integer",
+      "title": "Actions"
+     },
+     "ia_disponible": {
+      "type": "boolean",
+      "title": "Ia Disponible",
+      "description": "Une clé de modèle est configurée"
+     },
+     "appels_ia_du_jour": {
+      "type": "integer",
+      "title": "Appels Ia Du Jour"
+     },
+     "plafond_ia_quotidien": {
+      "type": "integer",
+      "title": "Plafond Ia Quotidien"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date_reference",
+     "socle_construit_le",
+     "clients",
+     "machines",
+     "actions",
+     "ia_disponible",
+     "appels_ia_du_jour",
+     "plafond_ia_quotidien"
+    ],
+    "title": "Meta"
+   },
+   "ModuleEtat": {
+    "properties": {
+     "manifeste": {
+      "$ref": "#/components/schemas/ManifesteModule"
+     },
+     "indicateurs": {
+      "items": {
+       "$ref": "#/components/schemas/Indicateur"
+      },
+      "type": "array",
+      "title": "Indicateurs"
+     },
+     "actions": {
+      "type": "integer",
+      "title": "Actions"
+     },
+     "montant_detecte": {
+      "type": "number",
+      "title": "Montant Detecte"
+     },
+     "a_valider": {
+      "type": "integer",
+      "title": "A Valider"
+     },
+     "validees": {
+      "type": "integer",
+      "title": "Validees"
+     },
+     "montant_valide": {
+      "type": "number",
+      "title": "Montant Valide"
+     },
+     "montant_encaisse": {
+      "type": "number",
+      "title": "Montant Encaisse"
+     }
+    },
+    "type": "object",
+    "required": [
+     "manifeste",
+     "indicateurs",
+     "actions",
+     "montant_detecte",
+     "a_valider",
+     "validees",
+     "montant_valide",
+     "montant_encaisse"
+    ],
+    "title": "ModuleEtat"
+   },
+   "PageActions": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "montant_total": {
+      "type": "number",
+      "title": "Montant Total"
+     },
+     "totaux": {
+      "$ref": "#/components/schemas/Totaux"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "taille": {
+      "type": "integer",
+      "title": "Taille"
+     },
+     "elements": {
+      "items": {
+       "$ref": "#/components/schemas/ActionResume"
+      },
+      "type": "array",
+      "title": "Elements"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "montant_total",
+     "totaux",
+     "page",
+     "taille",
+     "elements"
+    ],
+    "title": "PageActions"
+   },
+   "Preuve": {
+    "properties": {
+     "fichier": {
+      "type": "string",
+      "title": "Fichier",
+      "description": "Chemin relatif du fichier brut, ex. data/interventions/interventions_lyon.csv"
+     },
+     "ligne": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ligne",
+      "description": "Numéro de ligne dans le fichier (en-tête = 1)"
+     },
+     "table": {
+      "type": "string",
+      "title": "Table",
+      "description": "Table du socle où relire la ligne"
+     },
+     "cle": {
+      "type": "string",
+      "title": "Cle",
+      "description": "Identifiant de la ligne (n° de bon, n° de facture, equipement_id…)"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle",
+      "description": "Ce que prouve cette ligne, en français, pour l'écran"
+     },
+     "extrait": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Extrait",
+      "description": "Colonnes utiles → valeur"
+     },
+     "negative": {
+      "type": "boolean",
+      "title": "Negative",
+      "description": "Preuve d'absence : `requete` doit rendre 0 ligne dans le socle (ex. aucune facture pour ce bon)",
+      "default": false
+     },
+     "requete": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Requete",
+      "description": "Pour une preuve d'absence : SELECT count(*) relu en direct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fichier",
+     "table",
+     "cle",
+     "libelle"
+    ],
+    "title": "Preuve",
+    "description": "Une ligne de fichier brut qui justifie l'action. Relue en direct dans le socle à l'affichage."
+   },
+   "PreuveRelue": {
+    "properties": {
+     "fichier": {
+      "type": "string",
+      "title": "Fichier",
+      "description": "Chemin relatif du fichier brut, ex. data/interventions/interventions_lyon.csv"
+     },
+     "ligne": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ligne",
+      "description": "Numéro de ligne dans le fichier (en-tête = 1)"
+     },
+     "table": {
+      "type": "string",
+      "title": "Table",
+      "description": "Table du socle où relire la ligne"
+     },
+     "cle": {
+      "type": "string",
+      "title": "Cle",
+      "description": "Identifiant de la ligne (n° de bon, n° de facture, equipement_id…)"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle",
+      "description": "Ce que prouve cette ligne, en français, pour l'écran"
+     },
+     "extrait": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Extrait",
+      "description": "Colonnes utiles → valeur"
+     },
+     "negative": {
+      "type": "boolean",
+      "title": "Negative",
+      "description": "Preuve d'absence : `requete` doit rendre 0 ligne dans le socle (ex. aucune facture pour ce bon)",
+      "default": false
+     },
+     "requete": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Requete",
+      "description": "Pour une preuve d'absence : SELECT count(*) relu en direct"
+     },
+     "trouvee": {
+      "type": "boolean",
+      "title": "Trouvee"
+     },
+     "ligne_socle": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Ligne Socle",
+      "description": "La ligne complète relue dans le socle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fichier",
+     "table",
+     "cle",
+     "libelle",
+     "trouvee"
+    ],
+    "title": "PreuveRelue",
+    "description": "Une preuve relue en direct dans le socle au moment de l'affichage."
+   },
+   "ReponseRelance": {
+    "properties": {
+     "execution_id": {
+      "type": "string",
+      "title": "Execution Id"
+     },
+     "deja_en_cours": {
+      "type": "boolean",
+      "title": "Deja En Cours",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "execution_id"
+    ],
+    "title": "ReponseRelance"
+   },
+   "TotalGroupe": {
+    "properties": {
+     "cle": {
+      "type": "string",
+      "title": "Cle"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "actions": {
+      "type": "integer",
+      "title": "Actions"
+     },
+     "montant": {
+      "type": "number",
+      "title": "Montant",
+      "description": "Somme des montants (HT ou TTC selon le module)"
+     },
+     "contribution": {
+      "type": "number",
+      "title": "Contribution",
+      "description": "Part qui va au résultat (marge pour un devis) ; trésorerie pour M7"
+     },
+     "attendu": {
+      "type": "number",
+      "title": "Attendu",
+      "description": "Contribution pondérée par la probabilité d'aboutir"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cle",
+     "libelle",
+     "actions",
+     "montant",
+     "contribution",
+     "attendu"
+    ],
+    "title": "TotalGroupe",
+    "description": "Un total de la file : par module, par statut ou par nature de montant."
+   },
+   "Totaux": {
+    "properties": {
+     "par_module": {
+      "items": {
+       "$ref": "#/components/schemas/TotalGroupe"
+      },
+      "type": "array",
+      "title": "Par Module"
+     },
+     "par_statut": {
+      "items": {
+       "$ref": "#/components/schemas/TotalGroupe"
+      },
+      "type": "array",
+      "title": "Par Statut"
+     },
+     "par_nature": {
+      "items": {
+       "$ref": "#/components/schemas/TotalGroupe"
+      },
+      "type": "array",
+      "title": "Par Nature"
+     }
+    },
+    "type": "object",
+    "required": [
+     "par_module",
+     "par_statut",
+     "par_nature"
+    ],
+    "title": "Totaux",
+    "description": "Les montants de la file, sur le filtre courant. Le résultat (ponctuel, récurrent) et la trésorerie (M7)\nsont des natures différentes : à ne pas additionner."
+   },
+   "UsageIA": {
+    "properties": {
+     "appels": {
+      "type": "integer",
+      "title": "Appels"
+     },
+     "documents": {
+      "type": "integer",
+      "title": "Documents"
+     },
+     "cout_eur": {
+      "type": "number",
+      "title": "Cout Eur"
+     },
+     "cout_moyen_par_document_eur": {
+      "type": "number",
+      "title": "Cout Moyen Par Document Eur"
+     },
+     "appels_du_jour": {
+      "type": "integer",
+      "title": "Appels Du Jour"
+     },
+     "plafond_quotidien": {
+      "type": "integer",
+      "title": "Plafond Quotidien"
+     },
+     "par_modele": {
+      "items": {
+       "$ref": "#/components/schemas/UsageModele"
+      },
+      "type": "array",
+      "title": "Par Modele"
+     }
+    },
+    "type": "object",
+    "required": [
+     "appels",
+     "documents",
+     "cout_eur",
+     "cout_moyen_par_document_eur",
+     "appels_du_jour",
+     "plafond_quotidien",
+     "par_modele"
+    ],
+    "title": "UsageIA"
+   },
+   "UsageModele": {
+    "properties": {
+     "modele": {
+      "type": "string",
+      "title": "Modele"
+     },
+     "niveau": {
+      "type": "string",
+      "title": "Niveau"
+     },
+     "appels": {
+      "type": "integer",
+      "title": "Appels"
+     },
+     "jetons_entree": {
+      "type": "integer",
+      "title": "Jetons Entree"
+     },
+     "jetons_sortie": {
+      "type": "integer",
+      "title": "Jetons Sortie"
+     },
+     "cout_eur": {
+      "type": "number",
+      "title": "Cout Eur"
+     },
+     "duree_moyenne_ms": {
+      "type": "number",
+      "title": "Duree Moyenne Ms"
+     },
+     "rejets_controleur": {
+      "type": "integer",
+      "title": "Rejets Controleur"
+     }
+    },
+    "type": "object",
+    "required": [
+     "modele",
+     "niveau",
+     "appels",
+     "jetons_entree",
+     "jetons_sortie",
+     "cout_eur",
+     "duree_moyenne_ms",
+     "rejets_controleur"
+    ],
+    "title": "UsageModele"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

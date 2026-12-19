@@ -1,0 +1,84 @@
+{
+ "total": 295,
+ "montant_total": 66786.82,
+ "totaux": {
+  "par_module": [
+   {
+    "cle": "m3",
+    "libelle": "M3 Tout facturer",
+    "actions": 295,
+    "montant": 66786.82,
+    "contribution": 66786.82,
+    "attendu": 66786.82
+   }
+  ],
+  "par_statut": [
+   {
+    "cle": "a_valider",
+    "libelle": "À valider",
+    "actions": 295,
+    "montant": 66786.82,
+    "contribution": 66786.82,
+    "attendu": 66786.82
+   }
+  ],
+  "par_nature": [
+   {
+    "cle": "ponctuel",
+    "libelle": "Gagné une fois",
+    "actions": 295,
+    "montant": 66786.82,
+    "contribution": 66786.82,
+    "attendu": 66786.82
+   }
+  ]
+ },
+ "page": 1,
+ "taille": 2,
+ "elements": [
+  {
+   "id": "m3:LY26-5799",
+   "module": "m3",
+   "code_module": "M3",
+   "type_action": "facture_a_emettre",
+   "titre": "Facturer le retour LY26-5799",
+   "resume": "Intervention du 26/11/2026 chez Le Bistrot Basilic Bis 74, terminée et jamais facturée. Retour hors contrat : main-d'œuvre + pièces, déplacement jamais refacturé.",
+   "site": "lyon",
+   "client_id": "411LY0374",
+   "client_nom": "Le Bistrot Basilic Bis 74",
+   "machine_id": null,
+   "montant": 1105.48,
+   "unite_montant": "HT",
+   "nature_montant": "ponctuel",
+   "probabilite": 1.0,
+   "echeance": "2027-01-07",
+   "echeance_libelle": "Règle des six semaines : après cette date, l'intervention n'est plus facturée",
+   "score": 1237.08,
+   "statut": "a_valider",
+   "origine_document": null,
+   "origine_terrain": false
+  },
+  {
+   "id": "m3:LY26-5114",
+   "module": "m3",
+   "code_module": "M3",
+   "type_action": "facture_a_emettre",
+   "titre": "Facturer le retour LY26-5114",
+   "resume": "Intervention du 02/11/2026 chez Restaurant d'entreprise Collège Pasteur Bis 24, terminée et jamais facturée. Retour hors contrat : main-d'œuvre + pièces, déplacement jamais refacturé.",
+   "site": "lyon",
+   "client_id": "411LY0366",
+   "client_nom": "Restaurant d'entreprise Collège Pasteur Bis 24",
+   "machine_id": null,
+   "montant": 609.38,
+   "unite_montant": "HT",
+   "nature_montant": "ponctuel",
+   "probabilite": 1.0,
+   "echeance": "2026-12-14",
+   "echeance_libelle": "Règle des six semaines : après cette date, l'intervention n'est plus facturée",
+   "score": 1030.14,
+   "statut": "a_valider",
+   "origine_document": null,
+   "origine_terrain": false
+  }
+ ]
+}

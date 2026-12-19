@@ -1,0 +1,393 @@
+[
+ {
+  "id": "a19a93f8399f",
+  "debut": "2026-12-19T12:43:30.855730Z",
+  "fin": "2026-12-19T12:43:34.437026Z",
+  "declencheur": "fabrication de l'image",
+  "date_reference": "2026-12-01",
+  "etapes": [
+   {
+    "etape": "lecture",
+    "objet": "data/commerce/devis.csv",
+    "lignes": 4864,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 24,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/contrats/contrats_maintenance.csv",
+    "lignes": 1675,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 50,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/crm/clients_idf_sellsy.csv",
+    "lignes": 4152,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 21,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/crm/clients_lyon_ebp.csv",
+    "lignes": 1229,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 17,
+    "detail": "séparateur ';', BOM UTF-8, décimales à virgule"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/finance/factures_idf_sage.csv",
+    "lignes": 31663,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 56,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/finance/factures_lyon_ebp.csv",
+    "lignes": 9661,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 21,
+    "detail": "séparateur ';', BOM UTF-8, décimales à virgule"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/interventions/interventions_idf.csv",
+    "lignes": 41277,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 94,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/interventions/interventions_lyon.csv",
+    "lignes": 12942,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 46,
+    "detail": "séparateur ';', BOM UTF-8, décimales à virgule"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/interventions/interventions_planifiees.csv",
+    "lignes": 190,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 5,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/interventions/pieces_utilisees.csv",
+    "lignes": 9128,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 10,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/parc/parc_equipements.csv",
+    "lignes": 28580,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 45,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/rh/planning_techniciens.csv",
+    "lignes": 30817,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 28,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/rh/salaries.csv",
+    "lignes": 160,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 7,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/stock/catalogue_pieces.csv",
+    "lignes": 571,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 4,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/stock/garanties_constructeur.csv",
+    "lignes": 84,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 4,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/stock/stock_magasins.csv",
+    "lignes": 571,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 3,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/stock/stock_vehicules.csv",
+    "lignes": 2480,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 4,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/telephonie/appels_aircall.csv",
+    "lignes": 93113,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 146,
+    "detail": "CSV ','"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/messagerie/courriels.jsonl",
+    "lignes": 37462,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 91,
+    "detail": "JSON Lines"
+   },
+   {
+    "etape": "lecture",
+    "objet": "data/messagerie/teams.jsonl",
+    "lignes": 10830,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 25,
+    "detail": "JSON Lines"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "devis",
+    "lignes": 4864,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 12,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "catalogue",
+    "lignes": 571,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 3,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "garanties",
+    "lignes": 84,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 3,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "planifiees",
+    "lignes": 190,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 3,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "planning",
+    "lignes": 30817,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 21,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "salaries",
+    "lignes": 160,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 3,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "stock_magasins",
+    "lignes": 571,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 3,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "stock_vehicules",
+    "lignes": 2480,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 4,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "appels",
+    "lignes": 93113,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 157,
+    "detail": "colonnes du fichier, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "courriels",
+    "lignes": 37462,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 64,
+    "detail": "pièces jointes : noms de fichiers seulement"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "teams",
+    "lignes": 10830,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 13,
+    "detail": "fils de discussion via reponse_a"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "clients",
+    "lignes": 5381,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 36,
+    "detail": "Sellsy + EBP unifiés ; 119 groupes de comptes en double (SIRET sans espaces, sinon nom + CP), dont 58 présents à Paris et à Lyon"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "contrats",
+    "lignes": 1675,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 8,
+    "detail": "Essentiel / Confort / Premium, dates typées"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "machines",
+    "lignes": 28580,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 184,
+    "detail": "charge à virgule convertie, 2794 charges absentes (NULL) ; t éq. CO2 = charge × PRG ÷ 1000 ; 8781 machines au R404A"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "interventions",
+    "lignes": 53893,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 538,
+    "detail": "Paris + Lyon unifiés ; 326 doublons Paris retirés ; 428 durées négatives -> NULL ; durées '1h16' converties ; 2874 bons à initiales partagées dont 1607 résolus ; formule du contrat actif à la date de la demande"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "factures",
+    "lignes": 41324,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 87,
+    "detail": "Sage + EBP unifiés, montants '1 140,00' convertis ; 1721 factures lyonnaises sans numéro de bon"
+   },
+   {
+    "etape": "normalisation",
+    "objet": "pieces_posees",
+    "lignes": 10239,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 19,
+    "detail": "1111 pièces lyonnaises retrouvées dans le texte libre des observations (bons 'résolu' seulement)"
+   },
+   {
+    "etape": "regles",
+    "objet": "facturation attendue",
+    "lignes": 52821,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 1299,
+    "detail": "grille 2026 + formule du contrat à date : déplacement, main-d'œuvre à la demi-heure (1 h min), pièces"
+   },
+   {
+    "etape": "rapprochement",
+    "objet": "factures",
+    "lignes": 1582,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 20,
+    "detail": "1582 des 1721 factures lyonnaises sans bon rattachées (même client, 0 à 90 jours après la visite), dont 1342 au centime près"
+   },
+   {
+    "etape": "regles",
+    "objet": "facturation",
+    "lignes": 52821,
+    "actions": null,
+    "euros": null,
+    "duree_ms": 241,
+    "detail": "295 interventions encore facturables au 01/12/2026 (66 787 € HT), délai de 6 semaines"
+   },
+   {
+    "etape": "detection",
+    "objet": "M3 — Tout facturer",
+    "lignes": null,
+    "actions": 295,
+    "euros": 66786.82,
+    "duree_ms": 38,
+    "detail": "Grille tarifaire 2026 et conditions des contrats : déplacement, main-d'œuvre à la demi-heure entamée, pièces au prix catalogue, selon la formule active à la date de la visite. Un rapport non facturé six semaines après l'intervention ne l'est jamais."
+   },
+   {
+    "etape": "file",
+    "objet": "file d'actions",
+    "lignes": null,
+    "actions": 295,
+    "euros": null,
+    "duree_ms": 34,
+    "detail": null
+   }
+  ],
+  "lignes_lues": 321449,
+  "actions": 295,
+  "euros": 66786.82,
+  "duree_ms": 3581
+ }
+]

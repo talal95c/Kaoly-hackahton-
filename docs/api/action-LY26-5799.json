@@ -1,0 +1,319 @@
+{
+ "action": {
+  "id": "m3:LY26-5799",
+  "module": "m3",
+  "type_action": "facture_a_emettre",
+  "titre": "Facturer le retour LY26-5799",
+  "resume": "Intervention du 26/11/2026 chez Le Bistrot Basilic Bis 74, terminée et jamais facturée. Retour hors contrat : main-d'œuvre + pièces, déplacement jamais refacturé.",
+  "site": "lyon",
+  "client_id": "411LY0374",
+  "client_nom": "Le Bistrot Basilic Bis 74",
+  "machine_id": null,
+  "technicien_id": "E092",
+  "montant": 1105.48,
+  "unite_montant": "HT",
+  "nature_montant": "ponctuel",
+  "contribution_resultat": null,
+  "probabilite": 1.0,
+  "echeance": "2027-01-07",
+  "echeance_libelle": "Règle des six semaines : après cette date, l'intervention n'est plus facturée",
+  "score": 1237.08,
+  "regle_id": "facturation.hors_contrat.revisite",
+  "calcul": [
+   {
+    "libelle": "Main-d'œuvre (1 h)",
+    "quantite": 1.0,
+    "unite": "h",
+    "prix_unitaire": 86.0,
+    "montant": 86.0,
+    "source": "grille tarifaire 2026"
+   },
+   {
+    "libelle": "Pièce COMP-GLA-100 — Compresseur hermétique Glacéo 100",
+    "quantite": 1.0,
+    "unite": null,
+    "prix_unitaire": 1019.48,
+    "montant": 1019.48,
+    "source": "catalogue des pièces"
+   }
+  ],
+  "preuves": [
+   {
+    "fichier": "data/interventions/interventions_lyon.csv",
+    "ligne": 12888,
+    "table": "interventions",
+    "cle": "LY26-5799",
+    "libelle": "Le bon d'intervention : fait, terminé, facturable",
+    "extrait": {
+     "Bon": "LY26-5799",
+     "Date": "2026-11-26",
+     "Type": "revisite",
+     "Durée (min)": 18,
+     "Technicien": "LMA",
+     "Formule à la date": "HORS CONTRAT",
+     "Compte rendu": "COMPRESSEUR HERMÉTIQUE REMPLACÉ RÉF COMP-GLA-100, REMISE EN ROUTE, CONTRÔLE OK",
+     "Initiales résolues": "LMA → Lucas Maillard (E092)"
+    },
+    "negative": false,
+    "requete": null
+   },
+   {
+    "fichier": "data/interventions/interventions_lyon.csv",
+    "ligne": 12888,
+    "table": "pieces_posees",
+    "cle": "LY26-5799/COMP-GLA-100",
+    "libelle": "Pièce posée, lue dans le texte libre du bon et validée au catalogue",
+    "extrait": {
+     "Référence": "COMP-GLA-100",
+     "Désignation": "Compresseur hermétique Glacéo 100",
+     "Quantité": 1,
+     "Prix de vente HT": 1019.48
+    },
+    "negative": false,
+    "requete": null
+   },
+   {
+    "fichier": "data/finance/factures_lyon_ebp.csv",
+    "ligne": null,
+    "table": "factures",
+    "cle": "LY26-5799",
+    "libelle": "Aucune facture ne porte ce bon, ni directement ni par rapprochement client, date et montant",
+    "extrait": {
+     "Bon recherché": "LY26-5799"
+    },
+    "negative": true,
+    "requete": "SELECT count(*) FROM factures WHERE intervention_id = 'LY26-5799'"
+   },
+   {
+    "fichier": "data/crm/clients_lyon_ebp.csv",
+    "ligne": 139,
+    "table": "clients",
+    "cle": "411LY0374",
+    "libelle": "Le client",
+    "extrait": {
+     "Client": "Le Bistrot Basilic Bis 74",
+     "Ville": "Lyon 1er"
+    },
+    "negative": false,
+    "requete": null
+   }
+  ],
+  "faits": {
+   "numero_bon": "LY26-5799",
+   "date_intervention": "2026-11-26",
+   "client_nom": "Le Bistrot Basilic Bis 74",
+   "client_id": "411LY0374",
+   "agence": "Brévane Froid & Cuisine — agence de Vénissieux",
+   "type_intervention": "retour",
+   "materiel": "le groupe froid cuisine",
+   "technicien": "Lucas Maillard",
+   "compte_rendu_technicien": "COMPRESSEUR HERMÉTIQUE REMPLACÉ RÉF COMP-GLA-100, REMISE EN ROUTE, CONTRÔLE OK",
+   "heures_main_oeuvre": 1.0,
+   "montant_deplacement": null,
+   "montant_main_oeuvre": 86.0,
+   "montant_pieces": 1019.48,
+   "detail_lignes": "- Main-d'œuvre (1 h) : 1 × 86,00 € = 86,00 €\n- Pièce COMP-GLA-100 — Compresseur hermétique Glacéo 100 : 1 × 1 019,48 € = 1 019,48 €",
+   "montant_ht": 1105.48,
+   "taux_tva_pct": 20.0,
+   "montant_tva": 221.1,
+   "montant_ttc": 1326.58,
+   "delai_paiement_jours": 30,
+   "date_limite_facturation": "2027-01-07"
+  },
+  "question": null
+ },
+ "statut": "a_valider",
+ "module": {
+  "id": "m3",
+  "code": "M3",
+  "nom": "Tout facturer",
+  "promesse": "Rien de ce qui est fait ne se perd : chaque intervention facturable a sa facture avant six semaines.",
+  "ordre": 3,
+  "lit": [
+   "interventions",
+   "facturation",
+   "pieces_posees",
+   "factures",
+   "clients",
+   "salaries"
+  ],
+  "regle": "Grille tarifaire 2026 et conditions des contrats : déplacement, main-d'œuvre à la demi-heure entamée, pièces au prix catalogue, selon la formule active à la date de la visite. Un rapport non facturé six semaines après l'intervention ne l'est jamais.",
+  "source_regle": "data/documents/grille_tarifaire_2026.md, data/documents/conditions_contrats_2026.md",
+  "types_action": [
+   "facture_a_emettre"
+  ],
+  "type_document": "facture",
+  "niveau_redaction": "masse",
+  "nature_montant": "ponctuel",
+  "entretien": {
+   "qui": "La présidente-directrice générale",
+   "citation": "Je suis sûre qu'on facture tout ce qu'on fait. Les techniciens ont des bons, les bons partent en facturation.",
+   "fichier": "data/entretiens/01_presidente.md"
+  }
+ },
+ "document": {
+  "action_id": "m3:LY26-5799",
+  "type_document": "facture",
+  "destinataire": "Le Bistrot Basilic Bis 74",
+  "objet": "Facture — intervention LY26-5799 du 26 novembre 2026",
+  "corps": "Madame, Monsieur,\n\nVeuillez trouver ci-dessous la facture de notre intervention du 26 novembre 2026 (bon LY26-5799) sur le groupe froid cuisine.\n\n- Main-d'œuvre (1 h) : 1 × 86,00 € = 86,00 €\n- Pièce COMP-GLA-100 — Compresseur hermétique Glacéo 100 : 1 × 1 019,48 € = 1 019,48 €\n\nTotal hors taxes : 1 105,48 €\nTVA (20,0 %) : 221,10 €\nTotal toutes taxes comprises : 1 326,58 €\n\nRèglement à 30 jours.\n\nCordialement,\nBrévane Froid & Cuisine — agence de Vénissieux",
+  "origine": "gabarit",
+  "modele": null,
+  "version_prompt": "m3-v1",
+  "precalcule": false,
+  "redige_le": "2026-12-19T12:44:49.329327Z",
+  "jetons_entree": 0,
+  "jetons_sortie": 0,
+  "duree_ms": 0,
+  "cout_eur": 0.0,
+  "tentatives": 1,
+  "controle": {
+   "conforme": true,
+   "ecarts": [],
+   "verifies": 11
+  }
+ },
+ "preuves": [
+  {
+   "fichier": "data/interventions/interventions_lyon.csv",
+   "ligne": 12888,
+   "table": "interventions",
+   "cle": "LY26-5799",
+   "libelle": "Le bon d'intervention : fait, terminé, facturable",
+   "extrait": {
+    "Bon": "LY26-5799",
+    "Date": "2026-11-26",
+    "Type": "revisite",
+    "Durée (min)": 18,
+    "Technicien": "LMA",
+    "Formule à la date": "HORS CONTRAT",
+    "Compte rendu": "COMPRESSEUR HERMÉTIQUE REMPLACÉ RÉF COMP-GLA-100, REMISE EN ROUTE, CONTRÔLE OK",
+    "Initiales résolues": "LMA → Lucas Maillard (E092)"
+   },
+   "negative": false,
+   "requete": null,
+   "trouvee": true,
+   "ligne_socle": {
+    "intervention_id": "LY26-5799",
+    "site": "lyon",
+    "client_id": "411LY0374",
+    "client_nom": "Le Bistrot Basilic Bis 74",
+    "equipement_id": null,
+    "materiel_texte": "le groupe froid cuisine",
+    "equipement_id_probable": "EQ-288894",
+    "type_equipement": "Groupe de condensation",
+    "type": "revisite",
+    "priorite": "P2",
+    "symptome": "le ventilateur de le groupe froid grince",
+    "technicien_brut": "LMA",
+    "technicien_id": "E092",
+    "technicien_ambigu": true,
+    "technicien_candidats": "['E092', 'E097']",
+    "technicien_resolution": "initiales partagées, départagé par le métier (type de machine)",
+    "date_demande": "2026-11-24 17:00:00",
+    "date_intervention": "2026-11-26",
+    "debut_intervention": null,
+    "duree_min": 18,
+    "duree_brute": 18,
+    "duree_facturable": 18,
+    "trajet_min": null,
+    "statut": "terminee",
+    "resultat": "resolu",
+    "code_panne": null,
+    "compte_rendu": "COMPRESSEUR HERMÉTIQUE REMPLACÉ RÉF COMP-GLA-100, REMISE EN ROUTE, CONTRÔLE OK",
+    "rapport": "papier",
+    "intervention_origine": null,
+    "formule_a_date": "HORS CONTRAT",
+    "contrat_id_a_date": null,
+    "contrat_id_saisi": null,
+    "canal": null,
+    "nb_equipements": null,
+    "date_saisie": null,
+    "src_fichier": "data/interventions/interventions_lyon.csv",
+    "src_ligne": 12888
+   }
+  },
+  {
+   "fichier": "data/interventions/interventions_lyon.csv",
+   "ligne": 12888,
+   "table": "pieces_posees",
+   "cle": "LY26-5799/COMP-GLA-100",
+   "libelle": "Pièce posée, lue dans le texte libre du bon et validée au catalogue",
+   "extrait": {
+    "Référence": "COMP-GLA-100",
+    "Désignation": "Compresseur hermétique Glacéo 100",
+    "Quantité": 1,
+    "Prix de vente HT": 1019.48
+   },
+   "negative": false,
+   "requete": null,
+   "trouvee": true,
+   "ligne_socle": {
+    "intervention_id": "LY26-5799",
+    "ref_piece": "COMP-GLA-100",
+    "quantite": 1,
+    "source": "texte_libre",
+    "origine": null,
+    "prix_vente_ht": 1019.48,
+    "prix_achat_ht": 502.3,
+    "designation": "Compresseur hermétique Glacéo 100",
+    "src_fichier": "data/interventions/interventions_lyon.csv",
+    "src_ligne": 12888
+   }
+  },
+  {
+   "fichier": "data/finance/factures_lyon_ebp.csv",
+   "ligne": null,
+   "table": "factures",
+   "cle": "LY26-5799",
+   "libelle": "Aucune facture ne porte ce bon, ni directement ni par rapprochement client, date et montant",
+   "extrait": {
+    "Bon recherché": "LY26-5799"
+   },
+   "negative": true,
+   "requete": "SELECT count(*) FROM factures WHERE intervention_id = 'LY26-5799'",
+   "trouvee": true,
+   "ligne_socle": {
+    "lignes trouvées": 0
+   }
+  },
+  {
+   "fichier": "data/crm/clients_lyon_ebp.csv",
+   "ligne": 139,
+   "table": "clients",
+   "cle": "411LY0374",
+   "libelle": "Le client",
+   "extrait": {
+    "Client": "Le Bistrot Basilic Bis 74",
+    "Ville": "Lyon 1er"
+   },
+   "negative": false,
+   "requete": null,
+   "trouvee": true,
+   "ligne_socle": {
+    "client_id": "411LY0374",
+    "site": "lyon",
+    "nom": "Le Bistrot Basilic Bis 74",
+    "enseigne": null,
+    "segment": "RESTAURANT",
+    "adresse": "140 rue Sainte-Catherine",
+    "code_postal": "69001",
+    "ville": "Lyon 1er",
+    "siret": "74457664178870",
+    "telephone": "06 39 98 78 20",
+    "email": null,
+    "contact": null,
+    "commercial": "TDU",
+    "actif": true,
+    "groupe_id": "SIRET:74457664178870",
+    "nb_comptes_groupe": 1,
+    "doublon_paris_lyon": false,
+    "date_creation": "2013-03-01",
+    "encours_autorise": 15000.0,
+    "src_fichier": "data/crm/clients_lyon_ebp.csv",
+    "src_ligne": 139
+   }
+  }
+ ],
+ "evenements": []
+}
