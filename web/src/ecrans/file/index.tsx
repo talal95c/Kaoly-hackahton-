@@ -37,6 +37,7 @@ import {
   libelleTypeDocument,
   pluriel,
 } from "../../format";
+import { lireRole, memoriserRole, modulesDuRole, trouverRole } from "../accueil/roles";
 import "./styles.css";
 
 export const ecran: DefinitionEcran = { chemin: "/file", titre: "File d'actions", ordre: 10, navigation: "bureau", icone: "file" };
@@ -347,9 +348,18 @@ export default function File() {
     page: f.page,
     taille: TAILLE,
   };
-  const actions = useActions(filtres);
   const modules = useModules();
   const meta = useMeta();
+  const role = params.has("role") ? trouverRole(params.get("role")) : lireRole();
+  useEffect(() => {
+    if (params.has("role")) memoriserRole(role?.id ?? null);
+  }, [params, role]);
+  const disponibles = modules.data?.map((m) => m.manifeste.id) ?? [];
+  const modulesRole = role?.modules ? modulesDuRole(role, disponibles) : null;
+  // Sans module choisi, un rôle ne voit que ses modules (plusieurs : liste séparée par des virgules, issue 12).
+  if (!filtres.module && modulesRole) filtres.module = modulesRole.length ? modulesRole.join(",") : "aucun";
+  const actions = useActions(filtres);
+  const attente = Boolean(role?.modules) && modules.isPending;
 
   const avec = (cle: string, valeur: string, garderPage = false) => {
     const suite = new URLSearchParams(params);
@@ -383,6 +393,23 @@ export default function File() {
         }
       />
 
+      {role ? (
+        <div className="fb-role">
+          <span>
+            Rôle : <strong>{role.nom}</strong>
+            {modulesRole && modulesRole.length === 0 ? <span className="discret"> · ses modules ne sont pas encore branchés</span> : null}
+          </span>
+          <Link to="/" className="bouton bouton--discret">
+            Changer de rôle
+          </Link>
+          {role.modules ? (
+            <Link to="/file?role=direction" className="bouton bouton--discret">
+              Voir toutes les actions
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="fb-modules" role="group" aria-label="Filtrer par module">
         <button type="button" className={classes("fb-pastille", !f.module && "fb-pastille--active")} aria-pressed={!f.module} onClick={() => changer("module", "")}>
           Tous les modules
@@ -391,7 +418,7 @@ export default function File() {
           ? Array.from({ length: 3 }, (_, i) => <Squelette key={i} largeur={140} hauteur={40} />)
           : modules.isError
             ? <span className="petit fb-ton-alerte">Modules indisponibles.</span>
-            : modules.data.map((m) => (
+            : modules.data.filter((m) => !modulesRole || modulesRole.includes(m.manifeste.id)).map((m) => (
                 <button
                   key={m.manifeste.id}
                   type="button"
@@ -452,7 +479,7 @@ export default function File() {
 
       <div className={classes("fb-corps", choisie && "fb-corps--apercu")}>
         <section className={classes("carte", "fb-liste", actions.isFetching && !actions.isPending && "fb-liste--rafraichit")} aria-label="Actions" aria-busy={actions.isFetching}>
-          {actions.isPending ? (
+          {actions.isPending || attente ? (
             <SqueletteLignes lignes={8} hauteur={64} />
           ) : actions.isError ? (
             <EtatErreur erreur={actions.error} onReessayer={() => void actions.refetch()} />
@@ -463,6 +490,8 @@ export default function File() {
                 texte={f.q ? `Rien pour « ${f.q} ». Essayez un nom de client, un n° de bon ou une machine.` : "Changez de statut, de module ou de site."}
                 action={<Bouton onClick={() => setParams(new URLSearchParams())}>Effacer les filtres</Bouton>}
               />
+            ) : modulesRole && modulesRole.length === 0 ? (
+              <EtatVide titre="Les modules de ce rôle ne sont pas encore branchés" texte="Ses actions apparaîtront ici dès que Radar les calcule." action={<Link to="/file?role=direction" className="bouton">Voir toutes les actions</Link>} />
             ) : (
               <EtatVide titre="Tout est traité" texte="Il ne reste aucune action à valider." />
             )

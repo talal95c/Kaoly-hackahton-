@@ -82,3 +82,5 @@
   .fb-ligne__echeance, .fb-ligne__statut { display: none; }
   .fb-ligne__boutons { left: var(--e-4); }
 }
+.fb-role { display: flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; padding: var(--e-2) var(--e-3); border-radius: var(--rayon-l); background: var(--accent-pale); border: 1px solid var(--accent-ligne); font-size: var(--t-s); }
+.fb-role > span { margin-right: auto; }
