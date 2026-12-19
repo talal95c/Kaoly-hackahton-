@@ -41,8 +41,8 @@ import "./styles.css";
 
 export const ecran: DefinitionEcran = { chemin: "/file", titre: "File d'actions", ordre: 10, navigation: "bureau", icone: "file" };
 
-/** La fiche complète d'une action (écran 2). Tant qu'il n'existe pas, la fiche de secours fait le travail. */
-export const cheminFiche = (id: string) => `/secours/actions/${encodeURIComponent(id)}`;
+/** La fiche complète d'une action (écran 2). */
+export const cheminFiche = (id: string) => `/actions/${encodeURIComponent(id)}`;
 
 const TAILLE = 25;
 const STATUTS: { id: string; libelle: string }[] = [
