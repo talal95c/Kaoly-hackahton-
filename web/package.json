@@ -14,6 +14,7 @@
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@tanstack/react-query": "^5.62.0",
+    "bot-avatars": "^0.2.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
@@ -23,7 +24,8 @@
     "react-dom": "^19.3.1",
     "react-router-dom": "^6.28.0",
     "tailwind-merge": "^3.7.3",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "voice-glow": "^0.5.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

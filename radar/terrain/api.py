@@ -52,6 +52,15 @@ def lire_techniciens(requete: Request) -> list[s.Technicien]:
     return fil.techniciens(_etat(requete).curseur())
 
 
+@routeur.get("/profil/{technicien_id}", response_model=s.ProfilTerrain)
+def lire_profil(requete: Request, technicien_id: str) -> s.ProfilTerrain:
+    e = _etat(requete)
+    profil = fil.profil(e.curseur(), e.journal, technicien_id)
+    if profil is None:
+        raise HTTPException(404, "Profil introuvable.")
+    return profil
+
+
 @routeur.get("/fil", response_model=s.FilTerrain)
 def lire_fil(requete: Request, technicien_id: str, jour: date | None = None) -> s.FilTerrain:
     if jour is not None and not DEBUT_SEMAINE <= jour <= FIN_SEMAINE:

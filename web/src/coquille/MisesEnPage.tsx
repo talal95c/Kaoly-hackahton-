@@ -8,11 +8,12 @@ import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { formatDate } from "../format";
 import { CHEMIN_FILE, ECRANS_BUREAU } from "./decouverte";
 import { useRelance } from "./relance";
+import { NavigationRadar } from "../radar/NavigationRadar";
 import "./coquille.css";
 
 function Marque({ sousTitre }: { sousTitre: string }) {
   return (
-    <Link to="/" className="marque" aria-label="Radar, accueil">
+    <Link to="/radar" className="marque" aria-label="Radar, accueil">
       <span className="marque__logo" aria-hidden>
         <Icone nom="radar" taille={20} />
       </span>
@@ -83,10 +84,7 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
             <Bouton variante="principal" icone="relancer" chargement={actif} onClick={actif ? relance.ouvrir : relance.lancer} className="coquille__relancer">
               <span className="coquille__relancer-texte">{actif ? "Radar tourne…" : "Relancer Radar"}</span>
             </Bouton>
-            <Link to="/terrain" className="bouton bouton--discret coquille__terrain" title="Version technicien">
-              <Icone nom="terrain" taille={16} />
-              <span className="coquille__relancer-texte">Technicien</span>
-            </Link>
+            <Link to="/radar" className="bouton bouton--discret">Mon espace</Link>
           </div>
         </div>
       </header>
@@ -99,13 +97,8 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
 
 export function MiseEnPageTerrain({ children }: { children: ReactNode }) {
   return (
-    <div className="terrain-coquille">
-      <header className="terrain-coquille__entete">
-        <Marque sousTitre="Technicien" />
-        <Link to={CHEMIN_FILE} className="terrain-coquille__bureau">
-          Bureau
-        </Link>
-      </header>
+    <div className="radar-cadre terrain-coquille" data-theme="dark">
+      <NavigationRadar terrain />
       <main id="contenu" className="terrain-coquille__contenu">
         {children}
       </main>

@@ -360,7 +360,7 @@ export default function Landing() {
                 if (c.href) window.location.href = c.href;
               }}
             />
-            <Bouton href={APP}>Open Radar</Bouton>
+            <Bouton href="/radar">Open Radar</Bouton>
           </div>
         </div>
         <Lecture />
@@ -757,7 +757,7 @@ export default function Landing() {
             <div>
               <TitreMots lignes={["Open today's", "queue."]} />
               <div className="l-rang">
-                <Bouton href={APP}>Open Radar</Bouton>
+                <Bouton href="/radar">Open Radar</Bouton>
                 <Bouton href="/terrain" variante="sombre">
                   Technician view
                 </Bouton>

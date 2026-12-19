@@ -177,6 +177,14 @@ class Architecture(BaseModel):
     construction: list[LigneConstruction]
 
 
+class JourTerrain(BaseModel):
+    date: date
+    astreinte: bool
+    planifiees: int
+    en_cours: int
+    en_attente: int
+
+
 class Technicien(BaseModel):
     id: str
     prenom: str
@@ -184,6 +192,7 @@ class Technicien(BaseModel):
     site: Site
     metier: str | None
     interventions_semaine: int
+    planning: list[JourTerrain]
 
 
 class Signal(BaseModel):
@@ -204,6 +213,7 @@ class PieceAEmporter(BaseModel):
 
 
 class GesteFait(BaseModel):
+    note: str | None = None
     type: str
     libelle: str
     horodatage: datetime
@@ -228,6 +238,28 @@ class CarteIntervention(BaseModel):
     signaux: list[Signal]
     pieces_a_emporter: list[PieceAEmporter]
     gestes: list[GesteFait]
+
+
+class VisiteArchivee(BaseModel):
+    intervention_id: str
+    date_intervention: date | None
+    client_nom: str | None
+    type: str
+    statut: str
+    resultat: str | None
+    symptome: str | None
+    machine: str | None
+    equipement_id: str | None
+    duree_min: int | None
+    compte_rendu: str | None
+    rapport: str | None
+    attribution: str | None
+
+
+class ProfilTerrain(BaseModel):
+    technicien: Technicien
+    semaine: list[CarteIntervention]
+    historique: list[VisiteArchivee]
 
 
 class FilTerrain(BaseModel):

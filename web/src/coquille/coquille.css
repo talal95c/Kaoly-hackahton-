@@ -264,36 +264,3 @@
   color: var(--alerte);
   font-size: var(--t-s);
 }
-
-/* ---------- Coquille terrain (téléphone) ---------- */
-.terrain-coquille {
-  min-height: 100vh;
-  background: var(--fond);
-  font-size: 1.0625rem;
-}
-.terrain-coquille__entete {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-3);
-  padding: 0 var(--e-4);
-  min-height: 56px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--ligne);
-}
-.terrain-coquille__bureau {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 var(--e-3);
-  color: var(--encre-2);
-  font-size: var(--t-s);
-}
-.terrain-coquille__contenu {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: var(--e-4) var(--e-3) var(--e-7);
-}

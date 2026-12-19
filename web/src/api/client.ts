@@ -15,6 +15,7 @@ import type {
   ModuleEtat,
   PageActions,
   PhotoTest,
+  ProfilTerrain,
   PieceCatalogue,
   ReponseConfirmationPlaque,
   ReponseGeste,
@@ -54,7 +55,7 @@ function detailLisible(corps: unknown): string | undefined {
   return undefined;
 }
 
-async function requete<T>(chemin: string, init?: RequestInit): Promise<T> {
+export async function requete<T>(chemin: string, init?: RequestInit): Promise<T> {
   let reponse: Response;
   try {
     reponse = await fetch(`/api${chemin}`, {
@@ -110,6 +111,7 @@ export const api = {
   executions: () => requete<Execution[]>("/executions"),
   relancer: () => requete<ReponseRelance>("/executions", { method: "POST" }),
   urlFlux: (executionId: string) => `/api/executions/flux${chaineRequete({ execution_id: executionId })}`,
+  profil: (id: string) => requete<ProfilTerrain>(`/terrain/profil/${encodeURIComponent(id)}`),
   techniciens: () => requete<Technicien[]>("/terrain/techniciens"),
   fil: (technicienId: string, jour?: string) =>
     requete<FilTerrain>(`/terrain/fil${chaineRequete({ technicien_id: technicienId, jour })}`),

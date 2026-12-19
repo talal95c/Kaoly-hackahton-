@@ -1,11 +1,12 @@
 // Écran 2 du bureau : la fiche complète d'une action (preuves relues, calcul, document, historique).
 // Repris de la fiche de secours (ecrans/fiche-brute), dont il partage les styles, avec les liens vers la file du bureau.
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ErreurApi, messageErreur } from "../../api/client";
 import { useAction, useDecision, useMeta, useModifierDocument } from "../../api/hooks";
 import type { ActionDetail, DocumentAction, PreuveRelue, Statut, VerbeAction } from "../../api/modeles";
 import type { DefinitionEcran } from "../../coquille/ecran";
+import { memoriserDocument } from "../../radar/documents";
 import { Bouton, Carte, Champ, CodeModule, DateFr, EtatErreur, EtatVide, Etiquette, EtiquetteStatut, Icone, Montant, SqueletteLignes, Tableau, ZoneTexte, useToast } from "../../design";
 import {
   formatCout,
@@ -172,6 +173,7 @@ function CarteDocument({ detail, decider, enCours, erreurRedaction }: { detail: 
 
   return (
     <Carte
+      id="document"
       className="carte-document"
       titre={
         <div className="pile" style={{ gap: 2 }}>
@@ -288,6 +290,16 @@ function UsageDocument({ doc }: { doc: DocumentAction }) {
 
 function Fiche({ detail }: { detail: ActionDetail }) {
   const { action: a, module: m, statut } = detail;
+  const { hash, key } = useLocation();
+  const objet = detail.document?.objet;
+  useEffect(() => {
+    if (objet) memoriserDocument({ id: a.id, titre: objet, client: a.client_nom });
+  }, [a.id, a.client_nom, key, objet]);
+  useEffect(() => {
+    if (hash !== "#document") return;
+    const frame = requestAnimationFrame(() => document.getElementById("document")?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash, key]);
   const meta = useMeta();
   const { decider, enCours, erreurRedaction } = useDecider(a.id);
   const jours = joursAvant(a.echeance, meta.data?.date_reference);

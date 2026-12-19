@@ -24,6 +24,7 @@ export const useAction = (id: string) => useQuery({ queryKey: cles.action(id), q
 export const useBoiteEnvoi = () => useQuery({ queryKey: cles.boiteEnvoi, queryFn: api.boiteEnvoi });
 export const useArchitecture = () => useQuery({ queryKey: cles.architecture, queryFn: api.architecture });
 export const useTechniciens = () => useQuery({ queryKey: cles.techniciens, queryFn: api.techniciens });
+export const useProfil = (id: string) => useQuery({ queryKey: ["terrain", "profil", id], queryFn: () => api.profil(id) });
 export const useFil = (technicienId: string | null, jour?: string) =>
   useQuery({
     queryKey: cles.fil(technicienId ?? "", jour),
@@ -39,6 +40,7 @@ export const usePhotosTest = (actif: boolean) =>
 /** Après une décision, tout ce qui en dépend est relu : file, modules, boîte d'envoi. */
 export function rafraichirApresDecision(client: QueryClient, detail?: ActionDetail) {
   if (detail) client.setQueryData(cles.action(detail.action.id), detail);
+  void client.invalidateQueries({ queryKey: ["espace"] });
   void client.invalidateQueries({ queryKey: ["actions"] });
   void client.invalidateQueries({ queryKey: cles.modules });
   void client.invalidateQueries({ queryKey: cles.boiteEnvoi });
@@ -64,6 +66,8 @@ export function useModifierDocument(id: string) {
 /** Un geste de terrain écrit dans le journal : le fil et la file du bureau sont relus. */
 function rafraichirApresGeste(client: QueryClient) {
   void client.invalidateQueries({ queryKey: ["terrain", "fil"] });
+  void client.invalidateQueries({ queryKey: ["terrain", "profil"] });
+  void client.invalidateQueries({ queryKey: ["espace"] });
   void client.invalidateQueries({ queryKey: ["actions"] });
   void client.invalidateQueries({ queryKey: cles.modules });
 }

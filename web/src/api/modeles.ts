@@ -25,6 +25,7 @@ export type UsageModele = S["UsageModele"];
 export type UsageIA = S["UsageIA"];
 export type LigneConstruction = S["LigneConstruction"];
 export type Architecture = S["Architecture"];
+export type ProfilTerrain = S["ProfilTerrain"];
 export type Technicien = S["Technicien"];
 export type Signal = S["Signal"];
 export type PieceAEmporter = S["PieceAEmporter"];

@@ -636,6 +636,48 @@
     }
    }
   },
+  "/api/terrain/profil/{technicien_id}": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Lire Profil",
+    "operationId": "lire_profil_api_terrain_profil__technicien_id__get",
+    "parameters": [
+     {
+      "name": "technicien_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Technicien Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfilTerrain"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/terrain/fil": {
    "get": {
     "tags": [
@@ -1044,6 +1086,191 @@
         "schema": {}
        },
        "audio/wav": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/activite": {
+   "get": {
+    "summary": "Activite",
+    "operationId": "activite_api_activite_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Site"
+      }
+     },
+     {
+      "name": "statut",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Statut"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/espace": {
+   "get": {
+    "summary": "Espace",
+    "operationId": "espace_api_espace_get",
+    "parameters": [
+     {
+      "name": "profil",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "E005",
+        "E022",
+        "E004",
+        "E001"
+       ],
+       "type": "string",
+       "default": "E005",
+       "title": "Profil"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/espace/conversation": {
+   "post": {
+    "summary": "Conversation",
+    "operationId": "conversation_api_espace_conversation_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Question"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/espace/messages": {
+   "post": {
+    "summary": "Deposer",
+    "operationId": "deposer_api_espace_messages_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageEquipe"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
       }
      },
      "422": {
@@ -2353,6 +2580,17 @@
    },
    "GesteFait": {
     "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
      "type": {
       "type": "string",
       "title": "Type"
@@ -2482,6 +2720,40 @@
     ],
     "title": "Indicateur",
     "description": "Un chiffre mesuré par le module sur le socle, affiché en tête d'écran."
+   },
+   "JourTerrain": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "astreinte": {
+      "type": "boolean",
+      "title": "Astreinte"
+     },
+     "planifiees": {
+      "type": "integer",
+      "title": "Planifiees"
+     },
+     "en_cours": {
+      "type": "integer",
+      "title": "En Cours"
+     },
+     "en_attente": {
+      "type": "integer",
+      "title": "En Attente"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "astreinte",
+     "planifiees",
+     "en_cours",
+     "en_attente"
+    ],
+    "title": "JourTerrain"
    },
    "LecturePlaque": {
     "properties": {
@@ -2861,6 +3133,38 @@
     ],
     "title": "ManifesteModule",
     "description": "La carte d'identité d'un module. Le registre découvre les dossiers qui en exportent un."
+   },
+   "MessageEquipe": {
+    "properties": {
+     "profil": {
+      "type": "string",
+      "enum": [
+       "E005",
+       "E022",
+       "E004",
+       "E001"
+      ],
+      "title": "Profil",
+      "default": "E005"
+     },
+     "destinataire": {
+      "type": "string",
+      "maxLength": 8,
+      "title": "Destinataire"
+     },
+     "texte": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Texte"
+     }
+    },
+    "type": "object",
+    "required": [
+     "destinataire",
+     "texte"
+    ],
+    "title": "MessageEquipe"
    },
    "Meta": {
     "properties": {
@@ -3378,6 +3682,97 @@
     "title": "PreuveRelue",
     "description": "Une preuve relue en direct dans le socle au moment de l'affichage."
    },
+   "ProfilTerrain": {
+    "properties": {
+     "technicien": {
+      "$ref": "#/components/schemas/Technicien"
+     },
+     "semaine": {
+      "items": {
+       "$ref": "#/components/schemas/CarteIntervention"
+      },
+      "type": "array",
+      "title": "Semaine"
+     },
+     "historique": {
+      "items": {
+       "$ref": "#/components/schemas/VisiteArchivee"
+      },
+      "type": "array",
+      "title": "Historique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "technicien",
+     "semaine",
+     "historique"
+    ],
+    "title": "ProfilTerrain"
+   },
+   "Question": {
+    "properties": {
+     "profil": {
+      "type": "string",
+      "enum": [
+       "E005",
+       "E022",
+       "E004",
+       "E001"
+      ],
+      "title": "Profil",
+      "default": "E005"
+     },
+     "module": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "m7",
+         "m1",
+         "m3",
+         "m5"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Module"
+     },
+     "dossier": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 180
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dossier"
+     },
+     "question": {
+      "type": "string",
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Question"
+     },
+     "historique": {
+      "items": {
+       "$ref": "#/components/schemas/Tour"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "title": "Historique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question"
+    ],
+    "title": "Question"
+   },
    "ReponseConfirmationPlaque": {
     "properties": {
      "signaux": {
@@ -3550,6 +3945,13 @@
      "interventions_semaine": {
       "type": "integer",
       "title": "Interventions Semaine"
+     },
+     "planning": {
+      "items": {
+       "$ref": "#/components/schemas/JourTerrain"
+      },
+      "type": "array",
+      "title": "Planning"
      }
     },
     "type": "object",
@@ -3559,7 +3961,8 @@
      "nom",
      "site",
      "metier",
-     "interventions_semaine"
+     "interventions_semaine",
+     "planning"
     ],
     "title": "Technicien"
    },
@@ -3637,6 +4040,30 @@
     ],
     "title": "Totaux",
     "description": "Les montants de la file, sur le filtre courant. Le résultat (ponctuel, récurrent) et la trésorerie (M7)\nsont des natures différentes : à ne pas additionner."
+   },
+   "Tour": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "user",
+       "assistant"
+      ],
+      "title": "Role"
+     },
+     "texte": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Texte"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "texte"
+    ],
+    "title": "Tour"
    },
    "TraceExecution": {
     "properties": {
@@ -3872,6 +4299,150 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VisiteArchivee": {
+    "properties": {
+     "intervention_id": {
+      "type": "string",
+      "title": "Intervention Id"
+     },
+     "date_intervention": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Intervention"
+     },
+     "client_nom": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Nom"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "resultat": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resultat"
+     },
+     "symptome": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Symptome"
+     },
+     "machine": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Machine"
+     },
+     "equipement_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Equipement Id"
+     },
+     "duree_min": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duree Min"
+     },
+     "compte_rendu": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Compte Rendu"
+     },
+     "rapport": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rapport"
+     },
+     "attribution": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attribution"
+     }
+    },
+    "type": "object",
+    "required": [
+     "intervention_id",
+     "date_intervention",
+     "client_nom",
+     "type",
+     "statut",
+     "resultat",
+     "symptome",
+     "machine",
+     "equipement_id",
+     "duree_min",
+     "compte_rendu",
+     "rapport",
+     "attribution"
+    ],
+    "title": "VisiteArchivee"
    }
   }
  }

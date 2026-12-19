@@ -15,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 
 from radar import config
 from radar.api import schemas as s
+from radar.api.activite import routeur as activite
+from radar.api.espace import routeur as espace
 from radar.api.etat import Etat
 from radar.contrats import Action, Document, Execution
 from radar.redaction import RedactionEchouee, appels_du_jour, document_gabarit, rediger, routeur
@@ -522,6 +524,9 @@ for _paquet in ("terrain", "carte", "veille", "fiches"):
     except ModuleNotFoundError:
         pass
 
+
+app.include_router(activite)
+app.include_router(espace)
 
 # ---------------------------------------------------------------- front compilé (même origine)
 if config.DOSSIER_WEB.exists():

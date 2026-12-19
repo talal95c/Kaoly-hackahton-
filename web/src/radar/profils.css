@@ -1,0 +1,7 @@
+.choix-profil {position:relative;display:flex;align-items:center;gap:9px;color:#eff4ff;font:500 13px/1.4 "Geist Variable",sans-serif;border-radius:12px;padding:8px;cursor:pointer}
+.choix-profil:hover,.choix-profil:focus-within {background:#ffffff12;box-shadow:0 0 0 1px #ffffff28}
+.choix-profil small {display:block;color:#a6b5ce;font-size:11px}
+.choix-profil b {color:#b4c6df;margin-left:auto}
+.choix-profil select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.choix-profil .avatar {--s:32px;background:#233758;color:#c6dfff}
+@media(max-width:700px){.choix-profil span:not(.avatar){display:none}.choix-profil{gap:4px}}

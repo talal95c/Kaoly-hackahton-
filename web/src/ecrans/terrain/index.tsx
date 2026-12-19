@@ -1,22 +1,26 @@
-import { useMemo, useState } from "react";
+import { terrain as individuel } from "../../radar/Profils";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { messageErreur } from "../../api/client";
-import { useFil, useGeste, useTechniciens } from "../../api/hooks";
+import { useProfil, useGeste } from "../../api/hooks";
 import type { ActionResume, CarteIntervention, Geste, Technicien } from "../../api/modeles";
 import type { DefinitionEcran } from "../../coquille/ecran";
 import { Bouton, Icone, Montant, Squelette, classes } from "../../design";
-import { formatHeure, formatJour, formatJourCourt, formatNombre, formatPourcent, libelleSite, pluriel, texteHumain } from "../../format";
+import { formatHeure, formatJour, formatJourCourt, formatNombre, formatPourcent, pluriel } from "../../format";
 import { FeuilleDictee } from "./Dictee";
 import { FeuillePlaque } from "./Plaque";
 import { MessageErreur, useEcouter } from "./outils";
 import { ListeSignaux } from "./signaux";
+import { Equipe, Identite, total, useFiltresEquipe } from "./Equipe";
+import { Badge } from "@/components/fabricui/badge";
+import { Button } from "@/components/fabricui/button";
+import { Segmented } from "@/components/fabricui/tabs";
+import { Archives, rapportsRecents, typeVisite } from "./Archives";
 import "./styles.css";
 
 export const ecran: DefinitionEcran = { chemin: "/terrain", titre: "Version technicien", ordre: 100, navigation: "terrain", icone: "terrain" };
 
 const CLE_TECHNICIEN = "radar.technicien";
-const normaliser = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
 function lireTechnicien(): string | null {
   try {
     return window.localStorage.getItem(CLE_TECHNICIEN);
@@ -31,64 +35,6 @@ function ecrireTechnicien(id: string | null) {
   } catch {
     /* stockage indisponible (navigation privée) : le choix vaut pour la session */
   }
-}
-
-/* ---------- Choix du technicien ---------- */
-function ChoixTechnicien({ onChoisir }: { onChoisir: (t: Technicien) => void }) {
-  const techniciens = useTechniciens();
-  const [recherche, setRecherche] = useState("");
-  const liste = useMemo(() => {
-    const q = normaliser(recherche.trim());
-    const tous = [...(techniciens.data ?? [])].sort((a, b) => a.site.localeCompare(b.site) || a.prenom.localeCompare(b.prenom));
-    return q ? tous.filter((t) => normaliser(`${t.prenom} ${t.nom} ${t.site} ${t.metier ?? ""}`).includes(q)) : tous;
-  }, [techniciens.data, recherche]);
-
-  return (
-    <div className="pile terrain">
-      <div>
-        <h1 className="terrain__titre">Qui êtes-vous ?</h1>
-        <p className="discret">Touchez votre nom : Radar prépare vos interventions. Le choix reste sur ce téléphone.</p>
-      </div>
-      <label className="champ-terrain">
-        <span className="visuellement-cache">Chercher un technicien</span>
-        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Chercher par prénom, nom ou agence" />
-      </label>
-      {techniciens.isPending ? (
-        <div className="pile" style={{ gap: 8 }}>
-          {Array.from({ length: 6 }, (_, i) => (
-            <Squelette key={i} hauteur={64} />
-          ))}
-        </div>
-      ) : techniciens.isError ? (
-        <MessageErreur erreur={techniciens.error} onReessayer={() => void techniciens.refetch()} />
-      ) : liste.length === 0 ? (
-        <p className="discret">{recherche ? `Personne ne correspond à « ${recherche} ».` : "Aucun technicien n'est enregistré."}</p>
-      ) : (
-        <ul className="techniciens">
-          {liste.map((t) => (
-            <li key={t.id}>
-              <button type="button" className="technicien" onClick={() => onChoisir(t)}>
-                <span className="technicien__initiales" aria-hidden>
-                  {t.prenom.charAt(0)}
-                  {t.nom.charAt(0)}
-                </span>
-                <span className="technicien__textes">
-                  <strong>
-                    {t.prenom} {t.nom}
-                  </strong>
-                  <span className="petit discret">
-                    {libelleSite(t.site)}
-                    {t.metier ? ` · ${texteHumain(t.metier)}` : ""} · {pluriel(t.interventions_semaine, "intervention")} cette semaine
-                  </span>
-                </span>
-                <Icone nom="fleche" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
 }
 
 /* ---------- Carte d'intervention ---------- */
@@ -124,18 +70,10 @@ function Carte({ carte, technicienId }: { carte: CarteIntervention; technicienId
     );
   };
   const adresse = [carte.adresse, carte.ville].filter(Boolean).join(", ");
-  const urgent = carte.priorite && /urgent|haute|1/i.test(carte.priorite);
 
   return (
     <article className="intervention">
       <header className="intervention__tete">
-        <div className="intervention__creneau">
-          <Icone nom="horloge" taille={16} />
-          <span className="num">{carte.creneau ?? "Horaire à confirmer"}</span>
-          <span className="intervention__type">{texteHumain(carte.type)}</span>
-          {carte.priorite ? <span className={classes("intervention__priorite", urgent && "intervention__priorite--urgente")}>{texteHumain(carte.priorite)}</span> : null}
-        </div>
-        <h2 className="intervention__client">{carte.client_nom}</h2>
         {adresse ? (
           <a className="intervention__adresse" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`} target="_blank" rel="noreferrer">
             <Icone nom="lieu" taille={18} />
@@ -219,7 +157,7 @@ function Carte({ carte, technicienId }: { carte: CarteIntervention; technicienId
             {carte.gestes.map((g, i) => (
               <li key={`${g.horodatage}-${i}`}>
                 <Icone nom="coche" taille={16} />
-                <span>{g.libelle}</span>
+                <span>{g.libelle}{g.note && <small className="bloc">{g.note}</small>}</span>
                 <span className="discret petit num pousse">{formatHeure(g.horodatage)}</span>
               </li>
             ))}
@@ -233,88 +171,102 @@ function Carte({ carte, technicienId }: { carte: CarteIntervention; technicienId
   );
 }
 
-/* ---------- Fil du jour ---------- */
+function Mission({ carte, id, ouverte }: { carte: CarteIntervention; id: string; ouverte: boolean }) {
+  const [detail, afficher] = useState(ouverte);
+  const attente = carte.statut === "en_attente_piece";
+  const enCours = carte.statut === "en_cours";
+  return <article className="mission">
+    <button className="mission-titre" aria-expanded={detail} onClick={() => afficher(!detail)}>
+      <span className="ligne-profil">
+        <time>{formatJour(carte.jour)} · {carte.creneau ?? "Horaire à confirmer"}</time>
+        {carte.priorite && <Badge variant={carte.priorite === "P1" ? "danger" : "outline"}>{carte.priorite === "P1" ? "Urgent" : carte.priorite}</Badge>}
+        <Badge dot variant={enCours ? "success" : "default"} className={attente ? "piece-terrain" : ""}>
+          {attente ? "Pièce attendue" : enCours ? "En cours" : "Planifiée"}
+        </Badge>
+      </span>
+      <strong>{carte.client_nom}</strong>
+      <span>{[typeVisite(carte.type), carte.machine_libelle, carte.ville].filter(Boolean).join(" · ")}</span>
+      {attente && carte.piece_attendue && <span>En attente de la pièce {carte.piece_attendue}</span>}
+      <span className="ouvrir-mission">
+        {detail ? "Réduire" : "Voir l’intervention"} <Icone nom="fleche" taille={16}/>
+        {carte.gestes.length > 0 && <small>{pluriel(carte.gestes.length, "action enregistrée", "actions enregistrées")}</small>}
+      </span>
+    </button>
+    {detail && <Carte carte={carte} technicienId={id}/>}
+  </article>;
+}
+
 function Fil({ technicienId, onChanger }: { technicienId: string; onChanger: () => void }) {
   const [params, setParams] = useSearchParams();
-  const jourChoisi = params.get("jour") ?? undefined;
-  const fil = useFil(technicienId, jourChoisi);
-  const f = fil.data;
-
-  if (fil.isPending)
-    return (
-      <div className="pile terrain">
-        <Squelette hauteur={40} largeur="70%" />
-        <Squelette hauteur={48} />
-        <Squelette hauteur={320} />
-      </div>
-    );
-  if (fil.isError)
-    return (
-      <div className="pile terrain">
-        <MessageErreur erreur={fil.error} onReessayer={() => void fil.refetch()} />
-        <Bouton grand plein variante="discret" onClick={onChanger}>
-          Choisir un autre technicien
-        </Bouton>
-      </div>
-    );
-  if (!f) return null;
-
-  return (
-    <div className="pile terrain">
-      <div className="terrain__bonjour">
-        <div>
-          <h1 className="terrain__titre">Bonjour {f.technicien.prenom}</h1>
-          <p className="discret">
-            {formatJour(f.jour)} · {f.cartes.length === 0 ? "aucune intervention" : pluriel(f.cartes.length, "intervention")}
-          </p>
-        </div>
-        <button type="button" className="terrain__changer" onClick={onChanger}>
-          Changer
-        </button>
-      </div>
-
-      {f.jours.length > 1 ? (
-        <nav className="jours" aria-label="Choisir le jour">
-          {f.jours.map((j) => (
-            <button
-              key={j}
-              type="button"
-              className={classes("jour", j === f.jour && "jour--actif")}
-              aria-pressed={j === f.jour}
-              onClick={() => {
-                const suite = new URLSearchParams(params);
-                suite.set("jour", j);
-                setParams(suite, { replace: true });
-              }}
-            >
-              {formatJourCourt(j)}
-            </button>
-          ))}
-        </nav>
-      ) : null}
-
-      <div className={classes("pile", fil.isFetching && "terrain__rafraichit")} style={{ gap: 16 }} aria-busy={fil.isFetching}>
-        {f.cartes.length === 0 ? (
-          <div className="message-terrain">
-            <Icone nom="radar" taille={22} />
-            <span>Pas d'intervention prévue ce jour-là. Choisissez un autre jour.</span>
+  const [vue, changerVue] = useState("semaine");
+  const jour = params.get("jour");
+  const profil = useProfil(technicienId);
+  const f = profil.data;
+  if (profil.isPending) return <Squelette hauteur={320}/>;
+  if (!f) return <div className="pile terrain">
+    <MessageErreur erreur={profil.error} onReessayer={() => void profil.refetch()} />
+    {!individuel && <Button onClick={onChanger}>Retour à l’équipe</Button>}
+  </div>;
+  const t = f.technicien;
+  const rapports = f.historique.filter(v => v.compte_rendu).length + rapportsRecents(f).length;
+  const missions = f.semaine.filter(c => !jour || c.jour === jour);
+  const selectionner = (date?: string) => {
+    const suite = new URLSearchParams(params);
+    if (date) suite.set("jour", date);
+    else suite.delete("jour");
+    setParams(suite, { replace: true });
+    changerVue("semaine");
+  };
+  return <div className="terrain profil-terrain">
+    {!individuel && <Button variant="ghost" className="retour-equipe" onClick={onChanger}>← Équipe terrain</Button>}
+    <div className="profil-grille">
+      <aside className="fiche-terrain">
+        <h1><Identite t={t} grand /></h1>
+        <p>Du {formatJourCourt(t.planning[0].date)} au {formatJour(t.planning[t.planning.length-1].date)} {t.planning[0].date.slice(0,4)}</p>
+        <dl>
+          <div><dt>Interventions passées</dt><dd>{formatNombre(f.historique.length)}</dd></div>
+          <div><dt>Comptes rendus</dt><dd>{formatNombre(rapports)}</dd></div>
+          <div><dt>À faire cette semaine</dt><dd>{f.semaine.length}</dd></div>
+        </dl>
+        {t.planning.filter(j => j.astreinte).map(j => <Badge key={j.date}>Astreinte · {formatJour(j.date)}</Badge>)}
+      </aside>
+      <section className="profil-contenu">
+        <Segmented aria-label="Activité du technicien" value={vue} onValueChange={changerVue} options={[
+          {value:"semaine",label:"À faire"}, {value:"historique",label:"Historique"}, {value:"rapports",label:"Comptes rendus"},
+        ]}/>
+        {vue === "semaine" ? <>
+          <div className="ligne-profil">
+            <h2>{jour ? formatJour(jour) : "Planning de la semaine"}</h2>
+            <span className="info-profil">{pluriel(missions.length,"intervention")}</span>
           </div>
-        ) : (
-          f.cartes.map((c) => <Carte key={c.planif_id} carte={c} technicienId={f.technicien.id} />)
-        )}
-      </div>
-      <p className="petit discret centre">
-        {formatNombre(f.cartes.reduce((n, c) => n + c.signaux.length, 0))} signaux de Radar sur la journée · chaque geste part au bureau
-      </p>
+          <nav className="jours" aria-label="Choisir le jour">
+            <button className="jour" aria-pressed={!jour} onClick={()=>selectionner()}>Tout<b>{f.semaine.length}</b></button>
+            {t.planning.map(j => <button key={j.date} className="jour" aria-pressed={jour===j.date} onClick={()=>selectionner(j.date)}>
+              {formatJourCourt(j.date)}<b>{total(j)}</b>
+            </button>)}
+          </nav>
+          {missions.length === 0 && <p className="message-terrain">{jour ? "Aucune intervention ce jour-là." : "Aucune intervention attribuée cette semaine."}</p>}
+          {missions.map(c => <Mission key={c.planif_id + (jour ?? "")} carte={c} id={t.id} ouverte={!!jour && missions.length===1}/>)}
+        </> : <Archives key={vue} profil={f} rapport={vue==="rapports"}/>}
+      </section>
     </div>
-  );
+  </div>;
 }
 
 export default function Terrain() {
-  const [technicienId, setTechnicienId] = useState<string | null>(() => lireTechnicien());
-  const choisir = (t: Technicien | null) => {
-    ecrireTechnicien(t?.id ?? null);
-    setTechnicienId(t?.id ?? null);
+  const [params, setParams] = useSearchParams();
+  const choix = useFiltresEquipe();
+  const [memorise, memoriser] = useState(lireTechnicien);
+  const id = individuel ? "E085" : params.get("profil") ?? (params.has("equipe") ? null : memorise);
+  const ouvrir = (t: Technicien, jour?: string) => {
+    ecrireTechnicien(t.id);
+    setParams({ profil: t.id, ...(jour ? { jour } : {}) });
+    window.scrollTo(0, 0);
   };
-  return technicienId ? <Fil technicienId={technicienId} onChanger={() => choisir(null)} /> : <ChoixTechnicien onChoisir={choisir} />;
+  return id ? <Fil key={id} technicienId={id} onChanger={() => {
+    ecrireTechnicien(null);
+    memoriser(null);
+    setParams({ equipe: "1" });
+    window.scrollTo(0, 0);
+  }} /> : <Equipe choix={choix} ouvrir={ouvrir} />;
 }

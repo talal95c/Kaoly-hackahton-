@@ -76,6 +76,7 @@ def gestes_par_carte(journal: Journal) -> dict[str, list[s.GesteFait]]:
                     type=d.get("type", "?"),
                     libelle=d.get("libelle") or LIBELLES_GESTES.get(d.get("type"), d.get("type", "")),
                     horodatage=ev.horodatage,
+                    note=d.get("note") if d.get("type") in ("compte_rendu", "piece_posee") else None,
                     action_id=d.get("action_id"),
                 )
             )
@@ -94,17 +95,38 @@ def fiches_completees(journal: Journal) -> dict[str, dict]:
 
 # ---------------------------------------------------------------- socle
 def techniciens(cur) -> list[s.Technicien]:
+    # Inclure les collègues sans mission et les interventions hors planning RH.
     rows = lignes(
         cur,
-        """SELECT s.matricule, s.prenom, s.nom, s.site, s.poste, count(*) AS n
-           FROM planifiees p JOIN salaries s ON s.matricule = p.technicien
+        """WITH jours AS (SELECT DISTINCT date_prevue AS jour FROM planifiees),
+           equipe AS (
+               SELECT matricule FROM planning JOIN jours ON planning.date = jours.jour
+               UNION SELECT technicien FROM planifiees
+           )
+           SELECT s.matricule, s.prenom, s.nom, s.site, s.poste, j.jour,
+                  coalesce(pl.astreinte = 'oui', false) AS astreinte,
+                  count(*) FILTER (p.statut = 'planifiee') AS planifiees,
+                  count(*) FILTER (p.statut = 'en_cours') AS en_cours,
+                  count(*) FILTER (p.statut = 'en_attente_piece') AS en_attente
+           FROM equipe JOIN salaries s USING (matricule) CROSS JOIN jours j
+           LEFT JOIN planning pl ON pl.matricule = s.matricule AND pl.date = j.jour
+           LEFT JOIN planifiees p ON p.technicien = s.matricule AND p.date_prevue = j.jour
            WHERE lower(s.poste) LIKE '%technicien%'
-           GROUP BY ALL ORDER BY s.prenom, s.nom""",
+           GROUP BY ALL ORDER BY s.prenom, s.nom, s.matricule, j.jour""",
     )
-    return [
-        s.Technicien(id=r["matricule"], prenom=r["prenom"], nom=r["nom"], site=regles.site_agence(r["site"]), metier=r["poste"], interventions_semaine=r["n"])
-        for r in rows
-    ]
+    equipe: dict[str, s.Technicien] = {}
+    for r in rows:
+        ident = r["matricule"]
+        if ident not in equipe:
+            equipe[ident] = s.Technicien(
+                id=ident, prenom=r["prenom"], nom=r["nom"], site=regles.site_agence(r["site"]),
+                metier=r["poste"], interventions_semaine=0, planning=[],
+            )
+        jour = s.JourTerrain(date=r["jour"], astreinte=r["astreinte"], planifiees=r["planifiees"],
+                             en_cours=r["en_cours"], en_attente=r["en_attente"])
+        equipe[ident].planning.append(jour)
+        equipe[ident].interventions_semaine += jour.planifiees + jour.en_cours + jour.en_attente
+    return list(equipe.values())
 
 
 def technicien(cur, technicien_id: str) -> s.Technicien | None:
@@ -453,3 +475,22 @@ def fil(cur, journal: Journal, technicien_id: str, jour: date | None) -> s.FilTe
     jours = jours_du_technicien(cur, technicien_id)
     choisi = jour or (jours[0] if jours else config.date_reference())
     return s.FilTerrain(technicien=t, jour=choisi, jours=jours, cartes=cartes(cur, journal, technicien_id, choisi))
+
+
+def profil(cur, journal: Journal, technicien_id: str) -> s.ProfilTerrain | None:
+    t = technicien(cur, technicien_id)
+    if t is None:
+        return None
+    # Le socle laisse technicien_id vide quand les initiales ne suffisent pas.
+    visites = lignes(
+        cur,
+        """SELECT intervention_id, date_intervention, client_nom, type, statut, resultat, symptome,
+                  coalesce(type_equipement, materiel_texte) AS machine, equipement_id, duree_min,
+                  nullif(trim(compte_rendu), '') AS compte_rendu, rapport,
+                  CASE WHEN technicien_ambigu THEN technicien_resolution END AS attribution
+           FROM interventions WHERE technicien_id = ?
+           ORDER BY date_intervention DESC NULLS LAST, debut_intervention DESC NULLS LAST, intervention_id DESC""",
+        [technicien_id],
+    )
+    return s.ProfilTerrain(technicien=t, semaine=cartes(cur, journal, technicien_id),
+                           historique=[s.VisiteArchivee(**v) for v in visites])

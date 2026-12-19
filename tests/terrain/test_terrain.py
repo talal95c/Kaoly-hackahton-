@@ -33,6 +33,30 @@ def test_cartes_de_la_semaine(client):
     assert all(t["site"] in ("paris", "lyon") for t in techs)
 
 
+def test_planning_equipe(client):
+    profils = client.get("/api/terrain/techniciens").json()
+    assert len({t["id"] for t in profils}) == len(profils) == 62
+    assert sum(t["interventions_semaine"] == 0 for t in profils) == 3
+    for t in profils:
+        jours = t["planning"]
+        assert [j["date"] for j in jours] == [f"2026-12-0{i}" for i in range(1, 6)]
+        assert sum(j["planifiees"] + j["en_cours"] + j["en_attente"] for j in jours) == t["interventions_semaine"]
+    assert sum(j["en_cours"] for t in profils for j in t["planning"]) == 16
+    assert sum(j["en_attente"] for t in profils for j in t["planning"]) == 43
+
+
+def test_profil_terrain(client):
+    cur = client.app.state.etat.curseur()
+    assert client.get("/api/terrain/profil/inconnu").status_code == 404
+    for t in client.get("/api/terrain/techniciens").json():
+        profil = client.get("/api/terrain/profil/" + t["id"]).json()
+        assert len(profil["semaine"]) == t["interventions_semaine"]
+        attendues = cur.execute(
+            "SELECT intervention_id FROM interventions WHERE technicien_id = ?", [t["id"]]
+        ).fetchall()
+        assert sorted(v["intervention_id"] for v in profil["historique"]) == sorted(r[0] for r in attendues)
+
+
 def test_carte_de_demo(client):
     r = client.get("/api/terrain/fil", params={"technicien_id": "E062", "jour": "2026-12-03"})
     assert r.status_code == 200, r.text
@@ -65,6 +89,9 @@ def test_compte_rendu_cree_une_facture_m3(client):
     corps = {"planif_id": "PLAN-2026-0023", "technicien_id": "E062", "type": "compte_rendu", "note": "Compresseur remplacé", "pieces": [{"ref_piece": "COMP-GLA-100", "quantite": 1}]}
     r = client.post("/api/terrain/gestes", json=corps)
     assert r.status_code == 200, r.text
+    profil = client.get("/api/terrain/profil/E062").json()
+    mission = next(c for c in profil["semaine"] if c["planif_id"] == corps["planif_id"])
+    assert mission["gestes"][-1]["note"] == corps["note"]
     a = r.json()["action"]
     assert a["id"] == "m3:terrain:PLAN-2026-0023" and a["origine_terrain"] and a["code_module"] == "M3"
     e = client.app.state.etat

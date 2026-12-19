@@ -13,21 +13,6 @@
 .centre {
   text-align: center;
 }
-.terrain__bonjour {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--e-3);
-}
-.terrain__changer {
-  min-height: 48px;
-  padding: 0 var(--e-4);
-  border-radius: var(--rayon-l);
-  border: 1px solid var(--ligne-forte);
-  background: var(--surface);
-  font-weight: 600;
-  cursor: pointer;
-}
 .terrain__rafraichit {
   opacity: 0.6;
   transition: opacity var(--duree);
@@ -75,50 +60,6 @@
   gap: var(--e-3);
 }
 
-/* Techniciens */
-.techniciens {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-2);
-}
-.technicien {
-  display: flex;
-  align-items: center;
-  gap: var(--e-3);
-  width: 100%;
-  min-height: 68px;
-  padding: var(--e-3) var(--e-4);
-  border-radius: var(--rayon-l);
-  border: 1px solid var(--ligne);
-  background: var(--surface);
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--ombre);
-}
-.technicien:active {
-  background: var(--accent-pale);
-}
-.technicien__initiales {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--accent-fort);
-  color: #fff;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.technicien__textes {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
 /* Jours */
 .jours {
   display: grid;
@@ -160,36 +101,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-.intervention__creneau {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-weight: 650;
-  font-size: 0.9375rem;
-}
-.intervention__type {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-weight: 600;
-  font-size: 0.8125rem;
-}
-.intervention__priorite {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--attention-pale);
-  color: var(--attention);
-  font-size: 0.8125rem;
-}
-.intervention__priorite--urgente {
-  background: var(--alerte);
-  color: #fff;
-}
-.intervention__client {
-  font-size: 1.3rem;
-  line-height: 1.2;
 }
 .intervention__adresse {
   display: flex;
@@ -644,3 +555,180 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Annuaire et profil */
+.terrain-coquille {
+  --fond:#09090a;
+  --surface:var(--fabric-surface);
+  --surface-2:var(--fabric-raised);
+  --surface-3:#333337;
+  --ligne:var(--trait);
+  --ligne-forte:#ffffff26;
+  --encre:var(--fabric-text);
+  --encre-2:var(--fabric-text-mid);
+  --encre-3:#a2a2ab;
+  --accent:var(--bleu);
+  --accent-fort:#afcdff;
+  --accent-pale:#19283e;
+  --accent-ligne:#35517b;
+  --succes:#82dba6;
+  --succes-pale:#163127;
+  --attention:#f3c581;
+  --attention-pale:#372b1c;
+  --alerte:#ff9696;
+  --alerte-pale:#391e23;
+  --balayage:var(--bleu);
+  --rayon:11px;
+  --rayon-l:16px;
+  --ombre:inset 0 0 0 1px var(--trait);
+}
+.terrain-coquille :is(.ecouter,.attente,.bouton--principal,.micro) {color:#101013}
+.terrain-coquille .ecouter--actif {background:var(--encre)}
+.terrain-coquille .terrain-coquille__contenu {min-width:0}
+.equipe-titre, .outils-equipe, .profil-lien, .identite, .etiquettes, .indicateur-terrain {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.equipe-titre, .outils-equipe, .profil-lien, .indicateur-terrain {justify-content:space-between}
+.equipe-titre, .outils-equipe, .etiquettes {flex-wrap:wrap}
+.equipe h1 {font-size:36px; letter-spacing:-.045em; font-weight:550; line-height:1.15}
+.equipe-titre p, .fiche-terrain p {margin:5px 0 0; color:var(--encre-3);font-size:14px}
+.suivi-cartes.suivi {margin:26px 0; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible}
+.indicateur-terrain {width:100%}
+.indicateur-terrain b {font-weight:550; font-size:23px; letter-spacing:-.04em}
+.annuaire li {background:var(--surface); border:1px solid var(--ligne); border-radius:16px}
+.equipe button {cursor:pointer}
+.outils-equipe {font-size:14px; color:var(--encre-2); margin:0 0 16px}
+.outils-equipe .input {width:min(100%,360px); min-height:46px; background:var(--surface); border:1px solid var(--ligne); border-radius:12px}
+.outils-equipe input {font-size:16px}
+.annuaire {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; list-style:none; padding:0; margin:0}
+.annuaire li {padding:0 16px 16px; transition:border-color .15s,box-shadow .15s}
+.annuaire li:hover {border-color:#ffffff30}
+.profil-lien {width:100%; padding:18px 0; text-align:left; background:none; border:none}
+.profil-lien > svg {color:var(--encre-3); flex:none}
+.identite .avatar {background:#21324b;color:var(--bleu);font-weight:650}
+.identite[data-site=lyon] .avatar {background:#302a44;color:#c5b7f7}
+.identite strong {font-weight:540;letter-spacing:-.02em; font-size:17px}
+.identite small {display:block;font-size:13px;color:var(--encre-3); font-weight:400;margin-top:3px;letter-spacing:0}
+.semaine {display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+.semaine button, .terrain .jour {font-size:12px; border-radius:9px; padding:7px 0; font-weight:500; text-transform:capitalize}
+.semaine button {background:var(--surface-2); color:var(--encre-3); border:0}
+.semaine b, .jour b {display:block;font-size:16px;font-weight:600}
+.semaine button[data-charge=true] {background:var(--accent-pale);color:var(--bleu)}
+.semaine button:hover {background:var(--bleu);color:var(--fond)}
+.etiquettes {gap:5px; margin-top:14px}
+.terrain-coquille .badge.piece-terrain {background:var(--attention-pale);color:var(--attention)}
+.terrain .retour-equipe {align-self:flex-start}
+.fiche-terrain {padding:20px}
+.fiche-terrain .identite strong {font-size:23px}
+.fiche-terrain p {margin-top:16px}
+.terrain .jours {grid-auto-columns: minmax(0,1fr)}
+.terrain .intervention {padding:clamp(14px,3vw,26px);border-radius:18px}
+@media(max-width:760px) {
+  .suivi-cartes.suivi {grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0;gap:7px}
+  .suivi-cartes.suivi button:first-child {grid-column:span 2}
+  .suivi-cartes.suivi button {display:flex; align-items:center; justify-content:space-between; padding:12px; font-size:13px; min-height:54px}
+  .indicateur-terrain {width:auto;gap:8px}
+  .indicateur-terrain b {font-size:18px}
+  .indicateur-terrain svg {width:17px}
+  .agences, .outils-equipe .input {width:100%}
+  .agences .segmented__option {flex:1; justify-content:center; height:44px}
+  .annuaire {gap:10px}
+  .equipe h1 {font-size:30px}
+}
+@media(max-width:360px) {
+  .indicateur-terrain svg {display:none}
+}
+
+/* Fiche individuelle */
+.terrain-coquille .profil-terrain {max-width:none; font-size:15px; line-height:1.45}
+.profil-grille {
+  display:grid;
+  grid-template-columns:minmax(300px, 32%) minmax(0, 1fr);
+  align-items:start;
+  gap:24px;
+  margin-top:18px;
+}
+.profil-terrain .fiche-terrain, .mission, .archive {
+  background:var(--surface);
+  border-radius:var(--rayon-l);
+  border:none;
+  box-shadow:var(--ombre);
+  overflow-wrap:anywhere;
+}
+.profil-terrain .fiche-terrain {position:sticky; top:78px; padding:24px}
+.profil-terrain .fiche-terrain h1 {line-height:1.2}
+
+.fiche-terrain dl {margin:20px 0 0}
+.fiche-terrain dl div, .ligne-profil, .pagination-profil, .recherche-archives {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.fiche-terrain dl div {padding:12px 0; border-top:1px solid var(--ligne)}
+.fiche-terrain dt {color:var(--encre-2); font-size:14px}
+.fiche-terrain dd {margin:0; font-size:20px; letter-spacing:-.03em; font-weight:550}
+.profil-contenu, .archives {display:flex; flex-direction:column; gap:12px; min-width:0; scroll-margin-top:76px}
+.profil-terrain button {cursor:pointer}
+.profil-terrain button:disabled {cursor:default}
+.profil-terrain .fui-btn {min-height:44px}
+.profil-terrain .retour-equipe {color:var(--encre-2)}
+.profil-contenu .segmented {width:100%; margin-bottom:8px}
+.profil-contenu .segmented__option {height:44px; flex:1; padding:0 6px; justify-content:center; font-weight:500; white-space:nowrap}
+.profil-contenu h2 {font-size:21px; font-weight:550; letter-spacing:-.035em}
+.profil-contenu h2::first-letter {text-transform:uppercase}
+.profil-contenu .jour {border:0; font-size:13px; border-radius:13px}
+.profil-contenu .jour[aria-pressed=true] {background:var(--encre); color:var(--fond)}
+.profil-contenu .jour:not([aria-pressed=true]):hover {background:var(--accent-pale)}
+.info-profil, .archive time, .mission time, .texte-rapport small {color:var(--encre-2); font-size:13px}
+.mission-titre, .archive summary {
+  display:grid;
+  width:100%;
+  text-align:left;
+  padding:20px 24px;
+  gap:5px;
+  cursor:pointer;
+  border:none;
+  border-radius:var(--rayon-l);
+  background:none;
+  font-size:14px;
+  color:var(--encre-2);
+}
+.archive summary {list-style:none; position:relative; padding-right:52px}
+.archive summary::-webkit-details-marker {display:none}
+.archive summary::after {content:"+"; position:absolute; right:22px; top:calc(50% - 15px); font-size:21px}
+.archive[open] summary::after {content:"−"}
+.archive summary:hover, .mission-titre:hover {background:var(--surface-2)}
+.archive strong, .mission-titre strong {font-size:19px; font-weight:530; letter-spacing:-.025em; color:var(--encre)}
+.ouvrir-mission {display:flex; align-items:center; gap:8px; margin-top:10px; font-weight:550; color:var(--bleu)}
+.ouvrir-mission small {margin-left:auto; color:var(--succes)}
+.mission .intervention {border:0; box-shadow:none; border-top:1px solid var(--ligne); border-radius:0 0 22px 22px}
+.mission-titre time {margin-right:auto}
+.texte-rapport {border-top:1px solid var(--ligne); padding:18px 24px; display:grid; gap:8px; line-height:1.55}
+.texte-rapport h3 {font-size:15px}
+.texte-rapport p {white-space:pre-wrap; margin:0}
+.recherche-archives .input {flex:1; min-width:180px; background:var(--surface); min-height:46px}
+.recherche-archives select {background:var(--surface); border:1px solid var(--ligne); border-radius:12px; padding:0 12px; min-height:46px; font-size:14px}
+.pagination-profil {padding-block:12px}
+@media(max-width:850px) {
+  .profil-grille {grid-template-columns:minmax(0,1fr); gap:16px}
+  .profil-terrain .fiche-terrain {position:static; padding:18px}
+  .fiche-terrain dl {display:grid; grid-template-columns:repeat(3,1fr); margin-top:14px}
+  .fiche-terrain dl div {flex-direction:column-reverse; gap:2px; padding:10px 0 0; text-align:center; justify-content:flex-end}
+  .fiche-terrain dt {font-size:12px; line-height:1.25}
+  .fiche-terrain .badge {margin-top:12px}
+}
+@media(max-width:540px) {
+  .profil-contenu .segmented__option {flex:auto; padding:0 3px; font-size:clamp(11px,3.3vw,14px)}
+  .profil-contenu .jour {font-size:11px}
+  .profil-contenu .jours {gap:4px}
+  .profil-contenu h2 {font-size:18px}
+  .recherche-archives .input, .recherche-archives select {flex:1 0 100%; width:100%; font-size:16px}
+  .archive summary, .mission-titre, .texte-rapport {padding:16px}
+  .archive summary {padding-right:36px}
+  .archive summary::after {right:14px}
+}
+.equipe .pagination-profil button {min-height:44px}

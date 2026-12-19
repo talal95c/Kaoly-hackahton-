@@ -283,6 +283,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/terrain/profil/{technicien_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire Profil */
+        get: operations["lire_profil_api_terrain_profil__technicien_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/terrain/fil": {
         parameters: {
             query?: never;
@@ -447,6 +464,74 @@ export interface paths {
         get: operations["voix_api_terrain_voix_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Activite */
+        get: operations["activite_api_activite_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/espace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Espace */
+        get: operations["espace_api_espace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/espace/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conversation */
+        post: operations["conversation_api_espace_conversation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/espace/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deposer */
+        post: operations["deposer_api_espace_messages_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -989,6 +1074,8 @@ export interface components {
         };
         /** GesteFait */
         GesteFait: {
+            /** Note */
+            note?: string | null;
             /** Type */
             type: string;
             /** Libelle */
@@ -1042,6 +1129,22 @@ export interface components {
              * @enum {string}
              */
             unite: "eur" | "nombre" | "pourcent" | "jours";
+        };
+        /** JourTerrain */
+        JourTerrain: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Astreinte */
+            astreinte: boolean;
+            /** Planifiees */
+            planifiees: number;
+            /** En Cours */
+            en_cours: number;
+            /** En Attente */
+            en_attente: number;
         };
         /**
          * LecturePlaque
@@ -1184,6 +1287,19 @@ export interface components {
              */
             nature_montant: "recurrent_annuel" | "ponctuel" | "tresorerie";
             entretien?: components["schemas"]["Entretien"] | null;
+        };
+        /** MessageEquipe */
+        MessageEquipe: {
+            /**
+             * Profil
+             * @default E005
+             * @enum {string}
+             */
+            profil: "E005" | "E022" | "E004" | "E001";
+            /** Destinataire */
+            destinataire: string;
+            /** Texte */
+            texte: string;
         };
         /** Meta */
         Meta: {
@@ -1422,6 +1538,31 @@ export interface components {
                 [key: string]: string | number | boolean | null;
             };
         };
+        /** ProfilTerrain */
+        ProfilTerrain: {
+            technicien: components["schemas"]["Technicien"];
+            /** Semaine */
+            semaine: components["schemas"]["CarteIntervention"][];
+            /** Historique */
+            historique: components["schemas"]["VisiteArchivee"][];
+        };
+        /** Question */
+        Question: {
+            /**
+             * Profil
+             * @default E005
+             * @enum {string}
+             */
+            profil: "E005" | "E022" | "E004" | "E001";
+            /** Module */
+            module?: ("m7" | "m1" | "m3" | "m5") | null;
+            /** Dossier */
+            dossier?: string | null;
+            /** Question */
+            question: string;
+            /** Historique */
+            historique?: components["schemas"]["Tour"][];
+        };
         /** ReponseConfirmationPlaque */
         ReponseConfirmationPlaque: {
             /** Signaux */
@@ -1485,6 +1626,8 @@ export interface components {
             metier: string | null;
             /** Interventions Semaine */
             interventions_semaine: number;
+            /** Planning */
+            planning: components["schemas"]["JourTerrain"][];
         };
         /**
          * TotalGroupe
@@ -1525,6 +1668,16 @@ export interface components {
             par_statut: components["schemas"]["TotalGroupe"][];
             /** Par Nature */
             par_nature: components["schemas"]["TotalGroupe"][];
+        };
+        /** Tour */
+        Tour: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Texte */
+            texte: string;
         };
         /**
          * TraceExecution
@@ -1601,6 +1754,35 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VisiteArchivee */
+        VisiteArchivee: {
+            /** Intervention Id */
+            intervention_id: string;
+            /** Date Intervention */
+            date_intervention: string | null;
+            /** Client Nom */
+            client_nom: string | null;
+            /** Type */
+            type: string;
+            /** Statut */
+            statut: string;
+            /** Resultat */
+            resultat: string | null;
+            /** Symptome */
+            symptome: string | null;
+            /** Machine */
+            machine: string | null;
+            /** Equipement Id */
+            equipement_id: string | null;
+            /** Duree Min */
+            duree_min: number | null;
+            /** Compte Rendu */
+            compte_rendu: string | null;
+            /** Rapport */
+            rapport: string | null;
+            /** Attribution */
+            attribution: string | null;
         };
     };
     responses: never;
@@ -2062,6 +2244,37 @@ export interface operations {
             };
         };
     };
+    lire_profil_api_terrain_profil__technicien_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                technicien_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilTerrain"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lire_fil_api_terrain_fil_get: {
         parameters: {
             query: {
@@ -2357,6 +2570,137 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                     "audio/wav": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activite_api_activite_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                site?: string;
+                statut?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    espace_api_espace_get: {
+        parameters: {
+            query?: {
+                profil?: "E005" | "E022" | "E004" | "E001";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conversation_api_espace_conversation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deposer_api_espace_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageEquipe"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

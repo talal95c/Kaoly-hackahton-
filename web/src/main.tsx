@@ -8,6 +8,8 @@ import { CHEMIN_FILE, ECRANS } from "./coquille/decouverte";
 import { MiseEnPageBureau, MiseEnPageTerrain } from "./coquille/MisesEnPage";
 import { FournisseurRelance } from "./coquille/relance";
 import type { DefinitionEcran } from "./coquille/ecran";
+import EspaceRadar from "./radar/EspaceRadar";
+import Activite from "./radar/Activite";
 import "./fabric/theme.css";
 import "./fabric/fabric.css";
 import "./design/styles.css";
@@ -57,6 +59,8 @@ function Introuvable() {
 function Application() {
   return (
     <Routes>
+      <Route path="/radar" element={<EspaceRadar />} />
+      <Route path="/radar/actions" element={<Activite />} />
       {ECRANS.map(({ ecran, default: Composant, dossier }) => {
         const Mise = ecran.navigation === "terrain" ? MiseEnPageTerrain : MiseEnPageBureau;
         return (

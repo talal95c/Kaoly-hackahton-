@@ -1,0 +1,169 @@
+.radar-espace {
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.09' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  min-height: 100svh;
+  padding: 14px 0 60px;
+  background: var(--grain),
+    radial-gradient(ellipse 42% 52% at 65% 42%, #123a7955, transparent),
+    radial-gradient(ellipse 63% 46% at 50% 35%, #091d39, transparent),
+    #010204;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #f5f7ff;
+  font: 450 13px/1.35 "Geist Variable", system-ui, sans-serif;
+  letter-spacing: -.025em;
+  color-scheme: dark;
+}
+
+.radar-espace::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20% -15% 50%;
+  border-radius: 50%;
+  transform: rotate(-15deg);
+  box-shadow: 0 30px 75px #2066cc45, 0 8px 26px #448eff30;
+  filter: blur(40px);
+}
+
+.radar-espace a { color: inherit; text-decoration: none; }
+.radar-espace__nav, .radar-espace__nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.radar-espace__nav a {
+  background: #ffffff0d;
+  border-radius: 7px;
+  padding: 7px;
+  font-size: 12px;
+}
+.radar-espace__nav a:last-child { padding-inline: 14px; }
+.radar-espace__nav a:hover, .radar-espace__document:hover { background: #ffffff14; }
+
+.radar-espace__recents { padding: 0 12px; margin-top: 40px; }
+.radar-espace__recents .radar-espace__section-titre {
+  font-size: 13px;
+  color: #abb9cf;
+  font-weight: 450;
+}
+.radar-espace ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.radar-espace__document {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-radius: 6px;
+}
+.radar-espace__papier {
+  width: 40px;
+  height: 36px;
+  flex: none;
+  pointer-events: none;
+  transition: transform .24s ease;
+}
+.radar-espace__papier .fdr {
+  transform: scale(.18);
+  transform-origin: top left;
+}
+.radar-espace__document-texte { display: grid; min-width: 0; }
+.radar-espace__document-texte strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.radar-espace__document-texte span { font-size: 11px; color: #9cacc6; }
+.barre-radar, .titre-priorites, .radar-espace__carte > span,
+.liens-priorite, .commandes-radar, .commandes-radar > span, .suggestions-radar, .entete-discussion, .sources-radar {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.barre-radar, .titre-priorites, .radar-espace__carte > span, .entete-discussion {justify-content:space-between}
+.barre-radar {padding:6px clamp(16px,4vw,60px)}
+.radar-espace__contenu {width:min(670px,100% - 32px); margin:clamp(35px,8vh,96px) auto 0}
+.radar-espace__contenu h1 {font-weight:500; font-size:clamp(30px,4vw,42px); letter-spacing:-.05em; text-align:center; margin:0 0 32px}
+.priorites {max-width:462px;margin:auto}
+.titre-priorites {font-size:12px; color:#aabedc; margin-bottom:12px}
+.titre-priorites h2 {font-size:14px;letter-spacing:-.02em;color:#e3edff;font-weight:510;margin:0}
+.radar-espace__cartes {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,108px);justify-content:center;gap:10px}
+.radar-espace__carte {
+  --teinte:#bad6ff;
+  display:flex; flex-direction:column; text-align:left; justify-content:flex-end;
+  padding:12px; min-width:0; aspect-ratio:1; border:none; border-radius:15px; cursor:pointer;
+  background:linear-gradient(145deg,#fff1,transparent 65%),color-mix(in srgb,var(--teinte) 10%,#0b1528);
+  box-shadow:inset 0 0 0 1px #ffffff20,0 6px 12px #0001;
+  color:var(--teinte); font-size:12px; font-weight:480; letter-spacing:-.02em;
+  transition:transform .2s,box-shadow .2s;
+}
+.radar-espace__carte:nth-child(2) {--teinte:#d8c6ff}
+.radar-espace__carte:nth-child(3) {--teinte:#9de5d8}
+.radar-espace__carte:nth-child(4) {--teinte:#ffceb8}
+.radar-espace__carte > span {width:100%;margin-bottom:auto}
+.radar-espace__carte strong {font-size:23px;font-weight:550;letter-spacing:-.055em;color:white;line-height:1.2}
+.radar-espace__carte:is(:hover,:focus-visible,[aria-expanded=true]) {transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--teinte)}
+.detail-priorite {display:grid; grid-template-rows:0fr; transition:grid-template-rows .24s ease}
+.detail-priorite[data-ouvert=true] {grid-template-rows:1fr}
+.detail-priorite > div {overflow:hidden; min-height:0}
+.detail-priorite article,.discussion {
+  background:#0b1526d9;border:1px solid #ffffff20;border-radius:17px;padding:17px;margin-top:10px;overflow-wrap:anywhere;
+}
+.detail-priorite h3 {margin:0;font-size:15px;line-height:1.35;letter-spacing:-.015em}
+.detail-priorite p,.discussion p {color:#cedaf0;margin:8px 0;line-height:1.55;white-space:pre-wrap}
+.liens-priorite,.suggestions-radar,.sources-radar {flex-wrap:wrap}
+.liens-priorite {margin-top:14px;gap:12px;font-size:12px}
+.radar-espace :is(.liens-priorite,.discussion) a {color:#adceff;text-decoration:underline;text-underline-offset:3px}
+.radar-espace__chat {margin:26px auto 0}
+.radar-espace__composer {
+  display:grid;gap:8px;padding:18px 16px 13px 20px; border-radius:24px;
+  background:var(--grain),linear-gradient(120deg,#ffffff1c,#ffffff09 55%,#afceff20),#0f2038a8;
+  box-shadow:inset 0 1px 1px #ffffff52,inset 0 -1px 1px #a4caff36,0 14px 40px #0003;
+}
+.radar-espace__composer:focus-within {outline:1px solid #accfff88;box-shadow:0 0 32px #448eff30}
+.radar-espace__composer textarea.input {
+  resize:none;width:100%;padding:0; min-height:58px; background:transparent;color:white;
+  font:430 17px/1.5 "Geist Variable",sans-serif; letter-spacing:-.025em;box-shadow:none;border:0;outline:0;
+}
+.radar-espace__composer textarea::placeholder {color:#bbcce6}
+.commandes-radar > span {margin-right:auto; color:#becfea}
+.commandes-radar .fui-btn {height:40px;width:40px;padding:0;border-radius:50%}
+.commandes-radar button[type=submit] svg {transform:rotate(-90deg)}
+.commandes-radar button[aria-pressed=true] {background:#943e57}
+.suggestions-radar {margin-top:14px;justify-content:center;gap:6px}
+.suggestions-radar .fui-btn {font-size:12px;color:#c5d6ef;background:#ffffff09;box-shadow:inset 0 0 0 1px #ffffff15;border-radius:20px}
+.suggestions-radar .fui-btn:hover {background:#ffffff20}
+.radar-espace__recents {max-width:530px;margin:32px auto 0}
+.radar-espace__document-texte {flex:1}
+.discussion {margin-bottom:12px;font-size:14px}
+.fil-radar {max-height:42vh;overflow:auto;scrollbar-width:thin}
+.discussion .question-radar {width:fit-content;max-width:90%;margin:16px 0 10px auto;background:#233857;border-radius:14px;padding:9px 14px;color:#fff}
+.discussion small {color:#9eafca}
+.sources-radar {font-size:12px;margin:12px 0;gap:12px}
+.message-interne {display:grid;gap:8px;margin:10px 0;grid-template-columns:minmax(0,1fr)}
+.message-interne select {min-width:0;background:#192940;color:white;padding:10px;border:1px solid #ffffff20;border-radius:10px}
+.message-interne textarea {width:100%;line-height:1.5}
+@media(max-width:560px){
+  .barre-radar {align-items:start}
+  .radar-espace__nav a {font-size:11px;padding:8px}
+  .radar-espace__nav a svg {display:none}
+  .radar-espace__nav a:first-child svg {display:block}
+  .radar-espace__nav a:last-child {padding-inline:7px}
+  .radar-espace__cartes {display:flex;gap:6px}
+  .radar-espace__carte {flex:1;max-width:108px}
+  .radar-espace__carte {padding:8px 6px;font-size:clamp(10px,2.8vw,12px);border-radius:11px;aspect-ratio:auto;min-height:88px}
+  .radar-espace__carte strong {font-size:clamp(16px,4.6vw,21px)}
+  .radar-espace__carte svg {width:14px}
+  .suggestions-radar {justify-content:start}
+  .suggestions-radar .fui-btn {height:40px}
+  .commandes-radar .fui-btn {width:44px;height:44px}
+  .radar-espace__composer textarea.input {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .radar-espace__carte,.detail-priorite {transition:none}
+}
+.detail-priorite small {display:block;color:#abc6ee;font-size:12px}
+.message-interne textarea.input {height:auto;min-height:155px;resize:vertical}
+.radar-espace__cartes {grid-template-columns:repeat(auto-fit,minmax(min(115px,45%),1fr))}
+.radar-espace__carte {aspect-ratio:auto;min-height:116px}
