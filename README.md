@@ -1,3 +1,5 @@
+![Dara — Brévane 2.0](docs/assets/banniere.png)
+
 # Dara — Brévane 2.0
 
 > **En une phrase :** Dara lit les 20 exports bruts de Brévane, repère chaque euro déjà gagné mais pas encaissé (ou à gagner tout de suite), et prépare l'action qui va avec — facture, relance, avoir, devis de remplacement R404A — avec ses preuves ligne par ligne, rédigée par l'IA, vérifiée par du code, validée en un clic. Sur le terrain, le technicien le nourrit à la voix et en photo depuis son téléphone.
