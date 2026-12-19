@@ -8,7 +8,7 @@
 | **Builders (2)** | Wassim — [@Wassbdr](https://github.com/Wassbdr) · coéquipier — [@talal95c](https://github.com/talal95c) |
 | **Application en ligne (1 clic)** | **[https://radar-production-6553515a.up.railway.app](https://radar-production-6553515a.up.railway.app)** — bureau : `/` · technicien (téléphone) : [`/terrain`](https://radar-production-6553515a.up.railway.app/terrain) |
 | **Démo** | LIEN_DEMO |
-| **Schéma d'orchestration IA** | Section 5, **généré par le code** (`radar/registre/schema.py`) et vérifié par l'intégration continue |
+| **Schéma d'orchestration IA** | Section 5, **généré par le code** (`radar/registre/schema.py`) et vérifié par l'intégration continue · images : [construction](docs/schema/ia-pour-construire.png) · [produit](docs/schema/ia-dans-le-produit.png) |
 
 > **Accès juré :** aucune connexion. Côté technicien, on choisit son nom d'un geste.
 
@@ -37,7 +37,7 @@
 
 ## 3. La preuve en direct, en 60 secondes
 
-Ouvrir **[l'application](https://radar-production-6553515a.up.railway.app)** :
+Ouvrir **[l'application](https://radar-production-6553515a.up.railway.app)** — le bouton **« Démo »** de la page d'accueil lance le parcours guidé (vue assistante, vue présidente, terrain) sur les vraies données ; ou, librement :
 
 1. **Bureau** → « Aujourd'hui » (choisir un rôle : ADV, Recouvrement, Direction) → chercher `LY26-5799` → la fiche montre le calcul (86 € de main-d'œuvre + compresseur `COMP-GLA-100` au prix catalogue), les preuves (la ligne 12 888 de `interventions_lyon.csv`, la pièce lue dans le texte libre, l'absence de facture **recomptée à l'instant**), les initiales LMA résolues par le métier. « Régénérer » fait rédiger la facture en direct (~1,5 s), le contrôleur affiche les valeurs vérifiées.
 2. **« Relancer Dara »** (en-tête) : toute la chaîne est rejouée sur les fichiers bruts devant vous — fichiers lus, lignes, rapprochements, actions, euros — en ~5 s.

@@ -1,0 +1,47 @@
+flowchart LR
+  bruts[("20 exports bruts<br/>Paris : Sellsy, Sage, appli terrain<br/>Lyon : EBP, bons papier")]
+  socle[("Socle DuckDB<br/>10 tables lues par les modules :<br/>clients, contrats, devis, facturation, factures, interventions, machines, pieces_posees, planifiees, salaries<br/>chaque ligne garde fichier et n° de ligne")]
+  bruts -->|lecture, normalisation Lyon,<br/>rapprochement Paris–Lyon| socle
+  regles["Règles en code pur<br/>grille 2026, contrats, garanties,<br/>fluides, règlement UE 2024/573"]
+  subgraph detecteurs["Détecteurs — un dossier par module, découvert par le registre"]
+    m1["M1 Devis le jour même"]
+    m2["M2 R404A"]
+    m3["M3 Tout facturer"]
+    m5["M5 Contrats"]
+    m7["M7 Recouvrement"]
+  end
+  socle --> detecteurs
+  regles --> detecteurs
+  actions["Actions chiffrées<br/>montant, détail du calcul,<br/>preuves, faits typés"]
+  detecteurs --> actions
+  routeur{"Routeur de modèles<br/>niveau déclaré par le manifeste"}
+  actions --> routeur
+  ia_argumente["gemini-3.8-flash<br/>M2, M5<br/>documents argumentés : modèle fort,<br/>rédigés à l'avance, repli sur le modèle rapide"]
+  routeur -->|argumente| ia_argumente
+  ia_argumente -->|texte à variables, jamais de chiffre| controleur
+  ia_masse["gemini-3.5-flash-lite<br/>M1, M3, M7<br/>documents courts et nombreux : rapide, peu cher"]
+  routeur -->|masse| ia_masse
+  ia_masse -->|texte à variables, jamais de chiffre| controleur
+  controleur{"Contrôleur déterministe<br/>tout nombre, date, identifiant<br/>doit être un fait calculé"}
+  controleur -->|rejet : nouvelle rédaction| routeur
+  gabarit["Gabarit de secours<br/>affiché comme tel"]
+  controleur -->|deux rejets, quota ou plafond| gabarit
+  journal[("Journal en ajout seul<br/>SQLite : UPDATE et DELETE refusés")]
+  controleur -->|conforme| journal
+  gabarit --> journal
+  bureau(["Bureau : file d'actions, preuves relues en direct,<br/>valider, modifier, ignorer"])
+  journal <--> bureau
+  boite["Boîte d'envoi de démonstration<br/>rien n'est envoyé"]
+  bureau -->|valider| boite
+  subgraph terrain["Version technicien — téléphone"]
+    fil["Fil du jour<br/>signaux R404A, garantie, contrôle,<br/>pièces à emporter"]
+    plaque["Photo de la plaque<br/>gemini-3.5-flash-lite (vision)"]
+    dictee["Dictée du compte rendu<br/>gemini-3.5-flash-lite (transcription + extraction)"]
+    voix["Dara parle<br/>Gradium (voix française)"]
+  end
+  socle --> fil
+  fil --> voix
+  catalogue{"Validation par le code<br/>référence au catalogue, prix du catalogue,<br/>confirmation d'un geste"}
+  plaque --> catalogue
+  dictee --> catalogue
+  catalogue -->|geste : action M3, M1/M2| journal

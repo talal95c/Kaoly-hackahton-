@@ -1,0 +1,29 @@
+flowchart TB
+  recherche["Recherche du matin<br/>scripts d'analyse sur les exports bruts<br/>→ valeurs de référence"]
+  orch(["Orchestrateur — session Claude Code<br/>architecture, contrats, arbitrages, intégration"])
+  recherche --> orch
+  contrats["Contrats gelés après la tranche M3<br/>radar/contrats + OpenAPI"]
+  orch --> contrats
+  subgraph agents["Sous-agents spécialisés — un périmètre d'écriture chacun"]
+    a_constructeur_ecran["constructeur-ecran<br/>modèle : sonnet"]
+    a_constructeur_module["constructeur-module<br/>modèle : sonnet"]
+    a_eclaireur_donnees["eclaireur-donnees<br/>modèle : haiku"]
+    a_relecteur["relecteur<br/>modèle : opus"]
+    a_verificateur_demo["verificateur-demo<br/>modèle : sonnet"]
+  end
+  contrats -->|fiche de tâche qui se suffit| agents
+  ami(["Couloir du coéquipier<br/>seconde session Claude Code"])
+  orch <-->|issues et PR GitHub| ami
+  ci{"Intégration continue<br/>valeurs de référence sur les données réelles<br/>aucun chiffre du pitch en dur<br/>périmètre d'écriture, schéma à jour"}
+  agents -->|PR| ci
+  ami -->|PR| ci
+  ci -->|rouge : retour à l'auteur| agents
+  prod[("Railway — une image, une origine<br/>socle construit à la fabrication")]
+  ci -->|verte : fusion| prod
+  relecteur{"Relecteur en contexte neuf<br/>lecture seule : constats, jamais de correction"}
+  agents -->|PR| relecteur
+  relecteur -->|constats : l'auteur corrige| agents
+  demo["Vérificateur de démo<br/>navigateur sur l'URL publique"]
+  prod --> demo --> orch
+  registre[("orchestration/registre-construction.jsonl<br/>une ligne par exécution de sous-agent")]
+  agents -.-> registre
