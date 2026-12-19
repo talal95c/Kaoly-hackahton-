@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f3f3; --card:#ffffff; --ink:#0d0d0d; --muted:#9a9a9a; --soft:#ececec;
+    --line:#e6e6e6; --green:#7ee787; --green-2:#9bf0a0; --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Outfit",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .wrap{max-width:1480px;margin:0 auto;padding:28px 36px 48px}
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:center;gap:24px}
+  .logo{width:72px;height:42px;border-radius:22px;background:var(--green);display:grid;place-items:center;position:relative;flex:none}
+  .logo::after{content:"®";position:absolute;right:-8px;top:-4px;font-size:9px}
+  nav{display:flex;gap:6px;margin-left:96px}
+  nav button{padding:11px 22px;border-radius:12px;font-size:15px;transition:background .15s}
+  nav button:hover{background:#e7e7e7}
+  nav button.active{background:var(--ink);color:#fff}
+  .search{display:flex;align-items:center;gap:14px;margin-left:auto;margin-right:auto}
+  .icon-btn{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 0 #00000008}
+  .search input{border:0;background:transparent;font:inherit;font-size:13px;width:220px;outline:none}
+  .search input::placeholder{color:#b0b0b0}
+  .user{display:flex;align-items:center;gap:10px}
+  .avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#d9c5b2,#8a6f5a);display:grid;place-items:center;color:#fff;font-weight:500;font-size:14px;flex:none}
+  .user .name{font-weight:500;font-size:15px}
+  .user .role{font-size:12px;color:var(--muted)}
+
+  /* ---------- Hero ---------- */
+  .hero{display:grid;grid-template-columns:1fr 1fr;align-items:end;margin-top:28px;height:340px;position:relative}
+  .hero .eyebrow{font-size:13px;margin-bottom:8px}
+  .hero h1{font-size:76px;font-weight:400;letter-spacing:-1.5px;line-height:1}
+  .hero-left{display:flex;align-items:end;gap:90px;padding-bottom:34px}
+  .dots{display:flex;gap:4px;margin-bottom:10px}
+  .dots i{display:block;height:3px;width:10px;border-radius:2px;background:#d4d4d4}
+  .dots i.on{width:34px;background:#999}
+  .insights{position:absolute;left:41%;top:0;height:100%;width:520px}
+  .glass{position:absolute;border-radius:22px 22px 0 0;padding:26px 30px;
+    background:radial-gradient(circle at 55% 75%,#8ff097 0%,#b5f5b9 40%,#d9f8db 80%);
+    box-shadow:inset 0 0 0 1px #ffffff80}
+  .glass .head{display:flex;justify-content:space-between;font-size:15px}
+  .glass p{font-size:30px;line-height:1.38;margin-top:60px;font-weight:300}
+  .glass p b{font-weight:500}
+  .g1{left:0;top:0;bottom:0;width:460px;z-index:3}
+  .g2{left:300px;top:22px;bottom:0;width:320px;z-index:2;opacity:.75;filter:blur(.4px)}
+  .g3{left:420px;top:120px;bottom:0;width:340px;z-index:1;opacity:.55;filter:blur(.8px)}
+  .g2 p,.g3 p{font-size:20px;padding-left:140px;margin-top:40px}
+  .filters{position:absolute;right:0;bottom:22px;display:flex;gap:8px;z-index:4}
+  .pill{height:56px;padding:0 26px;border-radius:14px;background:#f6f6f6cc;backdrop-filter:blur(6px);display:flex;align-items:center;gap:20px;font-size:14px;border:1px solid #ececec}
+  .pill.ic{padding:0 20px}
+
+  /* ---------- Grid ---------- */
+  .grid{display:grid;grid-template-columns:3fr 1fr;gap:12px;margin-top:4px;position:relative;z-index:5}
+  .left{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .card{background:var(--card);border-radius:var(--radius);padding:24px 26px;position:relative}
+  .s2{grid-column:span 2}.s3{grid-column:span 3}
+  .card-title{display:flex;align-items:center;gap:12px;color:#8a8a8a;font-size:16px}
+  .card-title svg{width:18px;height:18px;color:var(--ink)}
+  .arrow{position:absolute;right:26px;top:24px;font-size:18px}
+  .big{font-size:50px;font-weight:400;letter-spacing:-1px;text-align:center;margin:26px 0 30px}
+  .big sup{font-size:12px;vertical-align:28px;margin-left:2px}
+  .row{display:flex;justify-content:space-between}
+  .kv b{display:block;font-weight:400;font-size:17px}
+  .kv span{font-size:13px;color:#b5b5b5}
+  .kv.r{text-align:right}
+
+  /* progress bar with ticks */
+  .pbar{display:flex;align-items:stretch;height:42px;margin-top:22px;gap:3px}
+  .pbar .seg{border-radius:3px}
+  .pbar .dark{background:var(--ink)}
+  .pbar .grn{background:var(--green)}
+  .pbar .fill{background:var(--soft);border-radius:3px;position:relative}
+  .pbar .fill::after{content:"";position:absolute;right:-1px;top:-6px;bottom:0;width:2px;background:var(--green)}
+  .pbar .ticks{flex:1;background:repeating-linear-gradient(90deg,#cfcfcf 0 1px,transparent 1px 5px);margin:6px 0 0 4px}
+
+  /* gauge */
+  .gauge{position:relative;height:200px;margin-top:10px}
+  .gauge svg{position:absolute;left:50%;transform:translateX(-50%);top:0}
+  .gauge .val{position:absolute;bottom:14px;width:100%;text-align:center;font-size:50px;letter-spacing:-1px}
+  .gauge .val sup{font-size:12px;vertical-align:28px}
+
+  /* chart cards */
+  .stats{display:grid;grid-template-columns:1fr 1.4fr 1fr;margin-top:30px;align-items:center}
+  .stats .col{display:flex;flex-direction:column;gap:22px}
+  .stats .mid{text-align:center;align-self:start}
+  .stats .mid span{font-size:13px;color:#b5b5b5}
+  .stats .mid .big{margin:14px 0 0}
+  .chart{margin:22px -26px 0;height:150px}
+  .chart svg{width:100%;height:100%;display:block}
+  .axis{display:flex;justify-content:space-between;font-size:11px;margin-top:6px}
+
+  /* contacts */
+  .contact{display:flex;gap:22px;align-items:flex-start;padding:24px 26px}
+  .contact .who b{font-weight:400;font-size:17px;display:block}
+  .contact .who span{font-size:13px;color:#b5b5b5}
+
+  /* ---------- AI assistant ---------- */
+  .ai{grid-row:span 3;display:flex;flex-direction:column}
+  .msg{display:flex;gap:26px;margin-top:34px;position:relative}
+  .msg .body{flex:1}
+  .msg .who{font-weight:500;font-size:17px;margin-bottom:10px}
+  .msg .txt{font-size:14px;line-height:1.55}
+  .time{position:absolute;right:0;bottom:6px;font-size:11px;color:#aaa}
+  .att{display:inline-flex;flex-direction:column;align-items:flex-start;margin-top:18px}
+  .att .docs{display:flex;margin-left:22px}
+  .att .docs i{width:34px;height:34px;border-radius:7px;border:2px solid var(--ink);display:block;background:var(--green);transform:rotate(-8deg)}
+  .att .docs i+i{background:var(--ink);transform:rotate(6deg);margin-left:-12px}
+  .att .id{margin-top:4px;background:#f2f2f2;border-radius:8px;padding:5px 10px;font-size:13px}
+  .bot{width:56px;height:56px;border-radius:14px;background:var(--green);display:grid;place-items:center;flex:none}
+  .dev{list-style:none;margin-top:18px;font-size:14px;display:flex;flex-direction:column;gap:12px;padding-right:90px}
+  .dev li{display:flex;justify-content:space-between;align-items:center}
+  .dev li::before{content:"";width:5px;height:5px;border-radius:50%;background:#ddd;margin-right:10px}
+  .dev li.on::before{background:var(--ink)}
+  .dev li span:first-child{flex:1}
+  .ai .pbar{height:30px;margin-right:60px;margin-top:30px}
+  .ai-tools{margin-top:auto;display:flex;gap:8px;padding-top:40px}
+  .tool{height:50px;padding:0 18px;border-radius:12px;background:#f4f4f4;display:flex;align-items:center;gap:12px;font-size:14px}
+  .composer{display:flex;gap:8px;margin-top:10px}
+  .composer input{flex:1;height:56px;border-radius:12px;border:0;background:#f4f4f4;padding:0 26px;font:inherit;font-size:14px;outline:none}
+  .composer input::placeholder{color:#aaa}
+  .composer .plus{width:56px;height:56px;border-radius:12px;background:#f4f4f4;font-size:22px}
+  .composer .send{width:56px;height:56px;border-radius:12px;background:var(--ink);display:grid;place-items:center}
+
+  @media (max-width:1200px){
+    .grid{grid-template-columns:1fr}.ai{grid-row:auto}
+    .insights{display:none}.hero{grid-template-columns:1fr;height:auto}
+    nav{margin-left:20px}.search input{width:120px}
+  }
+  @media (max-width:760px){
+    .left{grid-template-columns:1fr}.s2,.s3{grid-column:auto}
+    nav,.search{display:none}.hero h1{font-size:48px}.filters{position:static}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 2 C16 10 20 14 28 15 C20 16 16 20 15 28 C14 20 10 16 2 15 C10 14 14 10 15 2Z" fill="#0d0d0d" transform="rotate(20 15 15)"/></svg>
+    </div>
+    <nav>
+      <button class="active">Overview</button>
+      <button>Analytics</button>
+      <button>Companies</button>
+      <button>Documents</button>
+      <button>Calculator</button>
+    </nav>
+    <div class="search">
+      <div class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" fill="#0d0d0d"/><path d="M17 17l5 5" stroke="#0d0d0d" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <input type="text" placeholder="Type Client Name or ID">
+    </div>
+    <div class="user">
+      <div class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d0d0d"><path d="M12 2a6 6 0 0 0-6 6v5l-2 3h16l-2-3V8a6 6 0 0 0-6-6zm-2 17a2 2 0 0 0 4 0z"/><circle cx="18" cy="5" r="3" fill="#7ee787"/></svg></div>
+      <div class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d0d0d"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></div>
+      <div class="avatar">JL</div>
+      <div><div class="name">Jordan Lee</div><div class="role">Manager</div></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-left">
+      <div>
+        <div class="eyebrow">Data Based on All Clients</div>
+        <h1>Overview Panel</h1>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="insights">
+      <div class="glass g3"><div class="head"><span></span><span>↗</span></div><p>automation time</p></div>
+      <div class="glass g2"><div class="head"><span></span><span>↗</span></div><p>automation time savings</p></div>
+      <div class="glass g1">
+        <div class="head"><span>⚡ Account Insights</span><span>↗</span></div>
+        <p><b>Last month</b>, automation boosted your time savings to <b>48.3 hours</b></p>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="pill ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0d0d0d"><rect x="3" y="5" width="18" height="16" rx="3"/><rect x="5" y="10" width="14" height="9" rx="1" fill="#fff"/><path d="M8 2v5M16 2v5" stroke="#0d0d0d" stroke-width="2"/></svg></div>
+      <div class="pill">01.12.2023</div>
+      <div class="pill">01.12.2024</div>
+      <div class="pill">All Partner <span>▾</span></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="left">
+
+      <!-- Processed Items -->
+      <div class="card s2">
+        <div class="card-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6l8-3 8 3-8 3z"/><path d="M4 9l8 3 8-3v9l-8 3-8-3z"/></svg>Processed Items</div>
+        <div class="big">97,22<sup>%</sup></div>
+        <div class="row"><div class="kv"><b>14.9k</b><span>Auto-Processed</span></div><div class="kv r"><b>18k</b><span>Pending Check</span></div></div>
+        <div class="pbar"><div class="seg dark" style="width:14px"></div><div class="seg grn" style="width:6px"></div><div class="fill" style="width:76%"></div><div class="ticks"></div></div>
+      </div>
+
+      <!-- Synced Records -->
+      <div class="card s2">
+        <div class="card-title"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="11" width="11" height="6" rx="1.5"/><circle cx="18" cy="17" r="4"/></svg>Synced Records</div>
+        <div class="row" style="margin-top:24px"><div class="kv"><b>174</b><span>Verified</span></div><div class="kv r"><b>31</b><span>Pending Check</span></div></div>
+        <div class="gauge" id="gauge"><div class="val">71,74<sup>%</sup></div></div>
+      </div>
+
+      <!-- Anomalies -->
+      <div class="card s2">
+        <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a9 9 0 1 1-9 9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Anomalies</div>
+        <div class="big">10,12<sup>%</sup></div>
+        <div class="row"><div class="kv"><b>1.62k</b><span>Detected</span></div><div class="kv r"><b>13.7k</b><span>Total Items</span></div></div>
+        <div class="pbar"><div class="seg grn" style="width:28px"></div><div class="seg dark" style="width:8px"></div><div class="fill" style="width:7%"></div><div class="ticks"></div></div>
+      </div>
+
+      <!-- Utilization -->
+      <div class="card s3">
+        <div class="card-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h12l3 3v3H3z"/><path d="M3 13h18v6H3z"/></svg>Utilization</div>
+        <span class="arrow">↗</span>
+        <div class="stats">
+          <div class="col"><div class="kv"><b>65%</b><span>Syncs</span></div><div class="kv"><b>82%</b><span>Fetches</span></div></div>
+          <div class="mid"><span>Average Account Stats</span><div class="big">56,1<sup>%</sup></div></div>
+          <div class="col"><div class="kv r"><b>34%</b><span>Manuals</span></div><div class="kv r"><b>12%</b><span>Autosync</span></div></div>
+        </div>
+        <div class="chart" data-seed="3" data-cut="0.55"></div>
+        <div class="axis"><span>Jun</span><span>Jul</span></div>
+      </div>
+
+      <!-- Timely Closures -->
+      <div class="card s3">
+        <div class="card-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h7l2 2h9v12H3z"/><path d="M9 13l2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/></svg>Timely Closures</div>
+        <span class="arrow">↗</span>
+        <div class="stats">
+          <div class="col"><div class="kv"><b>84</b><span>Done</span></div><div class="kv"><b>24%</b><span>Active</span></div></div>
+          <div class="mid"><span>Average Account Stats</span><div class="big">82,6<sup>%</sup></div></div>
+          <div class="col"><div class="kv r"><b>84/0%</b><span>OnTime</span></div><div class="kv r"><b>19/5</b><span>Timely</span></div></div>
+        </div>
+        <div class="chart" data-seed="11" data-cut="0.55"></div>
+        <div class="axis"><span>Jun</span><span>Jul</span></div>
+      </div>
+
+      <!-- Contacts -->
+      <div class="card s2 contact"><span>👤</span><div class="who"><b>Eva Robinson</b><span>eva.r@syncdesk.co</span></div><span class="arrow">↗</span></div>
+      <div class="card s2 contact"><span>👤</span><div class="who"><b>Helena Crims</b><span>helena.c@veria.tech</span></div><span class="arrow">↗</span></div>
+      <div class="card s2 contact"><span>👤</span><div class="who"><b>Anna Morris</b><span>anna@domain.io</span></div><span class="arrow">↗</span></div>
+    </div>
+
+    <!-- AI Assistant -->
+    <aside class="card ai">
+      <div class="card-title" style="color:#8a8a8a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg>AI Assistant</div>
+      <span class="arrow">⤡</span>
+      <div id="chat">
+        <div class="msg">
+          <div class="avatar">JL</div>
+          <div class="body">
+            <div class="who">Jordan Lee</div>
+            <div class="txt">Hey Daxa, Can you check for discrepancies in revenue vs. projected values?</div>
+            <div class="att"><div class="docs"><i></i><i></i></div><div class="id">ID: #6287439</div></div>
+          </div>
+          <span class="time">10:12</span>
+        </div>
+        <div class="msg">
+          <div class="bot"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 2 C16 10 20 14 28 15 C20 16 16 20 15 28 C14 20 10 16 2 15 C10 14 14 10 15 2Z" fill="#0d0d0d" transform="rotate(20 15 15)"/></svg></div>
+          <div class="body">
+            <div class="who">Daxa</div>
+            <div class="txt" style="font-weight:500">Main Deviations by Month:</div>
+            <ul class="dev">
+              <li><span>July</span><span>$18.9K</span></li>
+              <li><span>August</span><span>$21.7K</span></li>
+              <li class="on"><span>September</span><span>$11.9K</span></li>
+            </ul>
+          </div>
+        </div>
+        <div style="position:relative;padding-left:82px">
+          <div class="pbar"><div class="seg grn" style="width:22px"></div><div class="seg dark" style="width:46px"></div><div class="fill" style="width:62%"></div><div class="ticks"></div></div>
+          <span class="time">10:13</span>
+        </div>
+      </div>
+      <div class="ai-tools">
+        <button class="tool">📄 Files</button>
+        <button class="tool">🖼 Images</button>
+        <button class="tool">🎙 Audio Chat</button>
+      </div>
+      <form class="composer" id="composer">
+        <input id="prompt" placeholder="Enter your AI Assistant Request" autocomplete="off">
+        <button type="button" class="plus">+</button>
+        <button type="submit" class="send"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+      </form>
+    </aside>
+  </section>
+</div>
+
+<script>
+  // Gauge (semi-circle)
+  (function(){
+    const W=300,H=190,cx=W/2,cy=180,r=140,pct=0.7174;
+    const pt=a=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+    const arc=(a0,a1)=>{const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return`M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`};
+    const a0=Math.PI*0.97,aEnd=Math.PI*0.03,aVal=a0-(a0-aEnd)*pct;
+    const [gx,gy]=pt(aVal);
+    document.getElementById('gauge').insertAdjacentHTML('afterbegin',
+      `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <path d="${arc(a0,aEnd)}" stroke="#ececec" stroke-width="3" fill="none"/>
+        <path d="${arc(a0,aVal+0.25)}" stroke="#d0d0d0" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="${arc(aVal+0.2,aVal)}" stroke="#0d0d0d" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <circle cx="${gx}" cy="${gy}" r="8" fill="#7ee787" stroke="#fff" stroke-width="2"/>
+      </svg>`);
+  })();
+
+  // Bar + line charts
+  document.querySelectorAll('.chart').forEach(el=>{
+    let s=+el.dataset.seed; const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+    const W=600,H=150,N=150,cut=Math.floor(N*el.dataset.cut);
+    let bars='',line='';
+    for(let i=0;i<N;i++){
+      const x=i*W/N+1, t=i/cut;
+      if(i<cut){
+        const base=40+45*Math.sin(t*Math.PI*0.9)+rnd()*25;
+        const tall=rnd()>0.72&&t>0.3;
+        const h=tall?base+rnd()*40:base*0.75;
+        bars+=`<rect x="${x}" y="${H-h}" width="1.6" height="${h}" fill="${tall?'#0d0d0d':'#c9c9c9'}"/>`;
+        const ly=H-(55+40*Math.sin(t*Math.PI*0.95)+Math.sin(i*0.6)*3);
+        line+=(i?'L':'M')+x+' '+ly;
+      } else {
+        bars+=`<rect x="${x}" y="${H-18}" width="1" height="18" fill="#d6d6d6"/>`;
+      }
+    }
+    const cx=cut*W/N;
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bars}
+      <path d="${line}" stroke="#0d0d0d" stroke-width="1.5" fill="none"/>
+      <rect x="${cx}" y="0" width="2" height="${H}" fill="#7ee787"/>
+      <rect x="${cx*0.38}" y="${H*0.3}" width="2" height="${H*0.7}" fill="#7ee787"/></svg>`;
+  });
+
+  // Fake chat
+  document.getElementById('composer').addEventListener('submit',e=>{
+    e.preventDefault();
+    const inp=document.getElementById('prompt'), v=inp.value.trim(); if(!v) return;
+    const chat=document.getElementById('chat');
+    const m=document.createElement('div'); m.className='msg';
+    m.innerHTML='<div class="avatar">JL</div><div class="body"><div class="who">Jordan Lee</div><div class="txt"></div></div>';
+    m.querySelector('.txt').textContent=v; chat.appendChild(m); inp.value='';
+  });
+</script>
+</body>
+</html>
