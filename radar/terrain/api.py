@@ -41,6 +41,8 @@ def _visite(cur, planif_id: str, technicien_id: str) -> dict:
         raise HTTPException(404, "Cette intervention n'existe pas.")
     if fil.technicien(cur, technicien_id) is None:
         raise HTTPException(404, "Ce technicien n'existe pas ou n'a pas d'intervention cette semaine.")
+    if v.get("technicien") and v["technicien"] != technicien_id:
+        raise HTTPException(403, "Cette intervention est affectée à un autre technicien.")
     return v
 
 

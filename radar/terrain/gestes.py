@@ -35,14 +35,17 @@ REDACTION_DEVIS = ConsigneRedaction(
     gabarit_objet="Remplacement de votre {{materiel}} — proposition",
     gabarit_corps=(
         "Madame, Monsieur,\n\n"
-        "Lors de sa visite du {{date_visite}}, notre technicien {{technicien}} a examiné votre {{materiel}} "
-        "({{marque}}, mise en service il y a {{age_ans}} ans), qui a connu {{pannes_24_mois}} interventions en deux ans.\n"
+        "Lors de sa visite du {{date_visite}}, notre technicien {{technicien}} a examiné votre {{materiel}}"
+        "{{phrase_machine}}, qui a connu {{pannes_24_mois}} interventions en deux ans.\n"
         "{{phrase_fluide}}\n\n"
         "Nous vous proposons son remplacement, pour un montant estimé à {{montant_ht}} hors taxes, "
         "à confirmer par le devis détaillé.\n\n"
         "Cordialement,\n{{agence}}"
     ),
 )
+
+
+from radar.regles.marge import TAUX_MARGE_APRES_POSE
 
 
 class GesteInvalide(Exception):
@@ -196,7 +199,7 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
         [regles.DELAI_DEVIS_RAPIDE_JOURS, debut],
     ).fetchall()[0]
     proba = round(signes / envoyes, 3) if envoyes else 0.0
-    contribution = round(montant * regles.MARGE_APRES_POSE_ESTIMEE, 2)
+    contribution = round(montant * TAUX_MARGE_APRES_POSE, 2)
     pannes = fil.lignes(
         cur,
         """SELECT * FROM interventions WHERE equipement_id = ? AND type IN ('depannage', 'revisite') AND date_intervention >= ?
@@ -246,6 +249,8 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
         "taux_signature_pct": round(proba * 100, 1),
     }
     faits["phrase_fluide"] = remplir(phrase_fluide, faits) if r404a else ""
+    morceaux = [x for x in (m.get("marque"), f"mise en service il y a {age} ans" if age is not None else None) if x]
+    faits["phrase_machine"] = f" ({', '.join(morceaux)})" if morceaux else ""
     return Action(
         id=f"{module}:terrain:{v['planif_id']}",
         module=module,
@@ -268,8 +273,6 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
         regle_id=f"terrain.devis_remplacement.{'r404a' if r404a else 'machine'}",
         calcul=[
             LigneCalcul(libelle=f"Prix médian de {len(acceptes)} devis acceptés « {objet} »", montant=montant, source="table devis"),
-            LigneCalcul(libelle="Marge après pose estimée", quantite=regles.MARGE_APRES_POSE_ESTIMEE, prix_unitaire=montant, montant=contribution, source="docs/RADAR.md, section 5"),
-            LigneCalcul(libelle=f"Taux de signature des devis envoyés en moins de {regles.DELAI_DEVIS_RAPIDE_JOURS} jours ({signes} sur {envoyes}, 12 mois)", montant=round(contribution * proba, 2), source="table devis"),
         ],
         preuves=preuves,
         faits=faits,

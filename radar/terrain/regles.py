@@ -30,7 +30,7 @@ FIN_ENTRETIEN_R404A = date(2029, 12, 31)
 FLUIDE_A_REMPLACER = "R404A"
 
 # Marge après pose estimée d'un remplacement de machine (docs/RADAR.md, section 5).
-MARGE_APRES_POSE_ESTIMEE = 0.31
+from radar.regles.marge import TAUX_MARGE_APRES_POSE as MARGE_APRES_POSE_ESTIMEE  # noqa: F401
 
 # Durée de main-d'œuvre quand le technicien ne la saisit pas : annoncée comme telle dans le calcul.
 DUREE_PAR_DEFAUT_MIN = 60
