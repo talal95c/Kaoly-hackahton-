@@ -242,7 +242,7 @@ function Assistant() {
           <time>10:12</time>
         </div>
         <div className="msg">
-          <span className="bot">{I.logo}</span>
+          <span className="bot grain">{I.logo}</span>
           <div className="msg__body">
             <b className="msg__who">Daxa</b>
             <p className="strong">Main deviations by month:</p>
@@ -261,7 +261,7 @@ function Assistant() {
           {msgs.map(m => (
             <motion.div key={m.id} className="msg" layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}>
-              {m.from === "me" ? <Avatar name="Jordan Lee" size="lg" /> : <span className="bot">{I.logo}</span>}
+              {m.from === "me" ? <Avatar name="Jordan Lee" size="lg" /> : <span className="bot grain">{I.logo}</span>}
               <div className="msg__body">
                 <b className="msg__who">{m.from === "me" ? "Jordan Lee" : "Daxa"}</b>
                 <p>{m.text}</p>
@@ -271,7 +271,7 @@ function Assistant() {
           ))}
           {typing && (
             <motion.div key="typing" className="msg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <span className="bot">{I.logo}</span>
+              <span className="bot grain">{I.logo}</span>
               <div className="msg__body typing">
                 <b className="msg__who">Daxa</b>
                 <Skeleton width="85%" /><Skeleton width="60%" />
@@ -308,7 +308,7 @@ export default function App() {
   return (
     <TooltipProvider className="page">
       <motion.header className="top" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
-        <motion.a href="#" className="logo" aria-label="Home" whileHover={{ rotate: 8, scale: 1.04 }} transition={{ type: "spring", stiffness: 300 }}>{I.logo}</motion.a>
+        <motion.a href="#" className="logo grain" aria-label="Home" whileHover={{ rotate: 8, scale: 1.04 }} transition={{ type: "spring", stiffness: 300 }}>{I.logo}</motion.a>
         <Segmented className="nav" value={tab} onValueChange={setTab} options={[
           { value: "overview", label: "Overview" },
           { value: "analytics", label: "Analytics" },
@@ -349,7 +349,7 @@ export default function App() {
           transition={{ delay: 0.35, type: "spring", stiffness: 90, damping: 16 }}>
           <CardStack label="Insights" onIndexChange={setSlide}>
             {INSIGHTS.map(c => (
-              <Gradient key={c.title} variant="mesh" colors={MINT} speed={0.5} className="insight">
+              <Gradient key={c.title} variant="mesh" colors={MINT} speed={0.5} dither={0.6} className="insight grain">
                 <div className="insight__in">
                   <div className="insight__head"><span>{I.bolt}{c.title}</span>{I.arrow}</div>
                   <p><b>{c.lead}</b>, {c.text} <b>{c.value}</b></p>
