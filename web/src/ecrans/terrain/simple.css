@@ -114,3 +114,24 @@
 .tx-suite li[data-etat="avenir"] strong { color: var(--tx-doux); }
 
 @media (prefers-reduced-motion: reduce) { .tx-roue { animation-duration: 2.4s; } }
+
+/* Le cadre de l'appli technicien : les jetons que l'ancienne coquille définissait, dans le vert de Dara terrain. */
+.terrain-simple[data-theme] {
+  --fabric-surface: #15171c;
+  --fabric-panel: #111317;
+  --fabric-raised: #1f2228;
+  --fabric-text: #f4f5f6;
+  --fabric-text-mid: #b3b6bd;
+  --trait: #ffffff14;
+  --bleu: #7cf2b0;
+  --accent-fort: #7cf2b0;
+  --accent-pale: #12241c;
+  --accent-ligne: #2b5a44;
+  display: block;
+  min-height: 100svh;
+  background: #0b0c0f;
+  color: #f4f5f6;
+  color-scheme: dark;
+  font: 450 15px/1.45 "Geist Variable", system-ui, sans-serif;
+}
+.terrain-simple .micro__pastille { color: #062014; }
