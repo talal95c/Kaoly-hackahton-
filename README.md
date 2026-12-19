@@ -28,7 +28,7 @@
 ## 2. Ce qu'on a construit
 
 1. **Le socle** : les 20 exports (Paris : Sellsy, Sage, appli terrain ; Lyon : EBP, bons papier ressaisis) lus et normalisés dans DuckDB en ~5 s — séparateur `;`, BOM, décimales à virgule, durées « 1h16 », initiales ambiguës (LMA, DDE), 1 582 factures lyonnaises sans bon rapprochées par client, date et montant. Chaque ligne garde son fichier et son numéro de ligne.
-2. **Les modules**, un dossier chacun, découverts automatiquement : M1 devis, M2 R404A, M3 tout facturer, M5 contrats, M7 recouvrement (M4 et M6 en cours). Chacun produit des **actions chiffrées** : montant calculé par des règles en code (grille 2026, conditions des contrats, catalogue), détail du calcul, **preuves relues en direct** dans le socle.
+2. **Les modules**, un dossier chacun, découverts automatiquement : M1 devis, M2 R404A, M3 tout facturer, M5 contrats, M7 recouvrement (M4 étanchéité et M6 garanties coupés faute de temps : leurs signaux restent sur les cartes du technicien). Chacun produit des **actions chiffrées** : montant calculé par des règles en code (grille 2026, conditions des contrats, catalogue), détail du calcul, **preuves relues en direct** dans le socle.
 3. **La rédaction contrôlée** : le modèle écrit le document avec des variables (`{{montant_ht}}`) que le code remplace — il ne tape jamais un chiffre — puis un **contrôleur déterministe** rejette tout nombre, date ou identifiant absent des faits calculés. Deux rejets : gabarit de secours, affiché comme tel.
 4. **Le journal en ajout seul** (la base refuse UPDATE et DELETE) : la file, les totaux et la boîte d'envoi de démonstration en sont des projections. Rien n'est envoyé à personne.
 5. **La version technicien** (`/terrain`, sur téléphone) : le fil du jour avec ce que Radar sait de chaque client et machine ; **photo de la plaque** lue par Gemini (fluide, charge, année) et confirmée d'un geste ; **dictée du compte rendu** → pièces posées validées contre le catalogue → brouillon de facture dans la file du bureau ; **Radar parle** (l'essentiel de la carte, à voix haute) ; « **C'est fait, lance le devis** ».
@@ -39,9 +39,9 @@
 
 Ouvrir **[l'application](https://radar-production-6553515a.up.railway.app)** :
 
-1. **Bureau** → la file : chercher `LY26-5799` → la fiche montre le calcul (86 € de main-d'œuvre + compresseur `COMP-GLA-100` au prix catalogue), les preuves (la ligne 12 888 de `interventions_lyon.csv`, la pièce lue dans le texte libre, l'absence de facture **recomptée à l'instant**), les initiales LMA résolues par le métier. « Régénérer » fait rédiger la facture en direct (~1,5 s), le contrôleur affiche les valeurs vérifiées.
+1. **Bureau** → « Aujourd'hui » (choisir un rôle : ADV, Recouvrement, Direction) → chercher `LY26-5799` → la fiche montre le calcul (86 € de main-d'œuvre + compresseur `COMP-GLA-100` au prix catalogue), les preuves (la ligne 12 888 de `interventions_lyon.csv`, la pièce lue dans le texte libre, l'absence de facture **recomptée à l'instant**), les initiales LMA résolues par le métier. « Régénérer » fait rédiger la facture en direct (~1,5 s), le contrôleur affiche les valeurs vérifiées.
 2. **« Relancer Radar »** (en-tête) : toute la chaîne est rejouée sur les fichiers bruts devant vous — fichiers lus, lignes, rapprochements, actions, euros — en ~5 s.
-3. **Téléphone** → [`/terrain`](https://radar-production-6553515a.up.railway.app/terrain) : choisir Maxime Bourgeois, le 3 décembre → la carte de l'Hôtel Le Opale (chambre froide `EQ-207240`, R404A, 17 ans, 6 pannes) ; dicter « j'ai changé le compresseur Glacéo 100 » → confirmer → l'action apparaît **en tête de la file du bureau**, marquée « depuis le terrain ».
+3. **Téléphone** → [`/terrain`](https://radar-production-6553515a.up.railway.app/terrain) : choisir Maxime Bourgeois, le 3 décembre → la carte de l'Hôtel Le Opale (chambre froide `EQ-207240`, R404A, 17 ans, 6 pannes) ; dicter « j'ai changé le compresseur Glacéo 100 » → confirmer → la facture et le devis apparaissent **en tête de « Aujourd'hui » pour l'ADV**, marquée « depuis le terrain ».
 
 ---
 
@@ -153,6 +153,8 @@ flowchart TB
 - **Contre les hallucinations.** Les chiffres du pitch sont **des tests** sur les données réelles (`tests/`, `radar/modules/*/tests/`) et un contrôle de CI échoue si l'un d'eux apparaît en dur dans le code du produit. Chaque PR est relue par un agent **en contexte neuf qui ne peut pas modifier le code** (il a trouvé, entre autres, une lettre d'avoir qui réclamait des pénalités, et un DSO mal défini). Dans le produit, le contrôleur déterministe joue le même rôle entre l'IA et l'humain. Les écarts aux valeurs de référence sont gardés et expliqués, pas masqués ([`orchestration/JOURNAL.md`](orchestration/JOURNAL.md)).
 
 ---
+
+Scripts de démo et questions du jury : [`docs/demo/`](docs/demo/).
 
 ## 6. Architecture, API externes et crédits
 
