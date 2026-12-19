@@ -30,7 +30,7 @@ import "./assistante.css";
 type Echange = { question: string; reponse?: Reponse; erreur?: string };
 type Cle = "integration" | "q-devis" | "devis" | "terrain" | "envoye" | `c${number}`;
 const SCENARIO: Cle[] = ["integration", "q-devis", "devis", "terrain", "envoye"];
-const QUESTION_DEVIS = "Quels devis envoyer en premier ?";
+const QUESTION_DEVIS = "Quels devis traiter en premier ?";
 
 const capitale = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -40,7 +40,7 @@ function libelleSujet(s: Sujet) {
   const un = s.total <= 1;
   switch (s.module) {
     case "m1":
-      return un ? "devis attend d'être envoyé" : "devis attendent d'être envoyés";
+      return "devis à traiter";
     case "m3":
       return un ? "intervention à facturer" : "interventions à facturer";
     case "m5":
@@ -128,13 +128,13 @@ function MessagePriorites({ d, sujet }: { d: DossierDevis; sujet?: Sujet }) {
   return (
     <MessageDara>
       <p>
-        Les plus anciens d'abord. En ce moment, un devis met {nombre(m.delai_median_envoi_jours)} jours à partir, et ça se paie : envoyés sous deux jours, ils
-        sont signés {nombre(m.signature_rapide_pct, 1)} % du temps, contre {nombre(m.signature_lente_pct, 1)} % au-delà.
+        Ceux-ci d'abord : ce sont les plus gros. Et le temps compte : un devis met en ce moment {nombre(m.delai_median_envoi_jours)} jours à partir ; envoyé
+        sous deux jours, il est signé {nombre(m.signature_rapide_pct, 1)} % du temps, contre {nombre(m.signature_lente_pct, 1)} % au-delà.
       </p>
       {sujet && sujet.dossiers.length > 0 && <ListeDossiers dossiers={sujet.dossiers.slice(0, 3)} />}
       {sujet && sujet.total > 0 && (
         <Link className="da-tout" to="/radar/actions?site=paris&module=m1&statut=a_valider">
-          Voir les {formatNombre(sujet.total)} devis à envoyer
+          Voir les {formatNombre(sujet.total)} devis à traiter
         </Link>
       )}
     </MessageDara>
