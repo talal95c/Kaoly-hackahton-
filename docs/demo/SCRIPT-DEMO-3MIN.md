@@ -3,7 +3,7 @@
 URL : https://radar-production-6553515a.up.railway.app. L'ordinateur est projeté et sert pour le bureau ; le téléphone sert pour le technicien (`/terrain`).
 
 ## 0:00 – 0:20 · La landing
-Elle présente Radar : ce qu'il trouve, module par module, avec les chiffres calculés en direct par l'API. Puis cliquer sur **Ouvrir Radar**.
+Elle présente Dara : ce qu'il trouve, module par module, avec les chiffres calculés en direct par l'API. Puis cliquer sur **Ouvrir Dara**.
 
 ## 0:20 – 1:00 · Le bureau, « Aujourd'hui »
 1. Choisir le rôle **ADV**. On voit les actions du jour : un verbe, le pourquoi, l'échéance, et le montant en second.
@@ -23,7 +23,7 @@ Elle présente Radar : ce qu'il trouve, module par module, avec les chiffres cal
 3. Passer au rôle **Recouvrement** pour montrer les relances et les avoirs, puis au rôle **Direction** pour montrer toutes les familles.
 
 ## 2:40 – 3:00 · La confiance
-- Cliquer sur **Relancer Radar** : toute la chaîne est rejouée sur les fichiers bruts, en environ 5 s.
+- Cliquer sur **Relancer Dara** : toute la chaîne est rejouée sur les fichiers bruts, en environ 5 s.
 - Ouvrir la page **Architecture** : le schéma est généré par le code, et le coût de l'IA est mesuré appel par appel.
 - Conclure : « Le code calcule, l'IA écrit, un contrôleur vérifie, l'humain valide. »
 

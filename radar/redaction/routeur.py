@@ -52,7 +52,7 @@ class ReponseIA:
 
 
 class QuotaAtteint(Exception):
-    """Le fournisseur refuse (429) ou le plafond quotidien de Radar est atteint."""
+    """Le fournisseur refuse (429) ou le plafond quotidien de Dara est atteint."""
 
 
 class ClientIA(Protocol):

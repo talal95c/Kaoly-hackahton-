@@ -1,7 +1,7 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "Radar",
+  "title": "Dara",
   "description": "Chaque euro que Brévane a gagné sans l'encaisser.",
   "version": "1.0"
  },
@@ -1721,12 +1721,12 @@
      "schema_execution": {
       "type": "string",
       "title": "Schema Execution",
-      "description": "Diagramme Mermaid généré par le registre : comment l'IA fait tourner Radar"
+      "description": "Diagramme Mermaid généré par le registre : comment l'IA fait tourner Dara"
      },
      "schema_construction": {
       "type": "string",
       "title": "Schema Construction",
-      "description": "Diagramme Mermaid : comment l'IA a construit Radar"
+      "description": "Diagramme Mermaid : comment l'IA a construit Dara"
      },
      "modules": {
       "items": {
@@ -2498,7 +2498,7 @@
      "declencheur": {
       "type": "string",
       "title": "Declencheur",
-      "description": "fabrication de l'image, bouton Relancer Radar…"
+      "description": "fabrication de l'image, bouton Relancer Dara…"
      },
      "date_reference": {
       "type": "string",
@@ -3171,7 +3171,7 @@
      "produit": {
       "type": "string",
       "title": "Produit",
-      "default": "Radar"
+      "default": "Dara"
      },
      "date_reference": {
       "type": "string",
@@ -3907,7 +3907,7 @@
      "detail"
     ],
     "title": "Signal",
-    "description": "Ce que Radar sait d'un client ou d'une machine, dit simplement au technicien."
+    "description": "Ce que Dara sait d'un client ou d'une machine, dit simplement au technicien."
    },
    "Technicien": {
     "properties": {
@@ -4164,7 +4164,7 @@
      "type"
     ],
     "title": "TraceExecution",
-    "description": "Un message du flux en direct de « Relancer Radar » (événements SSE sur /api/executions/flux)."
+    "description": "Un message du flux en direct de « Relancer Dara » (événements SSE sur /api/executions/flux)."
    },
    "UsageIA": {
     "properties": {

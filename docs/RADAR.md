@@ -1,8 +1,8 @@
-# Radar — concept produit
+# Dara — concept produit
 
 *Kaoly Hackathon 2026 · Brévane Froid & Cuisine · version du 19 décembre 2026*
 
-> **En une phrase :** Radar relie tous les clients et toutes les machines de Brévane, repère chaque euro déjà gagné mais pas encaissé, ou à gagner tout de suite, et prépare l'action qui va avec (facture, devis, relance, proposition de contrat, demande de garantie), que l'équipe valide en un clic.
+> **En une phrase :** Dara relie tous les clients et toutes les machines de Brévane, repère chaque euro déjà gagné mais pas encaissé, ou à gagner tout de suite, et prépare l'action qui va avec (facture, devis, relance, proposition de contrat, demande de garantie), que l'équipe valide en un clic.
 
 Tous les chiffres de ce document sont recalculés à partir des 20 exports bruts du dépôt, au 1er décembre 2026 (date de l'export, qui est le « aujourd'hui » du jeu de données). L'historique va de décembre 2024 à novembre 2026, avec en plus le planning du 1er au 5 décembre 2026.
 
@@ -46,14 +46,14 @@ L'argent fuit à sept endroits, et à chaque fois quelqu'un dit en interview que
 
 ### Le principe
 
-Radar a deux couches :
+Dara a deux couches :
 
 1. **Le socle** : une vue unifiée de tous les clients (Paris et Lyon, doublons rapprochés) et de toutes leurs machines, avec pour chacune son historique (pannes, interventions, factures, devis, contrat, contrôles, garantie, fluide).
 2. **Les agents** : sept modules qui parcourent ce socle et produisent des **actions chiffrées en euros**. Chaque action arrive avec sa preuve (les lignes de données qui la justifient) et son document prêt à partir.
 
-Les équipes ne regardent pas des graphiques : elles traitent une file d'actions triées par valeur, comme une boîte de réception. Valider, modifier ou ignorer. Radar suit ensuite chaque action jusqu'à l'encaissement ou la signature, et un compteur montre l'argent récupéré face à l'objectif du tribunal.
+Les équipes ne regardent pas des graphiques : elles traitent une file d'actions triées par valeur, comme une boîte de réception. Valider, modifier ou ignorer. Dara suit ensuite chaque action jusqu'à l'encaissement ou la signature, et un compteur montre l'argent récupéré face à l'objectif du tribunal.
 
-### Ce qui distingue Radar d'un tableau de bord
+### Ce qui distingue Dara d'un tableau de bord
 
 - Chaque ligne est une **action**, pas un indicateur. Elle a un montant, une échéance, un responsable et un document.
 - Les documents sont **réels** : brouillon de facture, devis, courrier de relance, proposition de renouvellement, dossier de garantie. Tous sont calculés sur les vraies données.
@@ -62,7 +62,7 @@ Les équipes ne regardent pas des graphiques : elles traitent une file d'actions
 
 ### Pour qui
 
-| Personne | Ce que Radar lui apporte |
+| Personne | Ce que Dara lui apporte |
 | --- | --- |
 | PDG (Marion) | Le chiffre de l'argent récupéré, signé et encaissé, face au 1 M€ du tribunal |
 | DAF et chargée de recouvrement | Les factures oubliées, les erreurs avant envoi, les relances priorisées |
@@ -284,22 +284,22 @@ Le règlement du hackathon interdit de contacter les personnes présentes dans l
 ### Le prix
 
 - **1 500 € par mois, tout compris**, sans frais d'installation, résiliable. C'est une charge et non un investissement, donc pas besoin de l'accord de l'administratrice judiciaire, qui doit approuver tout investissement au-delà de 10 k€.
-- **Option sans risque** : 0 € fixe et 3 % de ce que Radar fait encaisser ou signer.
+- **Option sans risque** : 0 € fixe et 3 % de ce que Dara fait encaisser ou signer.
 - **Nos coûts** : la rédaction par l'IA et l'hébergement restent sous 200 € par mois (estimation).
 
 ### Pourquoi Marion signe
 
-- Le premier lundi, Radar trouve 66,7 k€ de travail jamais facturé : plus de trois ans et demi d'abonnement.
+- Le premier lundi, Dara trouve 66,7 k€ de travail jamais facturé : plus de trois ans et demi d'abonnement.
 - Sur un an : 0,7 à 0,95 M€ de marge mesurée, et 0,8 M€ de trésorerie au premier semestre.
 - Pas d'embauche, pas de licenciement : les mêmes équipes, mieux outillées. Ça répond à sa question sur l'ADV et le service client.
 
 ### Le pitch de 20 secondes
 
-> « Radar lit toutes les données de Brévane et, chaque matin, donne aux équipes la liste des actions qui rapportent : facturer ce qui a été fait, envoyer les devis le jour même, remplacer les machines que la loi va condamner, relancer les impayés. Le premier lundi, il trouve 66 700 euros de travail jamais facturé, soit plus de trois ans d'abonnement. Sur un an, c'est de 0,7 à près de 1 million d'euros de marge mesurée, sans embaucher personne. »
+> « Dara lit toutes les données de Brévane et, chaque matin, donne aux équipes la liste des actions qui rapportent : facturer ce qui a été fait, envoyer les devis le jour même, remplacer les machines que la loi va condamner, relancer les impayés. Le premier lundi, il trouve 66 700 euros de travail jamais facturé, soit plus de trois ans d'abonnement. Sur un an, c'est de 0,7 à près de 1 million d'euros de marge mesurée, sans embaucher personne. »
 
 ### Pour Kaoly
 
-Toutes les PME de maintenance ont les mêmes fuites : interventions non facturées, devis lents, contrats non renouvelés, impayés. Toutes les entreprises du froid en Europe ont la même échéance R404A de fin 2029. Radar se réutilise avec les connecteurs de chaque logiciel et la grille tarifaire de chaque entreprise.
+Toutes les PME de maintenance ont les mêmes fuites : interventions non facturées, devis lents, contrats non renouvelés, impayés. Toutes les entreprises du froid en Europe ont la même échéance R404A de fin 2029. Dara se réutilise avec les connecteurs de chaque logiciel et la grille tarifaire de chaque entreprise.
 
 ---
 

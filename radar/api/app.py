@@ -1,4 +1,4 @@
-"""Assemblage de l'API de Radar. Un seul service : l'API et le front compilé, sur une seule origine."""
+"""Assemblage de l'API de Dara. Un seul service : l'API et le front compilé, sur une seule origine."""
 
 from __future__ import annotations
 
@@ -314,7 +314,7 @@ def valider(requete: Request, action_id: str) -> s.ActionDetail:
         raise HTTPException(409, "Cette action est déjà validée.")
     doc = _document_courant(e, a)
     e.journal.ajouter("validee", action_id, "bureau", {"montant": a.montant})
-    # Radar n'envoie rien à personne : le document validé est déposé dans la boîte d'envoi de démonstration.
+    # Dara n'envoie rien à personne : le document validé est déposé dans la boîte d'envoi de démonstration.
     e.journal.ajouter("deposee", action_id, "radar", {"document": doc.model_dump(mode="json")})
     return _detail(e, action_id)
 

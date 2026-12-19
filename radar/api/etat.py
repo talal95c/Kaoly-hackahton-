@@ -70,7 +70,7 @@ class Etat:
             n += 1
         self.journal.ajouter("brouillons_charges", donnees={"evenements": n, "fichier": "radar/redaction/brouillons.jsonl"})
 
-    # ---------- Relancer Radar ----------
+    # ---------- Relancer Dara ----------
     def relancer(self) -> tuple[str, bool]:
         """Rejoue toute la chaîne sur les fichiers bruts, dans un nouveau fichier, puis bascule dessus."""
         with self._verrou:

@@ -196,7 +196,7 @@ class Technicien(BaseModel):
 
 
 class Signal(BaseModel):
-    """Ce que Radar sait d'un client ou d'une machine, dit simplement au technicien."""
+    """Ce que Dara sait d'un client ou d'une machine, dit simplement au technicien."""
 
     type: Literal["r404a", "garantie", "etancheite", "contrat", "impaye", "piece", "historique"]
     ton: Literal["alerte", "opportunite", "info"]
@@ -292,7 +292,7 @@ class ReponseGeste(BaseModel):
 
 
 class TraceExecution(BaseModel):
-    """Un message du flux en direct de « Relancer Radar » (événements SSE sur /api/executions/flux)."""
+    """Un message du flux en direct de « Relancer Dara » (événements SSE sur /api/executions/flux)."""
 
     execution_id: str
     type: Literal["etape", "fin", "erreur"]

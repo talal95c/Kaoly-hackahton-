@@ -1,4 +1,4 @@
-# Socle Radar — contrat des tables
+# Socle Dara — contrat des tables
 
 Généré par `uv run python -m radar.socle.construire --vues` (colonnes et types : `DESCRIBE`).
 Ouvrir : `from radar.socle import connexion; con = connexion()` (lecture seule ; `var/socle.duckdb` ou

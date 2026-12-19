@@ -722,12 +722,12 @@ export interface components {
         Architecture: {
             /**
              * Schema Execution
-             * @description Diagramme Mermaid généré par le registre : comment l'IA fait tourner Radar
+             * @description Diagramme Mermaid généré par le registre : comment l'IA fait tourner Dara
              */
             schema_execution: string;
             /**
              * Schema Construction
-             * @description Diagramme Mermaid : comment l'IA a construit Radar
+             * @description Diagramme Mermaid : comment l'IA a construit Dara
              */
             schema_construction: string;
             /** Modules */
@@ -1028,7 +1028,7 @@ export interface components {
             fin?: string | null;
             /**
              * Declencheur
-             * @description fabrication de l'image, bouton Relancer Radar…
+             * @description fabrication de l'image, bouton Relancer Dara…
              */
             declencheur: string;
             /**
@@ -1305,7 +1305,7 @@ export interface components {
         Meta: {
             /**
              * Produit
-             * @default Radar
+             * @default Dara
              */
             produit: string;
             /**
@@ -1589,7 +1589,7 @@ export interface components {
         };
         /**
          * Signal
-         * @description Ce que Radar sait d'un client ou d'une machine, dit simplement au technicien.
+         * @description Ce que Dara sait d'un client ou d'une machine, dit simplement au technicien.
          */
         Signal: {
             /**
@@ -1681,7 +1681,7 @@ export interface components {
         };
         /**
          * TraceExecution
-         * @description Un message du flux en direct de « Relancer Radar » (événements SSE sur /api/executions/flux).
+         * @description Un message du flux en direct de « Relancer Dara » (événements SSE sur /api/executions/flux).
          */
         TraceExecution: {
             /** Execution Id */

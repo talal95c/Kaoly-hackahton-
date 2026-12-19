@@ -9,7 +9,7 @@ export default function Chapitre5() {
   const m3 = data.m3;
   return (
     <>
-      <h2>Ce que Radar a trouvé</h2>
+      <h2>Ce que Dara a trouvé</h2>
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
         {data.marches.marches.map((m) => (
@@ -42,7 +42,7 @@ export default function Chapitre5() {
       {m3.encore_facturables != null && (
         <MessageRadar>
           <p>
-            Et en lisant, Radar a aussi trouvé {nombre(m3.encore_facturables)} interventions jamais facturées, encore facturables pour{" "}
+            Et en lisant, Dara a aussi trouvé {nombre(m3.encore_facturables)} interventions jamais facturées, encore facturables pour{" "}
             {euros(m3.montant_encore_facturable)}
             {m3.perdues_lyon ? `, et ${nombre(m3.perdues_lyon)} autres à Lyon dont le délai est passé (${euros(m3.montant_perdu_lyon)})` : ""}.
           </p>

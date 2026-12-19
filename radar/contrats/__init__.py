@@ -1,4 +1,4 @@
-"""Contrats partagés de Radar.
+"""Contrats partagés de Dara.
 
 Tout ce qui circule entre le socle, les modules, la rédaction, le contrôleur, le journal,
 l'API et le front est décrit ici. Fichier partagé : seul l'orchestrateur le modifie
@@ -181,7 +181,7 @@ class Execution(BaseModel):
     id: str
     debut: datetime
     fin: datetime | None = None
-    declencheur: str = Field(description="fabrication de l'image, bouton Relancer Radar…")
+    declencheur: str = Field(description="fabrication de l'image, bouton Relancer Dara…")
     date_reference: date
     etapes: list[EtapeExecution] = Field(default_factory=list)
     lignes_lues: int = 0

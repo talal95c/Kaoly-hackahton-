@@ -2,11 +2,11 @@
 
 **« Vos chiffres sont-ils inventés par l'IA ? »** Non. Ils sont calculés en code (DuckDB et règles Python) sur les fichiers bruts, et testés contre les valeurs de référence (`uv run pytest`). Le modèle écrit avec des variables `{{montant_ht}}` que le code remplit ; un contrôleur déterministe rejette tout nombre, date ou identifiant absent des faits calculés. Les écarts aux références sont documentés, pas masqués (`orchestration/JOURNAL.md`).
 
-**« Qu'est-ce qui est en direct ? »** Les preuves sont relues à chaque ouverture. « Relancer Radar » rejoue toute la chaîne (~5 s). La plaque, la dictée, la voix et les gestes de terrain sont en direct, tout comme « Régénérer ». Le haut de chaque module a été rédigé à l'avance par le vrai modèle et est affiché comme tel. Le reste est affiché comme gabarit tant qu'on ne demande pas de rédaction.
+**« Qu'est-ce qui est en direct ? »** Les preuves sont relues à chaque ouverture. « Relancer Dara » rejoue toute la chaîne (~5 s). La plaque, la dictée, la voix et les gestes de terrain sont en direct, tout comme « Régénérer ». Le haut de chaque module a été rédigé à l'avance par le vrai modèle et est affiché comme tel. Le reste est affiché comme gabarit tant qu'on ne demande pas de rédaction.
 
 **« Et si Gemini se trompe ou tombe ? »** Deux rejets du contrôleur, un quota atteint ou un délai dépassé, et c'est le gabarit du module qui s'affiche, présenté comme tel. Le modèle n'est jamais appelé à la validation. Sa lecture de plaque est toujours confirmée par le technicien.
 
-**« Pourquoi pas un tableau de bord ? »** Personne chez Brévane n'a le temps d'en ouvrir un. Radar donne à chacun ses actions du jour, déjà prêtes et prouvées, à valider en un clic, et il n'affiche pas de compteur.
+**« Pourquoi pas un tableau de bord ? »** Personne chez Brévane n'a le temps d'en ouvrir un. Dara donne à chacun ses actions du jour, déjà prêtes et prouvées, à valider en un clic, et il n'affiche pas de compteur.
 
 **« Envoyez-vous des e-mails aux clients ? »** Non, il n'y a aucun envoi dans le code. La boîte d'envoi est une démonstration. C'est aussi une règle des organisateurs : ne jamais contacter les personnes des données.
 

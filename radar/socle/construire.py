@@ -1,4 +1,4 @@
-"""Construit le socle DuckDB de Radar à partir des 20 fichiers bruts de `data/`.
+"""Construit le socle DuckDB de Dara à partir des 20 fichiers bruts de `data/`.
 
     uv run python -m radar.socle.construire          # écrit var/socle.duckdb (ou $RADAR_SOCLE)
     uv run python -m radar.socle.construire --vues   # + régénère radar/socle/VUES.md
@@ -551,7 +551,7 @@ def construire(chemin_db: str, dossier_data: str = "data", date_reference: date 
             "construit_le": construit_le.isoformat(), "tables": lignes, "traces": trace.evenements}
 
 
-ENTETE_VUES = """# Socle Radar — contrat des tables
+ENTETE_VUES = """# Socle Dara — contrat des tables
 
 Généré par `uv run python -m radar.socle.construire --vues` (colonnes et types : `DESCRIBE`).
 Ouvrir : `from radar.socle import connexion; con = connexion()` (lecture seule ; `var/socle.duckdb` ou

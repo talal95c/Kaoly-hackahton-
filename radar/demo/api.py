@@ -297,7 +297,7 @@ def r404a_voix(requete: Request) -> Response:
         audio, mime, cache, _ = ia.synthetiser(e.journal, prop["script"])
     except ia.IAIndisponible as err:
         raise HTTPException(503, str(err)) from err
-    return Response(audio, media_type=mime, headers={"X-Radar-Cache": "oui" if cache else "non"})
+    return Response(audio, media_type=mime, headers={"X-Dara-Cache": "oui" if cache else "non"})
 
 
 # ---------------------------------------------------------------- chapitre 5 : le résumé
@@ -305,7 +305,7 @@ _LIBELLES = {
     "geste_terrain": lambda e: e.donnees.get("libelle") or "Geste du technicien",
     "machine_completee": lambda e: "Fiche machine complétée par la photo de la plaque",
     "creee": lambda e: f"Action créée : {e.donnees.get('action', {}).get('titre', '')}".rstrip(" :"),
-    "redigee": lambda e: "Document rédigé par Radar et vérifié" if e.donnees.get("document", {}).get("origine") == "ia" else "Document préparé",
+    "redigee": lambda e: "Document rédigé par Dara et vérifié" if e.donnees.get("document", {}).get("origine") == "ia" else "Document préparé",
     "validee": lambda e: "Validé par le bureau",
     "deposee": lambda e: "Déposé dans les envoyés de démonstration (rien n'est parti)",
 }
@@ -332,7 +332,7 @@ def marches(requete: Request) -> dict:
     return {
         "marches": ms,
         "total": round(sum(m["resultat_attendu"] for m in ms), 2),
-        "definition": "Somme, sur les actions préparées par Radar, de la marge après pose multipliée par la probabilité de signature mesurée.",
+        "definition": "Somme, sur les actions préparées par Dara, de la marge après pose multipliée par la probabilité de signature mesurée.",
     }
 
 

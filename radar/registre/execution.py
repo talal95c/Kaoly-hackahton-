@@ -1,6 +1,6 @@
 """Une exécution complète de la chaîne : fichiers bruts → socle → règles → détecteurs → actions.
 
-Lancée à la fabrication de l'image (python -m radar.registre.execution) et par le bouton « Relancer Radar ».
+Lancée à la fabrication de l'image (python -m radar.registre.execution) et par le bouton « Relancer Dara ».
 Chaque étape est tracée : ce sont ces traces qui défilent en direct à l'écran et alimentent la page Architecture.
 """
 

@@ -16,13 +16,13 @@ Après une compaction : relire `orchestration/PROMPT-ORCHESTRATEUR.md`, ce fichi
 4. **Durcissement (15 h 15 – 16 h 10)** — parcours de démo dans un navigateur sur l'URL publique aux 4 tailles, chasse aux boutons sans effet et aux chaînes techniques, `check_submission.py`.
 5. **Soumission (16 h 10 – 17 h 15)** — README (gabarit des organisateurs), schéma généré, `docs/demo/`, fiche questions du jury, dépôt public, vérification finale.
 
-Priorités si le temps manque : M3 > M7 > M2 > M1 > M5 > M4 > M6 ; boucle technicien → bureau ; « Relancer Radar » ; carte et fiches en dernier.
+Priorités si le temps manque : M3 > M7 > M2 > M1 > M5 > M4 > M6 ; boucle technicien → bureau ; « Relancer Dara » ; carte et fiches en dernier.
 
 ## Décisions et écarts
 - **Compteur** : `detecte` (somme brute) et `attendu` (pondéré par la probabilité) — un devis de remplacement n'est pas de l'argent acquis.
 - **Fiche d'action sans brouillon** : le gabarit du module est rempli à la volée et affiché comme gabarit ; le modèle n'est appelé que par « Régénérer », à la validation, ou à l'avance (application publique, quota AI Studio).
 - **Actions de terrain** : elles vivent dans le journal (événement `creee`), pas dans le socle, qui reste en lecture seule ; la file fusionne les deux.
-- **« Relancer Radar »** : reconstruit un nouveau fichier DuckDB depuis les fichiers bruts, puis bascule la connexion ; flux SSE des vraies traces.
+- **« Relancer Dara »** : reconstruit un nouveau fichier DuckDB depuis les fichiers bruts, puis bascule la connexion ; flux SSE des vraies traces.
 - **Phase 1 sans PR** : squelette poussé directement sur `main` par l'orchestrateur (périmètres disjoints par dossier) ; le cycle issue → worktree → PR → relecture commence à l'éventail.
 - **Hooks** : le mode auto de Claude Code a refusé la modification de `.claude/settings.json` (hooks + autorisations). Le registre de construction est donc alimenté par un script lancé par l'orchestrateur à chaque fin de sous-agent, à partir de la notification de la tâche (rôle, modèle, jetons, durée) ; à soumettre à Wassim.
 
@@ -35,7 +35,7 @@ Priorités si le temps manque : M3 > M7 > M2 > M1 > M5 > M4 > M6 ; boucle techni
 - Modèle « argumenté » : `gemini-pro-latest` → `gemini-3.8-flash` (cran 1, configuration) : les alias Pro et « -latest » renvoient 404 avec notre clé ; 3.8-flash met 20 à 40 s, donc délai de 40 s puis repli sur `gemini-3.5-flash-lite`.
 - Rédaction : la fiche affiche le **gabarit** tant qu'aucune rédaction n'existe (cran 4 affiché comme gabarit) ; le modèle rédige sur « Régénérer » (direct, ~1,5 s) et à l'avance pour le haut de chaque module par le vrai modèle (cran 2, fait : `radar/redaction/brouillons.jsonl`, 32 documents sur 40, les 8 autres en gabarit après refus ou délai).
 - Déploiement : `railway up` depuis WSL échoue (WSL monte à 100 Ko/s) → déploiement depuis Windows (`orchestration/scripts/deployer-windows.ps1`, ~50 s).
-- Synthèse vocale : Gemini TTS met 27 à 52 s (inutilisable en direct) → Gradium (cran 1, la clé `gsk_` est une clé Gradium, vérifié par appel réel ; Groq la refuse). Voix mise en cache sur disque par texte, signalé par l'en-tête `X-Radar-Cache`.
+- Synthèse vocale : Gemini TTS met 27 à 52 s (inutilisable en direct) → Gradium (cran 1, la clé `gsk_` est une clé Gradium, vérifié par appel réel ; Groq la refuse). Voix mise en cache sur disque par texte, signalé par l'en-tête `X-Dara-Cache`.
 - Transcription : Gemini `gemini-3.5-flash-lite` (cran 1) ; Gradium ASR testé en repli (4 s, refuse webm).
 - Photos de plaques : aucune photo libre de plaque de froid commercial avec fluide, charge et année → 5 photos libres partielles (compresseurs, bouteille R404A, plaque Bitzer sans fluide) ; le technicien confirme ou saisit la charge (cran 3, annoncé à l'écran).
 - Terrain, simplifications annoncées dans la ligne de calcul : main-d'œuvre 60 min par défaut si non dictée ; pièces posées en visite préventive facturées comme un dépannage ; garanties : 7 rendez-vous sous garantie trouvés (réf. 9, règle introuvable).

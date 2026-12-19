@@ -1,4 +1,4 @@
-"""Configuration de Radar : tout ce qui se règle sans toucher au code."""
+"""Configuration de Dara : tout ce qui se règle sans toucher au code."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ DOSSIER_WEB = RACINE / "web" / "dist"
 
 
 def date_reference() -> date:
-    """Le « aujourd'hui » de Radar. Par défaut la date de l'export des données, pour des chiffres stables."""
+    """Le « aujourd'hui » de Dara. Par défaut la date de l'export des données, pour des chiffres stables."""
     return date.fromisoformat(os.environ.get("RADAR_DATE_REFERENCE", "2026-12-01"))
 
 
@@ -31,5 +31,5 @@ MODELES = {
 DELAI_IA_S = int(os.environ.get("RADAR_DELAI_IA", "40"))
 # L'application est publique : plafond d'appels au modèle par jour, au-delà on sert les gabarits.
 PLAFOND_IA_QUOTIDIEN = int(os.environ.get("RADAR_PLAFOND_IA", "300"))
-# Délai minimal entre deux « Relancer Radar » (secondes).
+# Délai minimal entre deux « Relancer Dara » (secondes).
 DELAI_RELANCE_S = int(os.environ.get("RADAR_DELAI_RELANCE", "20"))

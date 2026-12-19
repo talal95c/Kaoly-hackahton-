@@ -326,4 +326,4 @@ def voix(requete: Request, planif_id: str, technicien_id: str) -> Response:
     e.journal.ajouter("geste_terrain", None, f"technicien:{technicien_id}", {"planif_id": planif_id, "type": "voix_ecoutee", "libelle": "Résumé écouté", "technicien_id": technicien_id, "texte": texte})
     from urllib.parse import quote
 
-    return Response(content=audio, media_type=mime, headers={"X-Radar-Texte": quote(texte), "X-Radar-Cache": "oui" if cache else "non", "X-Radar-Duree-Ms": str(duree), "Cache-Control": "no-store"})
+    return Response(content=audio, media_type=mime, headers={"X-Dara-Texte": quote(texte), "X-Dara-Cache": "oui" if cache else "non", "X-Dara-Duree-Ms": str(duree), "Cache-Control": "no-store"})

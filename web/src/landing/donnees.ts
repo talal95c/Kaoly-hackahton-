@@ -54,8 +54,8 @@ export function indicateur(modules: ModuleEtat[] | undefined, module: string, cl
   return m?.indicateurs.find((i) => i.cle === cle)?.valeur ?? undefined;
 }
 
-/** Le nom du produit, tel que le public le voit. Les textes de l'API disent encore « Radar ». */
-export const dara = (s: string | null | undefined) => (s ?? "").replace(/Radar/g, "Dara");
+/** Le nom du produit, tel que le public le voit. Les textes de l'API disent encore « Dara ». */
+export const dara = (s: string | null | undefined) => (s ?? "").replace(/Dara/g, "Dara");
 
 const nombreFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const decimalFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });

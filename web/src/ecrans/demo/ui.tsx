@@ -1,4 +1,4 @@
-/** Briques de la conversation : Radar écrit en texte simple, ce qu'il propose arrive dans une carte à un seul bouton principal. */
+/** Briques de la conversation : Dara écrit en texte simple, ce qu'il propose arrive dans une carte à un seul bouton principal. */
 import { useState, type ReactNode } from "react";
 import type { Citation } from "../../demo/api";
 
@@ -70,7 +70,7 @@ export function Provenance({ children, libelle = "D'où ça vient" }: { children
 }
 
 export function Chargement() {
-  return <p className="demo-discret">Radar lit les données…</p>;
+  return <p className="demo-discret">Dara lit les données…</p>;
 }
 
 export function Erreur({ e }: { e: unknown }) {

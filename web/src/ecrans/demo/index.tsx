@@ -9,9 +9,9 @@ import Chapitre4 from "./Chapitre4";
 import Chapitre5 from "./Chapitre5";
 import "./demo.css";
 
-export const ecran: DefinitionEcran = { chemin: "/app/:chapitre?", titre: "Radar", ordre: 1, navigation: null, plein: true };
+export const ecran: DefinitionEcran = { chemin: "/app/:chapitre?", titre: "Dara", ordre: 1, navigation: null, plein: true };
 
-const CHAPITRES = ["Radar", "Vos outils", "Le fil d'un devis", "Le marché R404A", "Le résumé"] as const;
+const CHAPITRES = ["Dara", "Vos outils", "Le fil d'un devis", "Le marché R404A", "Le résumé"] as const;
 
 /** Le panneau latéral : devis et propositions s'y ouvrent comme une pièce, à côté de la conversation. */
 type Panneau = { titre: string; contenu: ReactNode } | null;
@@ -31,8 +31,8 @@ function BarreDuHaut() {
   }, []);
   return (
     <header className="demo-barre">
-      <a href="/" className="demo-logo" aria-label="Radar, page d'accueil">
-        <span className="demo-logo__point" aria-hidden="true" /> Radar
+      <a href="/" className="demo-logo" aria-label="Dara, page d'accueil">
+        <span className="demo-logo__point" aria-hidden="true" /> Dara
       </a>
       <span className="demo-barre__espace">Brévane Froid &amp; Cuisine</span>
       <span className="demo-badge" title="Rien ne part réellement : les envois arrivent dans une boîte de démonstration.">
@@ -76,7 +76,7 @@ export default function Session() {
 
   useEffect(() => {
     setJusqua((j) => Math.max(j, demande));
-    document.title = `${CHAPITRES[demande - 1]} · Radar`;
+    document.title = `${CHAPITRES[demande - 1]} · Dara`;
   }, [demande]);
 
   useEffect(() => {

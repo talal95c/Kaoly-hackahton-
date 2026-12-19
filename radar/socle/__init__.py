@@ -1,4 +1,4 @@
-"""Socle de données Radar : un fichier DuckDB construit à partir des 20 fichiers bruts.
+"""Socle de données Dara : un fichier DuckDB construit à partir des 20 fichiers bruts.
 
 Usage :
     from radar.socle import connexion

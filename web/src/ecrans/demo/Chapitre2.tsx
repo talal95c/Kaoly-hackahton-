@@ -8,7 +8,7 @@ export default function Chapitre2({ suivant }: { suivant: (n: number, replique?:
   return (
     <>
       <h1>Vos outils, lus tels quels</h1>
-      <p className="demo-discret">Radar se branche sur les exports que Brévane produit déjà. Rien n'est remplacé, rien n'est ressaisi.</p>
+      <p className="demo-discret">Dara se branche sur les exports que Brévane produit déjà. Rien n'est remplacé, rien n'est ressaisi.</p>
 
       <div className="demo-connexions" role="table" aria-label="Sources lues">
         {data.sources.map((s) => (
