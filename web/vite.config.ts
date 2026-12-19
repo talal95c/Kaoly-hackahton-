@@ -8,6 +8,7 @@ const cible = process.env.RADAR_API_CIBLE;
 
 export default defineConfig({
   plugins: [react()],
+  resolve: { alias: { "@": resolve(__dirname, "src") } },
   server: cible ? { proxy: { "/api": { target: cible, changeOrigin: true } } } : {},
   preview: cible ? { proxy: { "/api": { target: cible, changeOrigin: true } } } : {},
   build: {

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Execution, Meta, ModuleEtat, PageActions } from "../api/modeles";
 
-export type Total = { cle: string; libelle: string; actions: number; montant: number };
+export type Total = { cle: string; libelle: string; actions: number; montant: number; contribution?: number };
 export type PageAvecTotaux = PageActions & { totaux?: { par_module?: Total[]; par_statut?: Total[] } };
 
 export interface Etat<T> {
