@@ -9,7 +9,6 @@ import { BarChart } from "@/components/fabricui/chart";
 import { CommandMenu, type CommandGroup } from "@/components/fabricui/command";
 import { Drape } from "@/components/fabricui/drape";
 import { Folder, type FolderHandle } from "@/components/fabricui/folder";
-import { Gradient, GRADIENT_COLORS } from "@/components/fabricui/gradient";
 import { Marble } from "@/components/fabricui/marble";
 import { Progress } from "@/components/fabricui/progress";
 import { Ripple } from "@/components/fabricui/ripple";
@@ -29,7 +28,7 @@ import {
   type Total,
 } from "./donnees";
 import { Aimant, Apparait, Compteur, Defile, FondNav, Incline, Lecture, TitreMots } from "./mouvement";
-import { Arbre, Balayage, ChampDePoints, Fenetre, Orbite, Pile } from "./visuels";
+import { Arbre, Balayage, ChampDePoints, ChampDePointsHero, Fenetre, Orbite, Pile } from "./visuels";
 
 /** The woven ID card brings three.js with it: loaded only when the end of the page comes near. */
 const IdCard = lazy(() => import("@/components/fabricui/id-card").then((m) => ({ default: m.IdCard })));
@@ -369,7 +368,8 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <div ref={hero}>
-          <Gradient variant="silk" colors={GRADIENT_COLORS.blue} dither={0.45} speed={0.8} className="l-hero">
+          <section className="l-hero">
+            <ChampDePointsHero />
             <motion.div className="l-hero__contenu" style={{ y: heroY, opacity: heroOpacite }}>
               <Apparait>
                 <a className="l-badge" href="#resultats">
@@ -396,7 +396,7 @@ export default function Landing() {
                 </Bouton>
               </Apparait>
             </motion.div>
-          </Gradient>
+          </section>
         </div>
 
         {/* Live figures strip (in place of a logo wall) */}
