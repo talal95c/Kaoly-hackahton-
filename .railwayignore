@@ -1,0 +1,17 @@
+.git
+.venv
+**/node_modules
+web/dist
+var
+docs/research/.cache
+docs/research/out
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.claude/skills
+.agents
+data/context-en
+templates
+examples
+.env
+.env.*

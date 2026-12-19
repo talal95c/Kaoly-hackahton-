@@ -48,7 +48,7 @@ def _resume(a: Action, statuts: dict, origines: dict, terrain: bool = False) -> 
 
 def _detail(e: Etat, action_id: str) -> s.ActionDetail:
     a = e.action(action_id)
-    if a is None:
+    if a is None or a.module not in modules():
         raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
     mod = modules()[a.module]
     # Sans document au journal : le gabarit du module, rempli à l'instant par le code (et affiché comme gabarit).
@@ -254,7 +254,7 @@ def lire_actions(
         texte = f"{a.id} {a.titre} {a.client_nom} {a.client_id} {a.machine_id or ''}".lower()
         return (not module or a.module == module) and (not site or a.site == site) and (not statut or st == statut) and all(m in texte for m in mots)
 
-    terrain = [a for a in reversed(e.journal.actions_terrain()) if garde(a)]
+    terrain = [a for a in reversed(e.journal.actions_terrain()) if a.module in modules() and garde(a)]
     lignes = cur.execute(
         f"SELECT json FROM actions WHERE {where} ORDER BY {ordre}, id LIMIT ? OFFSET ?", [*params, taille, (page - 1) * taille]
     ).fetchall()

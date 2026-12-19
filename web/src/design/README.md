@@ -23,5 +23,9 @@ Un écran = `src/ecrans/<nom>/index.tsx` qui exporte `ecran = { chemin, titre, o
 `joursAvant` + `formatDelai`, libellés `libelleStatut libelleSite libelleNature libelleTypeAction libelleTypeDocument libelleEvenement libelleActeur libelleOrigine libelleGeste`, et `texteHumain` en dernier recours. Jamais de snake_case, null ou NaN à l'écran.
 
 ## API (`src/api`)
-`api.*` (client.ts, chemins relatifs `/api/...`, erreurs en français) ; hooks `useMeta useModules useActions useAction useCompteur useBoiteEnvoi useArchitecture useTechniciens useFil usePieces useDecision useModifierDocument useGeste` ; types dans `modeles.ts`.
+`api.*` (client.ts, chemins relatifs `/api/...`, erreurs en français) ; hooks `useMeta useModules useActions useAction useBoiteEnvoi useArchitecture useDecision useModifierDocument`, terrain `useTechniciens useFil usePieces usePhotosTest useGeste useLirePlaque useConfirmerPlaque useDictee` ; types dans `modeles.ts` (alias de `types.ts`, régénéré par `pnpm gen:api`).
 `useRelance()` (coquille/relance.tsx) : `lancer()` ouvre le flux en direct de « Relancer Radar ».
+
+## Écrans présents
+- `terrain/` (`/terrain`, mise en page mobile) : version technicien.
+- `file-brute/` (`/secours/file`) et `fiche-brute/` (`/secours/actions/:id`) : pages de secours hors navigation. La recherche de l'en-tête vise `/file` dès qu'un écran l'exporte, sinon `/secours/file`.

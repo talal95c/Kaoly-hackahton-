@@ -144,4 +144,11 @@ class Journal:
 
     def actions_terrain(self) -> list[Action]:
         """Les actions nées d'un geste de technicien : elles vivent dans le journal, pas dans le socle."""
-        return [Action.model_validate(e.donnees["action"]) for e in self.evenements(type="creee") if "action" in e.donnees]
+        # Un geste rejoué remplace l'action : on garde la dernière version de chaque identifiant.
+        derniers: dict[str, Action] = {}
+        for e in self.evenements(type="creee"):
+            if "action" in e.donnees:
+                a = Action.model_validate(e.donnees["action"])
+                derniers.pop(a.id, None)
+                derniers[a.id] = a
+        return list(derniers.values())

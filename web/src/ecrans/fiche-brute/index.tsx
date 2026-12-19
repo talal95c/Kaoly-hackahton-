@@ -33,7 +33,7 @@ export const ecran: DefinitionEcran = { chemin: "/secours/actions/:id", titre: "
 const MESSAGES: Record<VerbeAction, string> = {
   valider: "Validée : le document est déposé dans la boîte d'envoi de démonstration.",
   ignorer: "Action ignorée. Elle reste consultable et peut être rétablie.",
-  encaisser: "Marquée encaissée : le compteur est à jour.",
+  encaisser: "Marquée encaissée.",
   retablir: "Action remise à valider.",
   rediger: "Document régénéré et contrôlé.",
 };

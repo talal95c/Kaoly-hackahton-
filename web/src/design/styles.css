@@ -581,10 +581,24 @@ textarea.champ__saisie {
   color: #fff;
   box-shadow: var(--ombre-haute);
   font-size: var(--t-s);
-  animation: monte 180ms ease-out;
+  /* Le message disparaît seul à la fin de « toast-vie » (pas de minuterie JavaScript). */
+  animation: monte 180ms ease-out, toast-vie 4.5s linear forwards;
+}
+.toast:hover {
+  animation-play-state: running, paused;
 }
 .toast--erreur {
   background: var(--alerte);
+  animation: monte 180ms ease-out, toast-vie 8s linear forwards;
+}
+@keyframes toast-vie {
+  0%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .toast button {
   margin-left: auto;

@@ -315,23 +315,24 @@ interface Toast {
 const ContexteToast = createContext<(texte: string, ton?: "info" | "erreur") => void>(() => undefined);
 export function FournisseurToasts({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const compteur = useRef(0);
+  const suivant = useRef(0);
   const retirer = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
-  const afficher = useCallback(
-    (texte: string, ton: "info" | "erreur" = "info") => {
-      const id = ++compteur.current;
-      setToasts((t) => [...t.slice(-2), { id, texte, ton }]);
-      window.setTimeout(() => retirer(id), ton === "erreur" ? 7000 : 4200);
-    },
-    [retirer],
-  );
+  const afficher = useCallback((texte: string, ton: "info" | "erreur" = "info") => {
+    const id = ++suivant.current;
+    setToasts((t) => [...t.slice(-2), { id, texte, ton }]);
+  }, []);
   const valeur = useMemo(() => afficher, [afficher]);
   return (
     <ContexteToast.Provider value={valeur}>
       {children}
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={classes("toast", t.ton === "erreur" && "toast--erreur")} role={t.ton === "erreur" ? "alert" : "status"}>
+          <div
+            key={t.id}
+            className={classes("toast", t.ton === "erreur" && "toast--erreur")}
+            role={t.ton === "erreur" ? "alert" : "status"}
+            onAnimationEnd={(e) => e.animationName === "toast-vie" && retirer(t.id)}
+          >
             <Icone nom={t.ton === "erreur" ? "alerte" : "coche"} taille={16} />
             <span>{t.texte}</span>
             <button type="button" onClick={() => retirer(t.id)} aria-label="Fermer le message">

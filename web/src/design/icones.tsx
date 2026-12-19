@@ -13,7 +13,7 @@ const TRACES = {
       <path d="M4 6h16M4 12h16M4 18h10" />
     </>
   ),
-  compteur: (
+  barres: (
     <>
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
     </>
@@ -122,6 +122,26 @@ const TRACES = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  micro: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+    </>
+  ),
+  hautParleur: (
+    <>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  appareil: (
+    <>
+      <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+      <circle cx="12" cy="13.5" r="3.5" />
+    </>
+  ),
+  stop: <rect x="7" y="7" width="10" height="10" rx="1.5" />,
+  outil: <path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   moins: <path d="M5 12h14" />,
 };
