@@ -28,7 +28,16 @@ async def _vie(app: FastAPI):
     yield
 
 
+from fastapi.exceptions import RequestValidationError  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
+
 app = FastAPI(title="Radar", version="1.0", description="Chaque euro que Brévane a gagné sans l'encaisser.", lifespan=_vie)
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation(requete: Request, exc: RequestValidationError) -> JSONResponse:
+    champs = ", ".join(str(e["loc"][-1]) for e in exc.errors()[:5])
+    return JSONResponse(status_code=422, content={"detail": f"Requête incomplète ou invalide (champs : {champs})."})
 
 
 def etat(requete: Request) -> Etat:
@@ -97,11 +106,16 @@ def meta(requete: Request) -> s.Meta:
         socle_construit_le=Execution.model_validate_json(construit[0]).fin if construit else None,
         clients=compte("clients"),
         machines=compte("machines"),
-        actions=compte("actions") + len(e.journal.actions_terrain()),
+        actions=compte("actions") + len(_terrain(e)),
         ia_disponible=routeur.ia_disponible(),
         appels_ia_du_jour=appels_du_jour(e.journal),
         plafond_ia_quotidien=config.PLAFOND_IA_QUOTIDIEN,
     )
+
+
+def _terrain(e: Etat) -> list[Action]:
+    """Les actions nées d'un geste de terrain, dont le module est en ligne (un module pas encore fusionné est ignoré)."""
+    return [a for a in e.journal.actions_terrain() if a.module in modules()]
 
 
 def _contribution(a: Action) -> float:
@@ -117,7 +131,7 @@ def _montants_par_statut(e: Etat) -> dict[str, dict[str, float]]:
     if not bouges:
         return res
     lignes = e.curseur().execute("SELECT id, module, contribution FROM actions WHERE id IN (SELECT unnest(?))", [bouges]).fetchall()
-    lignes += [(a.id, a.module, _contribution(a)) for a in e.journal.actions_terrain() if a.id in bouges]
+    lignes += [(a.id, a.module, _contribution(a)) for a in _terrain(e) if a.id in bouges]
     for ident, mod, montant in lignes:
         r = res.setdefault(mod, {"valide": 0.0, "encaisse": 0.0, "validees": 0})
         r["valide"] += montant
@@ -173,7 +187,7 @@ def _detecte(e: Etat) -> dict[str, tuple[int, float, float]]:
         .execute("SELECT module, count(*), sum(contribution), sum(contribution * probabilite) FROM actions GROUP BY 1")
         .fetchall()
     }
-    for a in e.journal.actions_terrain():
+    for a in _terrain(e):
         n, tot, att = d.get(a.module, (0, 0.0, 0.0))
         d[a.module] = (n + 1, tot + _contribution(a), att + _contribution(a) * a.probabilite)
     return d
@@ -254,7 +268,7 @@ def lire_actions(
         texte = f"{a.id} {a.titre} {a.client_nom} {a.client_id} {a.machine_id or ''}".lower()
         return (not module or a.module == module) and (not site or a.site == site) and (not statut or st == statut) and all(m in texte for m in mots)
 
-    terrain = [a for a in reversed(e.journal.actions_terrain()) if a.module in modules() and garde(a)]
+    terrain = [a for a in reversed(_terrain(e)) if a.module in modules() and garde(a)]
     lignes = cur.execute(
         f"SELECT json FROM actions WHERE {where} ORDER BY {ordre}, id LIMIT ? OFFSET ?", [*params, taille, (page - 1) * taille]
     ).fetchall()
