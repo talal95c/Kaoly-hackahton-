@@ -11,6 +11,7 @@ import { quitterDemo } from "../../demo/etat";
 import { ChatRadar, type Personne } from "../EspaceRadar";
 import { Icone } from "../../design/icones";
 import { Citation } from "./Citation";
+import { libelleActeur } from "../../format";
 
 const QUESTION = "What did we do today?";
 /** Les libellés du serveur peuvent encore porter l'ancien nom du produit. */
@@ -58,7 +59,7 @@ function ReponseResume() {
                 <time dateTime={f.horodatage}>{heure(f.horodatage)}</time>
                 <span>
                   {dara(f.libelle)}
-                  <small>{f.acteur}</small>
+                  <small>{f.acteur?.startsWith("technicien:") ? "Field technician" : libelleActeur(f.acteur)}</small>
                 </span>
               </li>
             ))}

@@ -79,7 +79,7 @@ export function OngletDevis() {
         <div>
           <h2>Quotes</h2>
           <p>
-            {nombre(d.lignes.length)} quotes tracked, updated live as the team works.
+            Every quote by status, updated live as the team works. Latest activity first.
           </p>
         </div>
       </header>
