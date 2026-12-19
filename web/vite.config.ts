@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "node:path";
 
 // En production, FastAPI sert web/dist et l'API sur la même origine : le front appelle /api/... en relatif.
@@ -7,7 +8,7 @@ import { resolve } from "node:path";
 const cible = process.env.RADAR_API_CIBLE;
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": resolve(__dirname, "src") } },
   server: cible ? { proxy: { "/api": { target: cible, changeOrigin: true } } } : {},
   preview: cible ? { proxy: { "/api": { target: cible, changeOrigin: true } } } : {},

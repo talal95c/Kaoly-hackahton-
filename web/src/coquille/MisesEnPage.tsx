@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMeta } from "../api/hooks";
 import { Bouton, Icone } from "../design";
+import { Segmented } from "@/components/fabricui/tabs";
+import { InputGroup, InputGroupInput } from "@/components/fabricui/input";
+import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { formatDate } from "../format";
 import { CHEMIN_FILE, ECRANS_BUREAU } from "./decouverte";
 import { useRelance } from "./relance";
@@ -39,11 +42,10 @@ function RechercheGlobale() {
   };
   return (
     <form role="search" onSubmit={soumettre} className="coquille__recherche">
-      <label className="recherche">
-        <span className="visuellement-cache">Chercher un client, un n° de bon, une machine</span>
+      <InputGroup>
         <Icone nom="recherche" taille={16} />
-        <input type="search" className="champ__saisie" placeholder="Client, n° de bon, machine…" value={texte} onChange={(e) => setTexte(e.target.value)} />
-      </label>
+        <InputGroupInput type="search" aria-label="Chercher un client, un n° de bon, une machine" placeholder="Client, n° de bon, machine…" value={texte} onChange={(e) => setTexte(e.target.value)} />
+      </InputGroup>
     </form>
   );
 }
@@ -51,9 +53,12 @@ function RechercheGlobale() {
 export function MiseEnPageBureau({ children }: { children: ReactNode }) {
   const meta = useMeta();
   const relance = useRelance();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const actifNav = pathname.startsWith("/actions/") || pathname === CHEMIN_FILE ? CHEMIN_FILE : ECRANS_BUREAU.find((e) => e.ecran.chemin === pathname)?.ecran.chemin ?? "/";
   const actif = relance.etat === "demarrage" || relance.etat === "en_cours";
   return (
-    <div className="coquille">
+    <TooltipProvider className="coquille">
       <a href="#contenu" className="lien-evitement">
         Aller au contenu
       </a>
@@ -61,12 +66,12 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
         <div className="coquille__barre">
           <Marque sousTitre="Brévane Froid & Cuisine" />
           <nav className="coquille__nav" aria-label="Navigation principale">
-            {ECRANS_BUREAU.map(({ ecran }) => (
-              <NavLink key={ecran.chemin} to={ecran.chemin} end={ecran.chemin === "/"} className="coquille__lien">
-                {ecran.icone ? <Icone nom={ecran.icone} taille={16} /> : null}
-                {ecran.titre}
-              </NavLink>
-            ))}
+            <Segmented
+              aria-label="Écrans"
+              value={actifNav}
+              onValueChange={(v) => navigate(v)}
+              options={ECRANS_BUREAU.map(({ ecran }) => ({ value: ecran.chemin, label: ecran.titre }))}
+            />
           </nav>
           <div className="coquille__outils">
             <RechercheGlobale />
@@ -88,7 +93,7 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
       <main id="contenu" className="coquille__contenu">
         {children}
       </main>
-    </div>
+    </TooltipProvider>
   );
 }
 

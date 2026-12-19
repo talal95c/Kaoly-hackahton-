@@ -1,137 +1,118 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useActions, useMeta, useModules } from "../../api/hooks";
-import type { ModuleEtat } from "../../api/modeles";
+import { Link } from "react-router-dom";
+import { Segmented } from "@/components/fabricui/tabs";
+import { useAction, useActions, useMeta, useModules } from "../../api/hooks";
+import type { ActionResume } from "../../api/modeles";
 import type { DefinitionEcran } from "../../coquille/ecran";
-import { CodeModule, EnTetePage, EtatErreur, EtatVide, Icone, Montant, Squelette, SqueletteLignes, classes } from "../../design";
-import { formatDate, formatMontantCourt, formatNombre, libelleSite } from "../../format";
-import { ROLES, lireRole, memoriserRole, modulesDuRole, type Role } from "./roles";
-import "./styles.css";
+import { EtatErreur, EtatVide, Montant, SqueletteLignes } from "../../design";
+import { formatDate, formatNombre, libelleSite } from "../../format";
+import { A_RATTRAPER, RADAR_A_REMARQUE, ROLES, lireRole, memoriserRole, modulesDuRole, trouverRole, type IdRole, type Role } from "./roles";
 
-export const ecran: DefinitionEcran = { chemin: "/", titre: "Accueil", ordre: 0, navigation: "bureau", icone: "accueil" };
+export const ecran: DefinitionEcran = { chemin: "/", titre: "Aujourd’hui", ordre: 0, navigation: "bureau", icone: "accueil" };
 
-const lienFile = (r: Role) => `/file?role=${r.id}`;
-
-function chiffresRole(r: Role, modules: ModuleEtat[]) {
-  const ids = modulesDuRole(r, modules.map((m) => m.manifeste.id));
-  const siens = modules.filter((m) => ids.includes(m.manifeste.id));
-  return {
-    branches: siens,
-    aValider: siens.reduce((s, m) => s + m.a_valider, 0),
-    montant: siens.reduce((s, m) => s + m.montant_detecte, 0),
-    attendus: r.modules ? r.modules.length : null,
-  };
-}
-
-function CarteRole({ r, modules, actif, choisir }: { r: Role; modules: ModuleEtat[]; actif: boolean; choisir: () => void }) {
-  const c = chiffresRole(r, modules);
+/** « D’où ça vient » : la règle du module et la première preuve relue dans les fichiers. */
+function DOuCaVient({ id }: { id: string }) {
+  const detail = useAction(id);
+  if (!detail.data) return null;
+  const preuve = detail.data.action.preuves?.[0]?.libelle;
   return (
-    <button type="button" className={classes("ac-role", actif && "ac-role--actif")} aria-pressed={actif} onClick={choisir}>
-      <span className="ac-role__nom">{r.nom}</span>
-      <span className="ac-role__qui">{r.qui}</span>
-      <span className="ac-role__promesse">{r.promesse}</span>
-      <span className="ac-role__chiffres">
-        {c.branches.length === 0 ? (
-          <span className="discret">Ses modules arrivent bientôt dans Radar</span>
-        ) : (
-          <>
-            <strong className="num">{formatNombre(c.aValider)}</strong> à valider · <strong className="num">{formatMontantCourt(c.montant)}</strong> détectés
-          </>
-        )}
-      </span>
-      <span className="ac-role__modules">
-        {c.branches.map((m) => (
-          <CodeModule key={m.manifeste.id} code={m.manifeste.code} titre={m.manifeste.nom} />
-        ))}
-        {c.attendus !== null && c.branches.length < c.attendus ? (
-          <span className="discret petit">
-            {formatNombre(c.branches.length)} module{c.branches.length > 1 ? "s" : ""} branché{c.branches.length > 1 ? "s" : ""} sur {formatNombre(c.attendus)}
-          </span>
-        ) : null}
-      </span>
-    </button>
+    <span className="au-action__origine">
+      D’où ça vient : {detail.data.module.regle}
+      {preuve ? ` Preuve : ${preuve}` : ""}
+    </span>
   );
 }
 
-function APriorite({ r, modules }: { r: Role; modules: string[] }) {
-  // Un seul module : filtre exact. Plusieurs : liste séparée par des virgules (demande de contrat, issue 12).
-  const actions = useActions({ module: r.modules ? modules.join(",") : undefined, statut: "a_valider", tri: "score", page: 1, taille: 5 });
-  if (actions.isPending) return <SqueletteLignes lignes={5} hauteur={52} />;
-  if (actions.isError) return <EtatErreur erreur={actions.error} onReessayer={() => void actions.refetch()} />;
-  if (actions.data.elements.length === 0) return <EtatVide titre="Rien à valider pour ce rôle" texte="Toutes ses actions sont traitées, ou ses modules ne sont pas encore branchés." />;
+function LigneAction({ a }: { a: ActionResume }) {
+  const depuisTerrain = a.origine_terrain || a.id.includes(":terrain:");
   return (
-    <ol className="ac-priorites">
-      {actions.data.elements.map((a) => (
-        <li key={a.id}>
-          <Link to={`/file?role=${r.id}&action=${encodeURIComponent(a.id)}`} className="ac-priorite">
-            <CodeModule code={a.code_module} />
-            <span className="ac-priorite__texte">
-              <strong>{a.titre}</strong>
-              <span className="discret petit">
-                {a.client_nom} · {libelleSite(a.site)}
-                {a.echeance ? ` · avant le ${formatDate(a.echeance)}` : ""}
-              </span>
-            </span>
+    <li>
+      <Link to={`/actions/${encodeURIComponent(a.id)}`} className="au-action">
+        <span className="au-action__verbe">{a.titre}</span>
+        <span className="au-action__pourquoi">{a.resume}</span>
+        <span className="au-action__meta">
+          <span>{a.client_nom} · {libelleSite(a.site)}</span>
+          {a.echeance ? <span>{a.echeance_libelle ?? `avant le ${formatDate(a.echeance)}`}</span> : null}
+          {depuisTerrain ? <span className="au-chip">depuis le terrain</span> : null}
+          <span>
             <Montant valeur={a.montant} unite={a.unite_montant} />
-          </Link>
-        </li>
-      ))}
-    </ol>
+          </span>
+        </span>
+        <DOuCaVient id={a.id} />
+      </Link>
+    </li>
   );
 }
 
-export default function Accueil() {
+function Famille({ titre, sous, modules, vert, role }: { titre: string; sous: string; modules: string[]; vert?: boolean; role: Role }) {
+  const actions = useActions({ module: modules.join(","), statut: "a_valider", tri: "score", page: 1, taille: 6 });
+  return (
+    <section className={vert ? "au-famille au-famille--vert" : "au-famille"} aria-label={titre}>
+      <h2>{titre}</h2>
+      <p className="au-famille__sous">{sous}</p>
+      {actions.isPending ? (
+        <SqueletteLignes lignes={4} hauteur={64} />
+      ) : actions.isError ? (
+        <EtatErreur erreur={actions.error} onReessayer={() => void actions.refetch()} />
+      ) : actions.data.elements.length === 0 ? (
+        <EtatVide titre="Rien à faire ici" texte="Radar n’a rien trouvé de nouveau dans ces dossiers." />
+      ) : (
+        <>
+          <ol className="au-liste">
+            {actions.data.elements.map((a) => (
+              <LigneAction key={a.id} a={a} />
+            ))}
+          </ol>
+          <Link to={`/file?role=${role.id}&module=${modules.join(",")}`} className="bouton bouton--discret">
+            Voir toutes ces actions
+          </Link>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function Aujourdhui() {
   const modules = useModules();
   const meta = useMeta();
-  const navigate = useNavigate();
-  const [role, setRole] = useState<Role | null>(lireRole);
-  const choisir = (r: Role) => {
+  const [role, setRole] = useState<Role>(lireRole() ?? ROLES[0]);
+  const choisir = (id: string) => {
+    const r = trouverRole(id) ?? ROLES[0];
     setRole(r);
-    memoriserRole(r.id);
+    memoriserRole(r.id as IdRole);
   };
   const disponibles = modules.data?.map((m) => m.manifeste.id) ?? [];
-  const siens = role ? modulesDuRole(role, disponibles) : [];
+  const siens = modulesDuRole(role, disponibles);
+  const rattraper = A_RATTRAPER.filter((m) => siens.includes(m));
+  const remarque = RADAR_A_REMARQUE.filter((m) => siens.includes(m));
 
   return (
-    <div className="page ac-page">
-      <EnTetePage
-        titre="Bonjour, qui êtes-vous ?"
-        sousTitre={
-          meta.data ? (
-            <>
-              Radar a relu {formatNombre(meta.data.clients)} clients et {formatNombre(meta.data.machines)} machines, Paris et Lyon réunis, au {formatDate(meta.data.date_reference)}. Choisissez votre rôle : la file ne montre que vos actions.
-            </>
-          ) : (
-            "Choisissez votre rôle : la file ne montre que vos actions."
-          )
-        }
-      />
+    <div className="au-page">
+      <header className="au-tete">
+        <div>
+          {meta.data ? <p className="au-eyebrow">Données au {formatDate(meta.data.date_reference)}</p> : null}
+          <h1 className="au-titre">Aujourd’hui</h1>
+          <p className="au-sous">
+            {meta.data
+              ? `Radar a lu toute l’entreprise (${formatNombre(meta.data.clients)} clients, ${formatNombre(meta.data.machines)} machines, Paris et Lyon). Voici la journée de ${role.nom === "Direction" ? "la direction" : role.nom}.`
+              : "Radar prépare la journée de chacun."}
+          </p>
+        </div>
+        <Segmented aria-label="Rôle" value={role.id} onValueChange={choisir} options={ROLES.map((r) => ({ value: r.id, label: r.nom }))} />
+      </header>
 
-      <section className="ac-roles" aria-label="Choisir un rôle">
-        {modules.isPending ? (
-          ROLES.map((r) => <Squelette key={r.id} hauteur={190} />)
-        ) : modules.isError ? (
-          <EtatErreur erreur={modules.error} onReessayer={() => void modules.refetch()} />
-        ) : (
-          ROLES.map((r) => <CarteRole key={r.id} r={r} modules={modules.data} actif={role?.id === r.id} choisir={() => choisir(r)} />)
-        )}
-      </section>
-
-      {role ? (
-        <section className="carte ac-suite">
-          <div className="ac-suite__tete">
-            <h2>À traiter en premier · {role.nom}</h2>
-            <button type="button" className="bouton bouton--principal" onClick={() => navigate(lienFile(role))}>
-              Ouvrir ma file <Icone nom="fleche" taille={16} />
-            </button>
-          </div>
-          {modules.isPending ? <SqueletteLignes lignes={5} hauteur={52} /> : siens.length === 0 ? (
-            <EtatVide titre="Les modules de ce rôle ne sont pas encore branchés" texte="Ils apparaîtront ici dès que Radar les calcule." />
-          ) : (
-            <APriorite r={role} modules={siens} />
-          )}
-        </section>
-      ) : null}
+      {modules.isError ? (
+        <EtatErreur erreur={modules.error} onReessayer={() => void modules.refetch()} />
+      ) : modules.isPending ? (
+        <SqueletteLignes lignes={5} hauteur={64} />
+      ) : rattraper.length === 0 && remarque.length === 0 ? (
+        <EtatVide titre="Rien pour ce rôle aujourd’hui" texte="Ses modules ne sont pas encore calculés par Radar." />
+      ) : (
+        <div className="au-familles">
+          {rattraper.length ? <Famille titre="À rattraper" sous="Ce qui devait déjà être fait." modules={rattraper} role={role} /> : null}
+          {remarque.length ? <Famille titre="Radar a remarqué" sous="Ce que personne n’avait vu." modules={remarque} role={role} vert /> : null}
+        </div>
+      )}
     </div>
   );
 }

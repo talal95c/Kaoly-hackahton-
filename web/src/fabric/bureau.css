@@ -1,0 +1,67 @@
+/* Bureau : apparence de la maquette (fond gris, cartes blanches très arrondies, encre noire, vert signal, Geist).
+   Tout est porté par les jetons du design existant, limités à .coquille : /terrain garde les siens. */
+.coquille {
+  --fond: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --surface-3: #ececec;
+  --ligne: #ececec;
+  --ligne-forte: #cdcdcd;
+  --encre: #111111;
+  --encre-2: #4a4a4a;
+  --encre-3: #8d8d8d;
+  --accent: #111111;
+  --accent-fort: #111111;
+  --accent-pale: #e9f8ea;
+  --accent-ligne: #b9ebbe;
+  --balayage: #5fd16b;
+  --succes: #1f8f3a;
+  --succes-pale: #e9f8ea;
+  --police: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --rayon: 12px;
+  --rayon-l: 22px;
+  --ombre: none;
+  --largeur-max: 1480px;
+  background: var(--fond);
+  min-height: 100vh;
+  font-family: var(--police);
+}
+.coquille h1 { font-weight: 400; letter-spacing: -0.03em; }
+.coquille a { color: var(--encre); }
+.coquille .carte { border-color: transparent; border-radius: 22px; }
+.coquille .bouton { border-radius: 12px; }
+.coquille .bouton--principal { background: #111; color: #fff; border-color: #111; }
+.coquille .bouton--principal:hover { background: #2e2e2e; }
+
+/* en-tête */
+.coquille__entete { background: transparent; backdrop-filter: none; border-bottom: 0; position: static; }
+.coquille__barre { padding-top: 20px; padding-bottom: 8px; gap: 20px; }
+.marque__logo { width: 70px; height: 42px; border-radius: 22px; background: #5fd16b; color: #111; }
+.marque__logo::after { background: #111; left: 33px; top: 19px; }
+.marque__textes { display: none; }
+.coquille .fui-tabs.segmented { flex: none; }
+.coquille__recherche { width: 280px; }
+.coquille__recherche .fui { width: 100%; }
+.coquille__outils { gap: 12px; }
+
+/* Aujourd hui */
+.au-page { max-width: var(--largeur-max); margin: 0 auto; padding: 24px 32px 56px; display: flex; flex-direction: column; gap: 28px; }
+.au-tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-top: 24px; }
+.au-eyebrow { font-size: 13px; color: var(--encre-3); margin: 0 0 6px; }
+.au-titre { font-size: clamp(44px, 5.4vw, 76px); font-weight: 400; letter-spacing: -0.035em; line-height: 1; margin: 0; }
+.au-sous { font-size: 20px; font-weight: 300; color: var(--encre-3); margin: 14px 0 0; max-width: 62ch; }
+.au-familles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.au-famille { background: #fff; border-radius: 22px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
+.au-famille--vert { background: linear-gradient(160deg, #effcef, #d6f5da); }
+.au-famille h2 { font-size: 22px; font-weight: 400; letter-spacing: -0.02em; margin: 0; }
+.au-famille__sous { color: var(--encre-3); font-size: 13.5px; margin: 0 0 8px; }
+.au-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.au-liste li + li { border-top: 1px solid rgba(17,17,17,0.08); }
+.au-action { display: flex; flex-direction: column; gap: 4px; padding: 14px 4px; color: inherit; text-decoration: none; border-radius: 12px; }
+.au-action:hover { background: rgba(17,17,17,0.04); }
+.au-action__verbe { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.au-action__pourquoi { font-size: 14px; color: var(--encre-2); }
+.au-action__meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; color: var(--encre-3); }
+.au-action__origine { font-size: 12px; color: var(--encre-3); border-left: 2px solid #5fd16b; padding-left: 8px; margin-top: 2px; }
+.au-chip { display: inline-flex; align-items: center; gap: 4px; background: #111; color: #fff; border-radius: 99px; padding: 1px 9px; font-size: 11.5px; }
+@media (max-width: 1000px) { .au-familles { grid-template-columns: minmax(0, 1fr); } .au-page { padding: 16px; } }
