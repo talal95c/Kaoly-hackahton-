@@ -164,11 +164,13 @@ def _creneaux(cur, site: str) -> tuple[str, list[dict]]:
     et deux demi-journées dans ce mois, après la date de référence."""
     rows = cur.execute(
         """SELECT month(date_intervention) AS m, count(*) / count(DISTINCT year(date_intervention)) AS n
-           FROM interventions WHERE site = ? AND date_intervention IS NOT NULL GROUP BY 1 ORDER BY 2""",
-        [site],
+           FROM interventions WHERE site = ? AND date_intervention < date_trunc('month', ?::DATE)
+           GROUP BY 1 ORDER BY 2""",
+        [site, config.date_reference()],
     ).fetchall()
-    mois = int(rows[0][0])
     ref = config.date_reference()
+    # Le mois en cours est exclu : on pose dans un mois à venir.
+    mois = int(next(m for m, _ in rows if int(m) != ref.month))
     annee = ref.year if mois > ref.month else ref.year + 1
     jour = date(annee, mois, 1)
     choisis: list[dict] = []
@@ -207,7 +209,7 @@ def _proposition(cur) -> dict | None:
         "machine_id": a["machine_id"],
         "pannes_24_mois": f["nombre_pannes_24m"],
         "montant_ht": a["montant"],
-        "visite": f.get("phrase_visite") or None,
+        "visite": (f"{f['visite_technicien']} y passe le {date_fr(date.fromisoformat(f['visite_date']))}." if f.get("visite_date") else None),
         "mois_creux": mois_creux,
         "creneaux": creneaux,
         "script": script,
@@ -231,7 +233,8 @@ def r404a(requete: Request) -> dict:
     ).fetchall()
     saison = cur.execute(
         """SELECT month(date_intervention) AS m, count(*) / count(DISTINCT year(date_intervention)) AS n
-           FROM interventions WHERE date_intervention IS NOT NULL GROUP BY 1 ORDER BY 2 LIMIT 3"""
+           FROM interventions WHERE date_intervention < date_trunc('month', ?::DATE) GROUP BY 1 ORDER BY 2 LIMIT 3""",
+        [config.date_reference()],
     ).fetchall()
     return {
         "regle": mod.manifeste.regle if mod else None,
