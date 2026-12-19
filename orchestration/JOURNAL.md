@@ -50,6 +50,7 @@ Priorités si le temps manque : M3 > M7 > M2 > M1 > M5 > M4 > M6 ; boucle techni
 - M2 : 1 964 machines à 3 pannes et plus (réf. 1 980 : la référence comptait à Lyon les visites annulées ou client absent).
 
 ## État
+- 14 h 30 : bureau à l'apparence fabricui du coéquipier sur les données réelles (accueil « Aujourd'hui » par rôle), écran Architecture, parcours terrain → ADV vérifié en ligne sur PLAN-2026-0106 (la carte de démo PLAN-2026-0023 reste vierge). `check_submission.py` : tout passe. Coupés (consigne de Wassim, 14 h 20) : M4, M6, géocodage, carte, agent conversationnel.
 - 14 h 10 : en ligne : M1, M2, M3, M5, M7 (4 084 actions), version technicien `/terrain` (fil, plaque, dictée, voix, gestes), brouillons à l'avance, README et schéma généré. Reste : M4 et M6 (coéquipier), vérification navigateur, docs/demo, dépôt public.
 - 14 h 05 : en ligne sur https://radar-production-6553515a.up.railway.app (M3 + front du coéquipier) ; PR M7 #14 en correction après relecture ; PR M2 #16 en relecture ; API terrain en cours (#11) ; audio et photos de test en cours.
 - 13 h 30 : noyau écrit, tests du contrôleur verts ; socle, front, infra en cours ; outillage livré (agents, CI, issues #2 et #3).
