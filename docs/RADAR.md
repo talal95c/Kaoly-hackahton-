@@ -72,7 +72,27 @@ Les équipes ne regardent pas des graphiques : elles traitent une file d'actions
 | Acheteuse garanties | Les pièces encore sous garantie, avec le dossier prêt |
 | Commerciaux | Les clients à démarcher, avec leur historique et l'argument |
 | Planificateurs | Les contrôles et les propositions à glisser dans les tournées déjà prévues |
-| Techniciens | Rien à installer pour l'instant. La version embarquée (vidéo et audio) vient ensuite |
+| Techniciens | Un agent sur le téléphone, sans installation (page web) : il connaît la visite en cours et propose l'action qui suit (voir ci-dessous) |
+
+
+### Agents proactifs et surfaces
+
+Radar ne se contente pas d'une file qu'on vient consulter : il **vient chercher la bonne personne au bon moment**. Le produit tient en trois couches.
+
+1. **Le cerveau** : le socle et les sept modules décrits plus bas. Il sait qui est le client, quelle machine, ce qui a été fait, ce qui est dû et ce qui rapporte.
+2. **Les déclencheurs** : un événement réveille l'agent du métier concerné. Exemples : une intervention terminée, une facture qui passe en retard, un contrat qui arrive à échéance, un devis resté sans réponse, un contrôle d'étanchéité qui devient dû.
+3. **Les surfaces**, là où la personne se trouve :
+   - **au bureau**, la file d'actions par rôle (direction, ADV, recouvrement, QHSE, contrats) ;
+   - **sur le terrain**, l'agent du technicien sur son téléphone (`/terrain`). Après une visite, il écrit de lui-même : « La chambre froide a 17 ans et tourne au R404A. J'envoie un devis de remplacement ? », « Ce client a des factures en retard : je prépare la relance ? », « Contrôle d'étanchéité dû, je l'ajoute au compte rendu ? ».
+
+Une même action traverse les deux surfaces : le technicien répond « oui » sur son téléphone, l'action naît dans le journal avec son montant et ses preuves, l'ADV la voit dans sa file, la valide, et le document part dans la boîte d'envoi de démonstration. C'est ce relais qui fait de Radar un écosystème plutôt qu'un outil de plus.
+
+Trois règles pour que l'agent ne soit pas un chatbot de plus :
+- **chaque message porte un montant et une preuve** tirés des données (le prix médian des devis acceptés, le nombre de pannes, la facture en retard) ;
+- **le texte est composé par le code** à partir des signaux et des détecteurs ; l'IA reformule et comprend la réponse, elle n'invente aucun chiffre ;
+- **rien ne part sans un « oui » humain**, et rien ne quitte la boîte d'envoi de démonstration.
+
+Dans les données, le planning des techniciens couvre du 1er au 5 décembre 2026 : la démo terrain se cale sur une visite de ces jours-là (le cas de référence est `PLAN-2026-0023`, Hôtel Le Opale, le 3 décembre).
 
 ---
 
