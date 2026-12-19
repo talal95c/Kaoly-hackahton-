@@ -40,7 +40,7 @@ class Etat:
         if ligne:
             return Action.model_validate_json(ligne[0])
         for a in self.journal.actions_terrain():
-            if a.id == action_id:
+            if a.id == action_id and a.module in __import__("radar.registre", fromlist=["modules"]).modules():
                 return a
         return None
 

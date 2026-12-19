@@ -19,7 +19,7 @@ jobs:
       - run: uv python install 3.13
       - run: uv sync --frozen
       - name: Construire le socle
-        run: uv run python -m radar.socle.construire
+        run: uv run python -m radar.registre.execution
       - name: Tests
         run: uv run pytest -q
       - name: Aucun chiffre de référence en dur

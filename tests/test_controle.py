@@ -23,3 +23,9 @@ def test_identifiant_invente_rejete():
 
 def test_variable_inconnue_rejetee():
     assert not controler("Facture", remplir("Total {{montant_ttc}}", FAITS), FAITS).conforme
+
+
+def test_date_iso_n_autorise_pas_ses_morceaux():
+    faits = {"date_intervention": "2026-11-26", "nb_pannes": 6}
+    assert not controler("Objet", "Vous avez eu 11 pannes.", faits).conforme
+    assert controler("Objet", "Intervention du 26 novembre 2026 : 6 pannes.", faits).conforme
