@@ -4,12 +4,13 @@
  * Tous les chiffres viennent de /api/demo/* et /api/actions/* ; aucune attente simulée.
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { requete } from "../../api/client";
 import { useCibleDemo, useDemo } from "../../demo/FournisseurDemo";
-import { heure, ilYa, minusculeInitiale, nombre, useDossierDevis, useFluxDemo, useIntegration, type DossierDevis, type Integration } from "../../demo/api";
-import { Brouillon, type Espace, type Reponse } from "../EspaceRadar";
+import { heure, ilYa, minusculeInitiale, nombre, useDossierDevis, useFluxDemo, type DossierDevis } from "../../demo/api";
+import { formatMontantCourt, formatNombre } from "../../format";
+import { Brouillon, type Dossier, type Espace, type Reponse, type Sujet } from "../EspaceRadar";
 import { Profils, profil } from "../Profils";
 import { Button } from "../../components/fabricui/button";
 import { Badge } from "../../components/fabricui/badge";
@@ -21,176 +22,121 @@ import { Textarea } from "../../components/fabricui/textarea";
 import { Toaster, toast } from "../../components/fabricui/toast";
 import { TooltipProvider } from "../../components/fabricui/tooltip";
 import { Icone } from "../../design/icones";
-import { BulleUtilisatrice, MessageDara, Provenance } from "./messages";
-import { CarteTelephone, TiroirTelephone } from "./telephone";
+import { BulleUtilisatrice, MessageDara } from "./messages";
+import { TiroirTelephone } from "./telephone";
 import { CarteDevis, FeuilleDevis, estEnvoye, useDevis } from "./devis";
 import "./assistante.css";
 
 type Echange = { question: string; reponse?: Reponse; erreur?: string };
 type Cle = "integration" | "q-devis" | "devis" | "terrain" | "envoye" | `c${number}`;
 const SCENARIO: Cle[] = ["integration", "q-devis", "devis", "terrain", "envoye"];
-const QUESTION_DEVIS = "Et les devis ?";
+const QUESTION_DEVIS = "Quels devis envoyer en premier ?";
 
 const capitale = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-/* ---------- Message 1 : ce que Dara a lu ---------- */
+/* ---------- Message 1 : le point du matin, sur les dossiers de Karine ---------- */
 
-function MessageIntegration({ q }: { q: ReturnType<typeof useIntegration> }) {
+function libelleSujet(s: Sujet) {
+  const un = s.total <= 1;
+  switch (s.module) {
+    case "m1":
+      return un ? "devis attend d'être envoyé" : "devis attendent d'être envoyés";
+    case "m3":
+      return un ? "intervention à facturer" : "interventions à facturer";
+    case "m5":
+      return un ? "contrat à renouveler" : "contrats à renouveler";
+    case "m7":
+      return un ? "facture à relancer" : "factures à relancer";
+    default:
+      return minusculeInitiale(s.titre);
+  }
+}
+
+function ListeDossiers({ dossiers }: { dossiers: Dossier[] }) {
+  return (
+    <ul className="da-dossiers">
+      {dossiers.map((x) => (
+        <li key={x.id}>
+          <Link to={`/actions/${encodeURIComponent(x.id)}#document`}>
+            <span className="da-dossiers__texte">
+              <strong>{x.client_nom}</strong>
+              <span>{x.titre}</span>
+            </span>
+            <span className="da-num">{formatMontantCourt(x.montant)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MessageBrief({ q, d }: { q: UseQueryResult<Espace>; d?: DossierDevis }) {
   if (q.isPending)
     return (
       <div className="da-lecture" role="status">
-        <Ripple size={64} state="searching" label="Dara lit les exports" />
-        <span>Dara lit les exports…</span>
+        <Ripple size={64} state="searching" label="Dara prépare votre journée" />
+        <span>Dara prépare votre journée…</span>
       </div>
     );
   if (q.isError || !q.data)
     return (
       <MessageDara etat="error">
-        <p>Je n'arrive pas à relire les exports : {q.error instanceof Error ? q.error.message : "le serveur ne répond pas"}.</p>
+        <p>Je n'arrive pas à relire vos dossiers : {q.error instanceof Error ? q.error.message : "le serveur ne répond pas"}.</p>
         <Button variant="ghost" onClick={() => void q.refetch()}>
           Réessayer
         </Button>
       </MessageDara>
     );
-  return <Lecture d={q.data} />;
-}
-
-function Lecture({ d }: { d: Integration }) {
-  const agences = ["Paris", "Lyon"].map((a) => ({ nom: a, sources: d.sources.filter((s) => s.agence === a) })).filter((a) => a.sources.length);
-  const communes = d.sources.filter((s) => s.agence !== "Paris" && s.agence !== "Lyon");
-  const numero = new Map(d.sources.map((s, i) => [s.fichier, i + 1]));
+  const sujets = q.data.insights.filter((s) => s.total > 0);
+  const prenom = q.data.profil.nom.split(" ")[0];
+  const premiers = sujets.flatMap((s) => s.dossiers.slice(0, 2)).slice(0, 3);
   return (
     <MessageDara>
-      <p>Bonjour Karine. J'ai lu les exports de vos deux agences, tels qu'ils sortent de vos outils.</p>
-      <div className="da-agences">
-        {agences.map((a) => (
-          <section key={a.nom} className="da-agence">
-            <header>
-              <strong>{a.nom}</strong>
-              <span className="da-agence__outils">
-                {[...new Set(a.sources.map((s) => s.outil))].map((o) => (
-                  <Badge key={o} size="sm" variant="outline">
-                    {capitale(o)}
-                  </Badge>
-                ))}
-              </span>
-            </header>
-            <ul>
-              {a.sources.map((s) => (
-                <li key={s.fichier}>
-                  <span>
-                    {s.contenu} <em>· {s.outil}</em>
-                  </span>
-                  <span className="da-num">
-                    {nombre(s.lignes)} lignes<sup>{numero.get(s.fichier)}</sup>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      {communes.length > 0 && (
-        <p className="da-discret">
-          Et pour les deux : {communes.map((s) => minusculeInitiale(s.contenu)).join(", ")}.
-        </p>
-      )}
-      <p>
-        En tout, {nombre(d.lignes_lues)} lignes{d.duree_ms ? `, lues en ${nombre(d.duree_ms / 1000, 1)} secondes` : ""} : {nombre(d.clients)} clients,{" "}
-        {nombre(d.machines)} machines, {nombre(d.interventions)} interventions. Et vos échanges : {nombre(d.echanges.appels)} appels,{" "}
-        {nombre(d.echanges.courriels)} courriels, {nombre(d.echanges.teams)} messages Teams.
-      </p>
-      <p className="da-fort">Je n'ai rien remplacé : vos outils restent les vôtres.</p>
-      <Provenance>
-        <ol className="da-sources">
-          {d.sources.map((s, i) => (
-            <li key={s.fichier}>
-              <span className="da-sources__n">{i + 1}</span>
-              <div>
-                <span>
-                  {s.contenu} · {s.outil}, {s.agence}
-                </span>
-                <code>{s.fichier}</code>
-              </div>
-              <span className="da-num">{nombre(s.lignes)}</span>
+      <p>Bonjour {prenom}. Voici votre matinée.</p>
+      {sujets.length > 0 ? (
+        <ul className="da-brief">
+          {sujets.map((s) => (
+            <li key={s.module}>
+              <strong>{formatNombre(s.total)}</strong>
+              <span>{libelleSujet(s)}</span>
+              <em>{formatMontantCourt(s.montant)}</em>
             </li>
           ))}
-          <li>
-            <span className="da-sources__n">{d.sources.length + 1}</span>
-            <div>
-              <span>Messagerie et téléphonie · appels, courriels, Teams</span>
-              <code>données au {d.date_reference}</code>
-            </div>
-            <span className="da-num">{nombre(d.echanges.appels + d.echanges.courriels + d.echanges.teams)}</span>
-          </li>
-        </ol>
-      </Provenance>
+        </ul>
+      ) : (
+        <p>Rien d'urgent ce matin.</p>
+      )}
+      {premiers.length > 0 && (
+        <>
+          <p className="da-discret">À regarder en premier :</p>
+          <ListeDossiers dossiers={premiers} />
+        </>
+      )}
+      {d && (
+        <p>
+          {d.dossier.technicien_nom} est chez {d.dossier.client_nom} ce matin. Je vous préviens dès qu'il a terminé.
+        </p>
+      )}
     </MessageDara>
   );
 }
 
-/* ---------- Message 2 : le chiffre des devis ---------- */
+/* ---------- Message 2 : quels devis envoyer en premier ---------- */
 
-function MessageChiffre({ d, lien, attente, ouvrirTelephone }: { d: DossierDevis; lien: string; attente: boolean; ouvrirTelephone: () => void }) {
+function MessagePriorites({ d, sujet }: { d: DossierDevis; sujet?: Sujet }) {
   const m = d.mesures;
-  const x = d.dossier;
-  const cible = useCibleDemo("ouvrir-terrain");
-  const ecart = m.signature_rapide_pct != null && m.signature_lente_pct != null ? m.signature_rapide_pct - m.signature_lente_pct : null;
-  const details = [minusculeInitiale(x.machine), x.fluide, x.age_ans != null ? `${nombre(x.age_ans)} ans` : null].filter(Boolean).join(", ");
   return (
     <MessageDara>
-      {d.citation && (
-        <figure className="da-citation">
-          <blockquote>« {d.citation.citation} »</blockquote>
-          <figcaption>{d.citation.qui}</figcaption>
-        </figure>
+      <p>
+        Les plus anciens d'abord. En ce moment, un devis met {nombre(m.delai_median_envoi_jours)} jours à partir, et ça se paie : envoyés sous deux jours, ils
+        sont signés {nombre(m.signature_rapide_pct, 1)} % du temps, contre {nombre(m.signature_lente_pct, 1)} % au-delà.
+      </p>
+      {sujet && sujet.dossiers.length > 0 && <ListeDossiers dossiers={sujet.dossiers.slice(0, 3)} />}
+      {sujet && sujet.total > 0 && (
+        <Link className="da-tout" to="/radar/actions?site=paris&module=m1&statut=a_valider">
+          Voir les {formatNombre(sujet.total)} devis à envoyer
+        </Link>
       )}
-      <p>Les devis disent autre chose.</p>
-      <div className="da-mesures">
-        <div>
-          <strong>{nombre(m.delai_median_envoi_jours)} jours</strong>
-          <span>délai médian d'envoi</span>
-        </div>
-        <div>
-          <strong>{nombre(m.part_devis_rapides_pct, 1)} %</strong>
-          <span>partis en deux jours ou moins</span>
-        </div>
-        <div>
-          <strong>
-            {nombre(m.signature_rapide_pct, 1)} % <em>/</em> {nombre(m.signature_lente_pct, 1)} %
-          </strong>
-          <span>signés s'ils partent vite / s'ils attendent</span>
-        </div>
-      </div>
-      <p>
-        L'écart se paie en signatures{ecart != null ? ` : ${nombre(ecart, 1)} points de moins` : ""} dès qu'un devis attend. Le problème n'est pas le
-        prix, c'est le délai.
-      </p>
-      <p>
-        En ce moment, {x.technicien_nom} est chez {x.client_nom}
-        {details ? ` : ${details}` : ""}. Quand il demandera le devis depuis son téléphone, je vous le pose ici.
-      </p>
-      <CarteTelephone prenom={x.technicien_nom.split(" ")[0]} lien={lien} attente={attente} ouvrir={ouvrirTelephone} cible={cible} />
-      <Provenance>
-        <ol className="da-sources">
-          {d.citation && (
-            <li>
-              <span className="da-sources__n">1</span>
-              <div>
-                <span>Entretien · {d.citation.qui}</span>
-                <code>{d.citation.fichier}</code>
-              </div>
-            </li>
-          )}
-          <li>
-            <span className="da-sources__n">{d.citation ? 2 : 1}</span>
-            <div>
-              <span>Délais et signatures des devis</span>
-              <code>{m.source}</code>
-            </div>
-          </li>
-        </ol>
-      </Provenance>
     </MessageDara>
   );
 }
@@ -219,7 +165,8 @@ function Frise({ etapes }: { etapes: DossierDevis["etapes"] }) {
 export default function EspaceAssistante() {
   const demo = useDemo();
   useFluxDemo();
-  const integration = useIntegration();
+  const espace = useQuery({ queryKey: ["espace", profil.id], queryFn: () => requete<Espace>("/espace?profil=" + profil.id) });
+  const sujetDevis = espace.data?.insights.find((x) => x.module === "m1");
   const dossier = useDossierDevis();
   const d = dossier.data;
   const ev = d?.evenement_terrain ?? null;
@@ -242,6 +189,7 @@ export default function EspaceAssistante() {
   const [question, saisir] = useState("");
 
   const cibleSuggestion = useCibleDemo("suggestion-devis");
+  const cibleTerrain = useCibleDemo("ouvrir-terrain");
   const cibleOuvrirDevis = useCibleDemo("ouvrir-devis");
   const cibleValider = useCibleDemo("valider-devis");
 
@@ -287,7 +235,7 @@ export default function EspaceAssistante() {
 
   // Défilement doux vers le dernier message.
   const fin = useRef<HTMLDivElement>(null);
-  const signature = `${affiches.join()}|${echanges.map((e) => (e.reponse ? 1 : e.erreur ? 2 : 0)).join()}|${devisRedige}|${!!devis.action.data}|${envoye}|${integration.isSuccess}|${dossier.isSuccess}`;
+  const signature = `${affiches.join()}|${echanges.map((e) => (e.reponse ? 1 : e.erreur ? 2 : 0)).join()}|${devisRedige}|${!!devis.action.data}|${envoye}|${espace.isSuccess}|${dossier.isSuccess}`;
   const premier = useRef(true);
   useEffect(() => {
     if (premier.current) {
@@ -298,11 +246,7 @@ export default function EspaceAssistante() {
     fin.current?.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "end" });
   }, [signature]);
 
-  const equipe = useQuery({
-    queryKey: ["espace", profil.id],
-    queryFn: () => requete<Espace>("/espace?profil=" + profil.id),
-    enabled: echanges.some((e) => e.reponse?.brouillon),
-  });
+  const equipe = espace;
 
   const enCours = echanges.some((e) => !e.reponse && !e.erreur);
   async function poser(texte: string) {
@@ -356,8 +300,8 @@ export default function EspaceAssistante() {
       case "integration":
         return (
           <div key={k}>
-            <MessageIntegration q={integration} />
-            {integration.isSuccess && !montrerDevis && (
+            <MessageBrief q={espace} d={d} />
+            {espace.isSuccess && !montrerDevis && (
               <div className="da-suggestions">
                 <Button variant="ghost" onClick={demanderLesDevis} {...cibleSuggestion}>
                   {QUESTION_DEVIS}
@@ -386,7 +330,7 @@ export default function EspaceAssistante() {
               </Button>
             </MessageDara>
           );
-        return <MessageChiffre key={k} d={d} lien={lien} attente={!terrainArrive} ouvrirTelephone={() => ouvrirTelephone(true)} />;
+        return <MessagePriorites key={k} d={d} sujet={sujetDevis} />;
       case "terrain": {
         if (!d) return null;
         const x = d.dossier;
@@ -505,7 +449,19 @@ export default function EspaceAssistante() {
           <span className="da-marque__point" aria-hidden="true" />
           Dara
         </a>
-        <Profils />
+        <span className="da-entete__droite">
+          {d && (
+            <button type="button" className="da-puce-terrain" onClick={() => ouvrirTelephone(true)} {...cibleTerrain} data-tip={`Voir l'application de ${prenom}`}>
+              <Avatar name={d.dossier.technicien_nom} size="sm" decorative />
+              <span>
+                <strong>{prenom}</strong>
+                <small>{ev ? "a terminé" : "en intervention"}</small>
+              </span>
+              <i className="da-puce-terrain__point" data-fini={ev ? "" : undefined} aria-hidden />
+            </button>
+          )}
+          <Profils />
+        </span>
       </header>
 
       <TooltipProvider className="da-colonne">

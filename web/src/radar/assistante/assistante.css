@@ -432,3 +432,41 @@
   to { opacity: 1; transform: none; filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { .da-msg__corps > * { animation: none; } }
+
+/* Le point du matin et les listes de dossiers */
+.da-brief { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 6px; }
+.da-brief li {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 10px;
+  padding: 10px 14px; border-radius: 12px; background: rgb(255 255 255 / 0.035); border: 1px solid rgb(255 255 255 / 0.06);
+}
+.da-brief strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.da-brief em { font-style: normal; color: rgb(255 255 255 / 0.55); font-variant-numeric: tabular-nums; }
+.da-dossiers { list-style: none; margin: 2px 0; padding: 0; display: grid; gap: 2px; }
+.da-dossiers a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 12px; border-radius: 10px; color: inherit; text-decoration: none; transition: background 140ms;
+}
+.da-dossiers a:hover { background: rgb(255 255 255 / 0.05); }
+.da-dossiers__texte { display: flex; flex-direction: column; min-width: 0; }
+.da-dossiers__texte strong { font-weight: 550; }
+.da-dossiers__texte span { color: rgb(255 255 255 / 0.55); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.da-tout { color: rgb(255 255 255 / 0.7); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.da-tout:hover { color: #fff; }
+
+/* La puce du technicien dans l'en-tête */
+.da-entete__droite { display: inline-flex; align-items: center; gap: 14px; }
+.da-puce-terrain {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.04); color: inherit; font: inherit; cursor: pointer; transition: background 140ms;
+}
+.da-puce-terrain:hover { background: rgb(255 255 255 / 0.08); }
+.da-puce-terrain span { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.da-puce-terrain strong { font-size: 12.5px; font-weight: 600; }
+.da-puce-terrain small { font-size: 11px; color: rgb(255 255 255 / 0.55); }
+.da-puce-terrain__point {
+  position: absolute; left: 26px; top: 4px; width: 8px; height: 8px; border-radius: 50%;
+  background: #f3c581; box-shadow: 0 0 0 2px #0c0d10;
+}
+.da-puce-terrain__point[data-fini] { background: #7cf2b0; }
+@media (max-width: 640px) { .da-puce-terrain span { display: none; } .da-puce-terrain { padding: 4px; } }
