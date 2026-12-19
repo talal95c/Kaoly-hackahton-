@@ -131,7 +131,21 @@ def devis(requete: Request) -> dict:
         raise HTTPException(404, "Le dossier de démo est introuvable dans le planning.")
     p = v[0]
     etapes, devis_id, facture_id = _etapes(e.journal, DEMO_PLANIF)
+    gestes = [g for g in e.journal.evenements(type="geste_terrain") if g.donnees.get("planif_id") == DEMO_PLANIF]
+    dit = next((g.donnees.get("note") or g.donnees.get("transcription") for g in reversed(gestes) if g.donnees.get("note") or g.donnees.get("transcription")), None)
+    metier = cur.execute("SELECT metier FROM salaries WHERE matricule = ?", [DEMO_TECHNICIEN]).fetchall()
+    evenement = None
+    if gestes:
+        evenement = {
+            "technicien_nom": p[5],
+            "metier": (metier[0][0] if metier else None),
+            "ou": f"la {(p[6] or 'machine').lower()} de {p[3]}",
+            "dit": dit,
+            "gestes": [g.donnees.get("libelle") for g in gestes if g.donnees.get("libelle")],
+            "horodatage": gestes[-1].horodatage.isoformat(),
+        }
     return {
+        "evenement_terrain": evenement,
         "citation": _entretien("m1"),
         "mesures": {
             "part_devis_rapides_pct": ind.get("part_devis_rapides"),
@@ -379,3 +393,64 @@ def note_vocale_test() -> Response:
     if not NOTE_VOCALE_TEST.exists():
         raise HTTPException(404, "La note vocale de test n'est pas disponible.")
     return Response(NOTE_VOCALE_TEST.read_bytes(), media_type="audio/wav")
+
+
+# ---------------------------------------------------------------- le marché R404A à trois échelles
+_EXTERNE = Path(__file__).parent / "marche_externe.json"
+
+
+@routeur.get("/echelles")
+def echelles(requete: Request) -> dict:
+    """Brévane (calculé sur ses données), puis la France et l'Europe en ordre de grandeur :
+    valeur de remplacement R404A par client de Brévane × nombre d'établissements comparables."""
+    cur = _etat(requete).curseur()
+    r = cur.execute(
+        """WITH prix AS (
+               SELECT objet, count(*) AS n,
+                      quantile_cont(montant_ht, 0.25) AS p25, quantile_cont(montant_ht, 0.5) AS p50, quantile_cont(montant_ht, 0.75) AS p75
+               FROM devis WHERE statut = 'accepte' AND objet ILIKE 'Remplacement%' GROUP BY objet),
+           parc AS (
+               SELECT m.client_id, coalesce(t.p25, g.p25) AS p25, coalesce(t.p50, g.p50) AS p50, coalesce(t.p75, g.p75) AS p75
+               FROM machines m
+               LEFT JOIN prix t ON t.objet = 'Remplacement ' || lower(m.type_equipement) AND t.n >= 5
+               CROSS JOIN (SELECT p25, p50, p75 FROM prix WHERE objet = 'Remplacement équipement') g
+               WHERE m.fluide = 'R404A')
+           SELECT count(*), count(DISTINCT client_id), sum(p25), sum(p50), sum(p75), (SELECT count(*) FROM clients) FROM parc"""
+    ).fetchall()[0]
+    machines, clients_r404a, v25, v50, v75, clients = (float(x) for x in r)
+    ext = json.loads(_EXTERNE.read_text(encoding="utf-8"))
+    par_client = {k: v / clients for k, v in (("bas", v25), ("median", v50), ("haut", v75))}
+
+    def echelle(cle: str, libelle: str) -> dict:
+        c = ext[cle]
+        return {
+            "libelle": libelle,
+            "etablissements": c["valeur"],
+            "valeur": round(par_client["median"] * c["valeur"]),
+            "bas": round(par_client["bas"] * c["valeur"]),
+            "haut": round(par_client["haut"] * c["valeur"]),
+            "estimation": True,
+            "source": {k: c[k] for k in ("libelle", "annee_donnee", "source", "url", "consulte_le")},
+        }
+
+    return {
+        "nature": "valeur de remplacement hors taxes (chiffre d'affaires), pas de la marge",
+        "methode": (
+            "Brévane : chaque machine au R404A de son parc, au prix médian des remplacements acceptés du même type "
+            "(fourchette : 1er et 3e quartiles). France et Europe : cette valeur par client de Brévane, multipliée par le "
+            "nombre d'établissements comparables. Ordre de grandeur."
+        ),
+        "breve": {
+            "libelle": "Chez les clients de Brévane",
+            "machines": int(machines),
+            "clients": int(clients_r404a),
+            "valeur": round(v50),
+            "bas": round(v25),
+            "haut": round(v75),
+            "estimation": False,
+            "source": {"libelle": "parc_equipements.csv et devis acceptés (devis.csv)", "url": None},
+        },
+        "france": echelle("etablissements_france", "En France"),
+        "europe": echelle("entreprises_restauration_ue", "Dans l'Union européenne"),
+        "reglement": ext["reglement"],
+    }

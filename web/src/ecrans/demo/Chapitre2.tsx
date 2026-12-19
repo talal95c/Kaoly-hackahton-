@@ -1,53 +1,49 @@
-import { useState } from "react";
 import { nombre, useIntegration } from "./api";
 import { Chargement, Erreur, MessageRadar } from "./ui";
 
-export default function Chapitre2({ suivant }: { suivant: (n: number) => void }) {
+export default function Chapitre2({ suivant }: { suivant: (n: number, replique?: string) => void }) {
   const { data, error, isLoading } = useIntegration();
-  const [tout, setTout] = useState(false);
   if (isLoading) return <Chargement />;
   if (error || !data) return <Erreur e={error} />;
-  const visibles = tout ? data.sources : data.sources.slice(0, 3);
   return (
     <>
-      <h1>Radar se pose sur vos outils, sans rien remplacer</h1>
-      <p className="demo-discret">
-        Sellsy, Sage et l'appli terrain à Paris ; EBP et les bons papier ressaisis à Lyon. Radar lit leurs exports tels quels.
-      </p>
+      <h1>Vos outils, lus tels quels</h1>
+      <p className="demo-discret">Radar se branche sur les exports que Brévane produit déjà. Rien n'est remplacé, rien n'est ressaisi.</p>
 
-      <ul className="demo-liste" style={{ listStyle: "none", padding: 0, gap: 10 }}>
-        {visibles.map((s) => (
-          <li key={s.fichier}>
-            <strong>{s.contenu}</strong> · {s.outil}, {s.agence}{" "}
-            <span className="demo-discret">
-              — <span className="demo-source">{s.fichier}</span>, {nombre(s.lignes)} lignes
+      <div className="demo-connexions" role="table" aria-label="Sources lues">
+        {data.sources.map((s) => (
+          <div key={s.fichier} className="demo-connexion" role="row">
+            <span role="cell" className="demo-connexion__outil">
+              <strong>{s.outil.charAt(0).toUpperCase() + s.outil.slice(1)}</strong>
+              <span className="demo-discret"> · {s.contenu.toLowerCase()}, {s.agence}</span>
             </span>
-          </li>
+            <span role="cell" className="demo-discret demo-connexion__lignes">{nombre(s.lignes)} lignes</span>
+            <span role="cell" className="demo-etat-lu">Lu</span>
+          </div>
         ))}
-      </ul>
-      {!tout && data.sources.length > 3 && (
-        <button type="button" className="demo-lien" style={{ alignSelf: "flex-start" }} onClick={() => setTout(true)}>
-          Voir les {data.sources.length} exports
-        </button>
-      )}
-
-      <p>
-        En tout, {nombre(data.lignes_lues)} lignes lues
-        {data.duree_ms ? ` en ${nombre(data.duree_ms / 1000, 1)} secondes` : ""} : {nombre(data.clients)} clients,{" "}
-        {nombre(data.machines)} machines et {nombre(data.interventions)} interventions, Paris et Lyon réunis.
-      </p>
+        <div className="demo-connexion" role="row">
+          <span role="cell" className="demo-connexion__outil">
+            <strong>Messagerie et téléphonie</strong>
+            <span className="demo-discret"> · courriels, appels, Teams</span>
+          </span>
+          <span role="cell" className="demo-discret demo-connexion__lignes">
+            {nombre(data.echanges.courriels + data.echanges.appels + data.echanges.teams)} lignes
+          </span>
+          <span role="cell" className="demo-etat-lu">Lu</span>
+        </div>
+      </div>
 
       <MessageRadar>
+        <p>
+          J'ai lu {nombre(data.lignes_lues)} lignes{data.duree_ms ? ` en ${nombre(data.duree_ms / 1000, 1)} secondes` : ""} :{" "}
+          {nombre(data.clients)} clients, {nombre(data.machines)} machines, {nombre(data.interventions)} interventions, Paris et Lyon réunis.
+        </p>
         <p>J'ai fini de lire. Par où commence-t-on ?</p>
       </MessageRadar>
 
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginLeft: 42 }}>
-        <button type="button" className="demo-choix" onClick={() => suivant(3)}>
-          Les devis
-        </button>
-        <button type="button" className="demo-choix" onClick={() => suivant(4)}>
-          Le marché R404A
-        </button>
+      <div className="demo-suggestions">
+        <button type="button" className="demo-choix" onClick={() => suivant(3, "Les devis")}>Les devis</button>
+        <button type="button" className="demo-choix" onClick={() => suivant(4, "Le marché R404A")}>Le marché R404A</button>
       </div>
     </>
   );

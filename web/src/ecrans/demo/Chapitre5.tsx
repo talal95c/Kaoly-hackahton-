@@ -9,7 +9,7 @@ export default function Chapitre5() {
   const m3 = data.m3;
   return (
     <>
-      <h1>Ce que Radar a trouvé</h1>
+      <h2>Ce que Radar a trouvé</h2>
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
         {data.marches.marches.map((m) => (

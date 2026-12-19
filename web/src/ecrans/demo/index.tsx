@@ -93,7 +93,7 @@ export default function Session() {
 
   const section = (n: number, contenu: ReactNode) =>
     jusqua >= n && (
-      <section ref={(el) => (refs.current[n] = el)} className="demo-section" aria-label={CHAPITRES[n - 1]}>
+      <section ref={(el) => { refs.current[n] = el; }} className="demo-section" aria-label={CHAPITRES[n - 1]}>
         {choix[n] && <RepliqueUtilisateur>{choix[n]}</RepliqueUtilisateur>}
         {contenu}
       </section>

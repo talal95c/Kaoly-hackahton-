@@ -1,5 +1,5 @@
 /** Accès aux routes /api/demo : tout chiffre du parcours vient d'ici. */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 async function lire<T>(chemin: string): Promise<T> {
@@ -50,6 +50,7 @@ export type Integration = {
 export type Etape = { cle: "terrain" | "demande" | "devis" | "validation" | "envoi"; libelle: string; fait_le: string | null };
 
 export type DossierDevis = {
+  evenement_terrain: EvenementTerrain;
   citation: Citation | null;
   mesures: {
     part_devis_rapides_pct: number | null;
@@ -126,22 +127,98 @@ export const useR404A = () => useQuery({ queryKey: ["demo", "r404a"], queryFn: (
 export const useMarches = () => useQuery({ queryKey: ["demo", "marches"], queryFn: () => lire<Marches>("/api/demo/marches") });
 export const useResume = () => useQuery({ queryKey: ["demo", "resume"], queryFn: () => lire<Resume>("/api/demo/resume") });
 
-/** Écoute le journal (SSE) : chaque événement réel rafraîchit les données de la démo. Aucun minuteur. */
-export function useFluxDemo(surEvenement?: (e: { id: number; type: string; action_id: string | null }) => void) {
+/** Un seul flux SSE du journal pour toute la session ; il se reconnecte seul (EventSource) et expose son état. */
+type Ecouteur = (e: { id: number; type: string; action_id: string | null }) => void;
+const ecouteurs = new Set<Ecouteur>();
+const etats = new Set<(s: "ouvert" | "connexion") => void>();
+let source: EventSource | null = null;
+let etatFlux: "ouvert" | "connexion" = "connexion";
+function brancher() {
+  if (source) return;
+  source = new EventSource("/api/demo/flux");
+  const poser = (s: "ouvert" | "connexion") => {
+    etatFlux = s;
+    etats.forEach((f) => f(s));
+  };
+  source.onopen = () => poser("ouvert");
+  source.onerror = () => poser("connexion");
+  source.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    ecouteurs.forEach((f) => f(e));
+  };
+}
+
+export function useEtatFlux() {
+  const [s, setS] = useState(etatFlux);
+  useEffect(() => {
+    brancher();
+    etats.add(setS);
+    return () => void etats.delete(setS);
+  }, []);
+  return s;
+}
+
+/** Chaque événement réel du journal rafraîchit les données de la session. Aucun minuteur. */
+export function useFluxDemo(surEvenement?: Ecouteur) {
   const qc = useQueryClient();
   const rappel = useRef(surEvenement);
   rappel.current = surEvenement;
   useEffect(() => {
-    const source = new EventSource("/api/demo/flux");
-    source.onmessage = (m) => {
-      const e = JSON.parse(m.data);
+    brancher();
+    const f: Ecouteur = (e) => {
       qc.invalidateQueries({ queryKey: ["demo"] });
-      if (e.action_id) qc.invalidateQueries({ queryKey: ["action", e.action_id] });
       rappel.current?.(e);
     };
-    return () => source.close();
+    ecouteurs.add(f);
+    return () => void ecouteurs.delete(f);
   }, [qc]);
 }
+
+export function ilYa(iso: string): string {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 45) return "à l'instant";
+  const m = Math.round(s / 60);
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `il y a ${h} h`;
+  const j = Math.round(h / 24);
+  return `il y a ${j} jour${j > 1 ? "s" : ""}`;
+}
+
+export type Echelle = {
+  libelle: string;
+  etablissements?: number;
+  machines?: number;
+  clients?: number;
+  valeur: number;
+  bas: number;
+  haut: number;
+  estimation: boolean;
+  source: { libelle: string; annee_donnee?: number; source?: string; url: string | null; consulte_le?: string };
+};
+export type Echelles = {
+  nature: string;
+  methode: string;
+  breve: Echelle;
+  france: Echelle;
+  europe: Echelle;
+  reglement: { libelle: string; url: string; fin_entretien: string };
+};
+export const useEchelles = () => useQuery({ queryKey: ["demo", "echelles"], queryFn: () => lire<Echelles>("/api/demo/echelles") });
+
+export type EvenementTerrain = {
+  technicien_nom: string;
+  metier: string | null;
+  ou: string;
+  dit: string | null;
+  gestes: string[];
+  horodatage: string;
+} | null;
+
+export const grandMontant = (v: number) =>
+  v >= 1e9
+    ? `${(v / 1e9).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u202fMd€`
+    : `${(v / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: v >= 1e8 ? 0 : 1 })}\u202fM€`;
 
 export const nombre = (v: number | null | undefined, decimales = 0) =>
   v == null ? "—" : v.toLocaleString("fr-FR", { maximumFractionDigits: decimales, minimumFractionDigits: 0 });

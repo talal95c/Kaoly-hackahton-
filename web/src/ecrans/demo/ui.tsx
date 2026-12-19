@@ -1,5 +1,5 @@
 /** Briques de la conversation : Radar écrit en texte simple, ce qu'il propose arrive dans une carte à un seul bouton principal. */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Citation } from "./api";
 
 export function MessageRadar({ children }: { children: ReactNode }) {
@@ -75,4 +75,26 @@ export function Chargement() {
 
 export function Erreur({ e }: { e: unknown }) {
   return <p className="demo-erreur">{e instanceof Error ? e.message : "Les données n'ont pas pu être chargées."}</p>;
+}
+
+/** Source numérotée dans le texte, comme Perplexity : un clic montre le fichier et le détail. */
+export function Source({ n, fichier, detail, url }: { n: number; fichier: string; detail?: string; url?: string | null }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <span className="demo-src">
+      <button type="button" className="demo-src__n" aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)} aria-label={`Source ${n} : ${fichier}`}>
+        {n}
+      </button>
+      {ouvert && (
+        <span className="demo-src__bulle" role="note">
+          {url ? (
+            <a href={url} target="_blank" rel="noreferrer" className="demo-source">{fichier}</a>
+          ) : (
+            <span className="demo-source">{fichier}</span>
+          )}
+          {detail && <span>{detail}</span>}
+        </span>
+      )}
+    </span>
+  );
 }

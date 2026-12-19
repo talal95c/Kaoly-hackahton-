@@ -69,7 +69,7 @@ export default function Landing() {
           <h1>L'argent que Brévane a déjà gagné, enfin encaissé.</h1>
           <p className="l-phrase">Radar lit les exports de l'entreprise, repère les euros oubliés (devis non relancés, factures en retard, contrats non renouvelés) et prépare chaque action, preuve à l'appui.</p>
           <div className="l-boutons">
-            <Button variant="primary" size="lg" className="l-bouton" onClick={aller("/aujourdhui")}>Ouvrir Radar</Button>
+            <Button variant="primary" size="lg" className="l-bouton" onClick={aller("/app")}>Ouvrir Radar</Button>
             <Button variant="ghost" size="lg" className="l-bouton" onClick={aller("/terrain")}>Version technicien</Button>
           </div>
         </main>
