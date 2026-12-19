@@ -645,3 +645,33 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Zones sûres (encoche, barre d'accueil) et état hors ligne */
+.terrain,
+.terrain-coquille__contenu {
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.terrain button,
+.terrain a,
+.terrain input,
+.terrain select {
+  min-height: 44px;
+}
+.terrain input,
+.terrain textarea {
+  font-size: 16px;
+}
+.hors-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  min-height: 44px;
+  border-radius: var(--rayon-l);
+  background: var(--accent-pale);
+  color: var(--accent-fort);
+  font-weight: 600;
+}

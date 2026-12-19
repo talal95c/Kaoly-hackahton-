@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { messageErreur } from "../../api/client";
+import { ErreurApi, messageErreur } from "../../api/client";
 import { useFil, useGeste, useTechniciens } from "../../api/hooks";
 import type { ActionResume, CarteIntervention, Geste, Technicien } from "../../api/modeles";
 import type { DefinitionEcran } from "../../coquille/ecran";
@@ -115,14 +115,43 @@ function Carte({ carte, technicienId }: { carte: CarteIntervention; technicienId
   const [dernier, setDernier] = useState<{ action: ActionResume | null; libelle: string } | null>(null);
   const [gesteEnCours, setGesteEnCours] = useState<Geste["type"] | null>(null);
 
-  const envoyer = (type: "devis_demande" | "controle_fait", libelle: string) => {
-    setGesteEnCours(type);
-    setDernier(null);
-    geste.mutate(
-      { planif_id: carte.planif_id, technicien_id: technicienId, type },
-      { onSuccess: (r) => setDernier({ action: r.action, libelle }), onSettled: () => setGesteEnCours(null) },
-    );
-  };
+  const [enAttente, setEnAttente] = useState<{ type: "devis_demande" | "controle_fait"; libelle: string } | null>(null);
+  const reprise = useRef(false);
+
+  const envoyer = useCallback(
+    (type: "devis_demande" | "controle_fait", libelle: string) => {
+      setGesteEnCours(type);
+      setDernier(null);
+      setEnAttente(null);
+      geste.mutate(
+        { planif_id: carte.planif_id, technicien_id: technicienId, type },
+        {
+          onSuccess: (r) => setDernier({ action: r.action, libelle }),
+          onError: (e) => {
+            const horsLigne = (typeof navigator !== "undefined" && !navigator.onLine) || (e instanceof ErreurApi && e.statut === 0) || e instanceof TypeError;
+            if (horsLigne) {
+              reprise.current = false;
+              setEnAttente({ type, libelle });
+            }
+          },
+          onSettled: () => setGesteEnCours(null),
+        },
+      );
+    },
+    [carte.planif_id, technicienId, geste],
+  );
+
+  /* Renvoi automatique, une seule fois, au retour du réseau (pas de minuteur). */
+  useEffect(() => {
+    if (!enAttente) return;
+    const auRetour = () => {
+      if (reprise.current) return;
+      reprise.current = true;
+      envoyer(enAttente.type, enAttente.libelle);
+    };
+    window.addEventListener("online", auRetour, { once: true });
+    return () => window.removeEventListener("online", auRetour);
+  }, [enAttente, envoyer]);
   const adresse = [carte.adresse, carte.ville].filter(Boolean).join(", ");
   const urgent = carte.priorite && /urgent|haute|1/i.test(carte.priorite);
 
@@ -209,7 +238,13 @@ function Carte({ carte, technicienId }: { carte: CarteIntervention; technicienId
           Contrôle d'étanchéité fait
         </Bouton>
       </div>
-      {geste.isError ? <MessageErreur erreur={messageErreur(geste.error)} /> : null}
+      {enAttente ? (
+        <p className="hors-ligne" role="status">
+          <Icone nom="horloge" taille={18} />
+          En attente de réseau : « {enAttente.libelle} » partira dès le retour de la connexion.
+        </p>
+      ) : null}
+      {geste.isError && !enAttente ? <MessageErreur erreur={messageErreur(geste.error)} /> : null}
       {dernier ? <BandeauEnvoi action={dernier.action} libelle={dernier.libelle} /> : null}
 
       {carte.gestes.length > 0 ? (
