@@ -41,9 +41,9 @@ html[data-theme="dark"] { --fabric-page: #000; --fabric-surface: #0f0f0f; --fabr
 .l-annonce__motif { flex: 1; height: 6px; background-image: radial-gradient(rgba(255,255,255,.35) 1px, transparent 1.2px); background-size: 7px 6px; max-width: 520px; opacity: .6; }
 
 /* Nav */
-.l-nav { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--l-trait); }
-/* The blur sits on a pseudo-element: on .l-nav itself it would trap the command menu's fixed layer. */
-.l-nav::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.78); backdrop-filter: blur(14px); }
+.l-nav { position: sticky; top: 0; z-index: 20; }
+/* Clear over the hero, then fades in on scroll. The blur sits on its own layer: on .l-nav itself it would trap the command menu's fixed layer. */
+.l-nav__fond { position: absolute; inset: 0; border-bottom: 1px solid var(--l-trait); background: rgba(0,0,0,.78); backdrop-filter: blur(14px); }
 .l-nav__droite { display: flex; align-items: center; gap: 10px; }
 .l-nav .cmd-trigger { width: 150px; border-radius: 999px; }
 .l-nav .cmd-backdrop { position: fixed; }
@@ -52,7 +52,7 @@ html[data-theme="dark"] { --fabric-page: #000; --fabric-surface: #0f0f0f; --fabr
 .l-lecture { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #2f74d6, #bfe0ff); transform-origin: 0 50%; }
 .l-nav__interieur { display: flex; align-items: center; justify-content: space-between; height: 60px; padding-inline: 24px; border-inline-color: transparent; }
 .l-logo { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; letter-spacing: -0.04em; }
-.l-nav__liens { display: flex; gap: 28px; font-size: 14px; color: var(--l-gris); }
+.l-nav__liens { display: flex; gap: 28px; font-size: 14px; color: #c4ccd6; }
 .l-nav__liens a { display: inline-flex; align-items: center; gap: 6px; transition: color .2s; }
 .l-nav__liens a:hover { color: var(--l-texte); }
 .l-pastille { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #222; color: var(--l-texte); }
@@ -81,8 +81,9 @@ html[data-theme="dark"] { --fabric-page: #000; --fabric-surface: #0f0f0f; --fabr
 .l-croix--bg { left: -6px; bottom: -6px; } .l-croix--bd { right: -6px; bottom: -6px; }
 
 /* Hero */
-.l-hero { width: min(var(--l-largeur), 100% - 32px); margin-inline: auto; border-inline: 1px solid var(--l-trait); min-height: min(760px, 88vh); display: grid; place-items: center; font-size: inherit; }
-.l-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(0,0,0,.62), transparent 100%), linear-gradient(transparent 70%, #000); pointer-events: none; }
+/* Full screen, edge to edge: it fills what the 22px announcement bar leaves and slides under the 60px nav. */
+.l-hero { margin-top: -60px; min-height: calc(100svh - 22px); padding-top: 60px; display: grid; place-items: center; font-size: inherit; }
+.l-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(0,0,0,.62), transparent 100%), linear-gradient(rgba(0,0,0,.6), transparent 160px), linear-gradient(transparent 70%, #000); pointer-events: none; }
 .l-points { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .l-hero__contenu { position: relative; text-align: center; padding: 96px 24px 110px; display: grid; justify-items: center; }
 .l-badge { display: inline-flex; align-items: center; gap: 10px; padding: 4px 8px 4px 5px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1px solid var(--l-trait); font-size: 14px; margin-bottom: 28px; }
@@ -310,7 +311,6 @@ html[data-theme="dark"] { --fabric-page: #000; --fabric-surface: #0f0f0f; --fabr
   .l-pied__colonnes { gap: 56px; }
 }
 @media (max-width: 520px) {
-  .l-hero { min-height: 520px; }
   .l-hero__sous { font-size: 16px; }
   .l-nav__interieur { padding-inline: 12px; }
   .l-hero::after { background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.62) 35% 65%, #000); }

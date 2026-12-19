@@ -9,6 +9,7 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
   type HTMLMotionProps,
 } from "motion/react";
 import { ATTENTE } from "./donnees";
@@ -143,6 +144,13 @@ export function Incline({ children, className = "", delai = 0, angle = 5 }: { ch
       </Apparait>
     </article>
   );
+}
+
+/** The navigation bar's backdrop: absent at the top of the page, solid once the hero scrolls. */
+export function FondNav() {
+  const { scrollY } = useScroll();
+  const opacity = useTransform(scrollY, [20, 160], [0, 1]);
+  return <motion.i className="l-nav__fond" style={{ opacity }} aria-hidden="true" />;
 }
 
 /** Reading progress, along the bottom of the navigation bar. */

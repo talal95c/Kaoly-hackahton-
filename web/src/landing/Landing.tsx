@@ -28,7 +28,7 @@ import {
   useModules,
   type Total,
 } from "./donnees";
-import { Aimant, Apparait, Compteur, Defile, Incline, Lecture, TitreMots } from "./mouvement";
+import { Aimant, Apparait, Compteur, Defile, FondNav, Incline, Lecture, TitreMots } from "./mouvement";
 import { Arbre, Balayage, ChampDePoints, Fenetre, Orbite, Pile } from "./visuels";
 
 /** The woven ID card brings three.js with it: loaded only when the end of the page comes near. */
@@ -337,6 +337,7 @@ export default function Landing() {
 
       {/* Navigation */}
       <header className="l-nav">
+        <FondNav />
         <div className="l-cadre l-nav__interieur">
           <Logo />
           <nav className="l-nav__liens" aria-label="Sections">
