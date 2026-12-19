@@ -233,6 +233,8 @@ export default function EspaceAssistante() {
     devisRedige || devis.redaction === "echec" || envoye || (devis.redaction === "" && !!docDevis && docDevis.origine !== "gabarit");
 
   const [devisDemande, demanderDevis] = useState(false);
+  // La question relance la vraie mesure des devis : Dara réfléchit le temps réel de la requête.
+  const [mesureEnCours, setMesureEnCours] = useState(false);
   const [telephone, ouvrirTelephone] = useState(false);
   const [feuille, ouvrirFeuille] = useState(false);
   const [echanges, setEchanges] = useState<Echange[]>([]);
@@ -337,6 +339,8 @@ export default function EspaceAssistante() {
 
   const demanderLesDevis = () => {
     demanderDevis(true);
+    setMesureEnCours(true);
+    void dossier.refetch().finally(() => setMesureEnCours(false));
     demo.atteindre("terrain");
   };
   const ouvrirLeDevis = () => {
@@ -365,7 +369,7 @@ export default function EspaceAssistante() {
       case "q-devis":
         return <BulleUtilisatrice key={k}>{QUESTION_DEVIS}</BulleUtilisatrice>;
       case "devis":
-        if (dossier.isPending)
+        if (dossier.isPending || mesureEnCours)
           return (
             <MessageDara key={k} etat="thinking" libelle="Dara mesure les devis">
               <p className="da-discret">Dara mesure les délais des devis…</p>
@@ -450,8 +454,7 @@ export default function EspaceAssistante() {
         return (
           <MessageDara key={k}>
             <p>
-              C'est parti{envoyeLe ? ` à ${heure(envoyeLe)}` : ""}, dans la boîte de démonstration : rien n'est envoyé au client. Marion le verra dans son onglet
-              Devis.
+              C'est parti{envoyeLe ? ` à ${heure(envoyeLe)}` : ""}. Marion le verra dans son onglet Devis.
             </p>
           </MessageDara>
         );

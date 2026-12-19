@@ -8,9 +8,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useFluxDemo } from "./api";
 import { ecrireEtat, lireEtat, quitterDemo, type EtatDemo } from "./etat";
-import { ETAPES, duDossierDemo, etapeParId, rang, type Etape, type IdCible, type IdEtape } from "./scenario";
-import { Pastille } from "./Pastille";
-import "./demo-mode.css";
+import { duDossierDemo, etapeParId, rang, type Etape, type IdCible, type IdEtape } from "./scenario";
 
 type ContexteDemo = {
   actif: boolean;
@@ -37,8 +35,7 @@ export const useDemo = () => useContext(Contexte);
 
 /** Props à étaler sur l'élément désigné : `<button {...useCibleDemo("valider-devis")}>`. */
 export function useCibleDemo(id: IdCible) {
-  const { actif, etape } = useDemo();
-  return { "data-demo-cible": id, "data-demo-halo": actif && etape?.cible === id ? "" : undefined } as const;
+  return { "data-demo-cible": id } as const;
 }
 
 /** Le profil affiché, tel que la coquille de Talal le garde (radar/Profils.tsx). */
@@ -94,7 +91,6 @@ export function FournisseurDemo({ children }: { children: ReactNode }) {
   return (
     <Contexte.Provider value={valeur}>
       {children}
-      {valeur.actif && valeur.etape && <Pastille etape={valeur.etape} index={valeur.index} total={ETAPES.length} quitter={valeur.quitter} />}
     </Contexte.Provider>
   );
 }

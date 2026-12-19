@@ -20,7 +20,6 @@ import { TooltipProvider } from "@/components/fabricui/tooltip";
 import { formatDate } from "../format";
 import { CHEMIN_FILE, ECRANS_BUREAU } from "./decouverte";
 import { useRelance } from "./relance";
-import { NavigationRadar } from "../radar/NavigationRadar";
 import "./coquille.css";
 
 function Marque({ sousTitre }: { sousTitre: string }) {
@@ -110,11 +109,8 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
 
 export function MiseEnPageTerrain({ children }: { children: ReactNode }) {
   return (
-    <div className="radar-cadre terrain-coquille" data-theme="dark">
-      <NavigationRadar terrain />
-      <main id="contenu" className="terrain-coquille__contenu">
-        {children}
-      </main>
-    </div>
+    <main id="contenu" className="terrain-simple" data-theme="dark">
+      {children}
+    </main>
   );
 }
