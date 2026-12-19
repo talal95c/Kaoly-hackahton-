@@ -8,7 +8,10 @@ import { CHEMIN_FILE, ECRANS } from "./coquille/decouverte";
 import { MiseEnPageBureau, MiseEnPageTerrain } from "./coquille/MisesEnPage";
 import { FournisseurRelance } from "./coquille/relance";
 import type { DefinitionEcran } from "./coquille/ecran";
+import "./fabric/theme.css";
+import "./fabric/fabric.css";
 import "./design/styles.css";
+import "./fabric/bureau.css";
 
 const client = new QueryClient({
   defaultOptions: {
