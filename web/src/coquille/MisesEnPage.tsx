@@ -109,7 +109,7 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
 
 export function MiseEnPageTerrain({ children }: { children: ReactNode }) {
   return (
-    <main id="contenu" className="terrain-simple" data-theme="dark">
+    <main id="contenu" className="terrain-coquille terrain-simple" data-theme="dark">
       {children}
     </main>
   );

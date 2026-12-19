@@ -335,8 +335,8 @@
 }
 .da-iphone-calque[data-ouvert] .da-iphone-fond { opacity: 1; }
 .da-iphone-scene {
-  position: relative; perspective: 2200px; display: flex; flex-direction: column; align-items: center; gap: 14px;
-  transform: translateY(40px) scale(0.96); opacity: 0;
+  position: relative; perspective: 1800px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  transform: translateY(40px); opacity: 0;
   transition: transform 620ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 360ms ease;
 }
 .da-iphone-calque[data-ouvert] .da-iphone-scene { transform: none; opacity: 1; }
@@ -356,12 +356,11 @@
     inset 0 0 0 4px #1b1b1d,
     0 50px 90px -20px rgb(0 0 0 / 0.75),
     0 30px 40px -30px rgb(0 0 0 / 0.6);
-  transform: rotateY(-16deg) rotateX(5deg) rotateZ(0.6deg);
-  transform-style: preserve-3d;
-  transition: transform 900ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  /* Entrée inclinée en 3D, puis posé à plat : un iframe sous transformation 3D ne reçoit plus les clics. */
+  transform: rotateY(-22deg) rotateX(6deg);
+  transition: transform 1000ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
-.da-iphone-calque[data-ouvert] .da-iphone { transform: rotateY(-9deg) rotateX(3deg); }
-.da-iphone:hover { transform: rotateY(-2deg) rotateX(1deg) !important; }
+.da-iphone-calque[data-ouvert] .da-iphone { transform: none; }
 
 .da-iphone__bouton { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #4a4947, #a9a7a2, #5a5957); }
 .da-iphone__bouton--action { left: -3px; top: 17%; height: 4%; }
@@ -398,10 +397,7 @@
   width: calc(124px * var(--k)); height: calc(36px * var(--k)); border-radius: 999px; background: #000;
 }
 .da-iphone__vue { position: absolute; left: 0; right: 0; top: calc(54px * var(--k)); bottom: 0; overflow: hidden; }
-.da-iphone__vue iframe {
-  width: 393px; height: calc(852px - 54px); border: 0; display: block; background: #0b0c0f;
-  transform: scale(var(--k)); transform-origin: 0 0;
-}
+.da-iphone__vue iframe { width: 100%; height: 100%; border: 0; display: block; background: #0b0c0f; }
 .da-iphone__reflet {
   position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
   background: linear-gradient(115deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.03) 22%, transparent 38%);
@@ -418,7 +414,6 @@
 
 @media (max-width: 760px) {
   .da-iphone-calque { place-items: center; padding: 0; }
-  .da-iphone, .da-iphone-calque[data-ouvert] .da-iphone { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .da-iphone, .da-iphone-scene, .da-iphone-fond { transition: none; }
