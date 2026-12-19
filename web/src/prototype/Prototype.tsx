@@ -1,7 +1,7 @@
 /**
  * PROTOTYPE CLIQUABLE DU PARCOURS DE DÉMO · DONNÉES EN DUR.
  * Isolé de l'application (web/src/ecrans/) et de la landing : ne pas fusionner dans main tel quel.
- * Le parcours suit docs/RADAR.md, section 10, sans compteur face au 1 M€ ni carte 3D.
+ * Le parcours suit docs/RADAR.md, section 10, sans compteur face au 1 M€, ni carte 3D, ni partie terrain.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
@@ -44,7 +44,6 @@ const PARCOURS: { ecran: Ecran; titre: string }[] = [
   { ecran: "devis", titre: "Le devis R404A" },
   { ecran: "relance", titre: "Le recouvrement" },
   { ecran: "envois", titre: "La boîte d'envoi" },
-  { ecran: "terrain", titre: "Côté terrain" },
 ];
 
 type Envoi = { id: string; type: string; a: string; objet: string; montant: string; heure: string; corps: string };
@@ -480,7 +479,7 @@ function EcranClient({ aller }: { aller: (e: Ecran) => void }) {
           Visite cette semaine
         </Badge>
         <span>
-          {o.prochaineVisite.technicien} passe le {o.prochaineVisite.date}, {o.prochaineVisite.heure}. Le devis peut partir avant, et il le verra sur son téléphone.
+          {o.prochaineVisite.technicien} passe le {o.prochaineVisite.date}, {o.prochaineVisite.heure}. Le devis peut partir avant son passage.
         </span>
       </Monte>
       <p className="p-carte__titre p-espace">Les machines du client</p>
@@ -703,7 +702,7 @@ function EcranRelance({ faits, valider, ignorer, aller }: { faits: Set<string>; 
   );
 }
 
-function EcranEnvois({ envois, aller }: { envois: Envoi[]; aller: (e: Ecran) => void }) {
+function EcranEnvois({ envois, aller, recommencer }: { envois: Envoi[]; aller: (e: Ecran) => void; recommencer: () => void }) {
   const [choisi, setChoisi] = useState(0);
   const e = envois[Math.min(choisi, envois.length - 1)];
   return (
@@ -712,7 +711,7 @@ function EcranEnvois({ envois, aller }: { envois: Envoi[]; aller: (e: Ecran) => 
         sur="Boîte d'envoi de démonstration"
         titre={envois.length ? `${envois.length} documents partis ce matin.` : "Rien n'est encore parti."}
         sous="Le règlement interdit de contacter les personnes des données : chaque envoi arrive ici, et nulle part ailleurs."
-        droite={<Pilule onClick={() => aller("terrain")} fleche>Et sur le terrain ?</Pilule>}
+        droite={<Pilule onClick={recommencer} variante="sombre">Recommencer la démo</Pilule>}
       />
       {envois.length === 0 ? (
         <div className="p-carte p-vide-grand">
@@ -753,37 +752,6 @@ function EcranEnvois({ envois, aller }: { envois: Envoi[]; aller: (e: Ecran) => 
         </div>
       )}
     </div>
-  );
-}
-
-function EcranTerrain({ envois, recommencer }: { envois: Envoi[]; recommencer: () => void }) {
-  return (
-    <Gradient variant="silk" colors={GRADIENT_COLORS.blue} dither={0} speed={0.6} className="p-hero p-hero--fin">
-      <div className="p-hero__contenu">
-        <Monte>
-          <span className="l-badge">
-            <Badge variant="solid">Jeudi 8 h</Badge>
-            <span>Pantin, Hôtel Le Opale Centre 62</span>
-          </span>
-        </Monte>
-        <Monte delai={0.1}>
-          <h1 className="p-hero__titre">Et sur le terrain, le technicien le sait déjà.</h1>
-        </Monte>
-        <Monte delai={0.2}>
-          <p className="p-hero__sous">
-            Maxime Bourgeois arrive devant la chambre froide. Sur son téléphone, elle est signalée R404A, et le devis est déjà parti. {envois.length > 0 && `Ce matin, ${envois.length} documents ont été validés sans ouvrir Sage ni EBP.`}
-          </p>
-        </Monte>
-        <Monte delai={0.3} className="l-rang">
-          <Pilule href="/terrain" fleche>
-            Ouvrir la vue technicien
-          </Pilule>
-          <Pilule onClick={recommencer} variante="sombre">
-            Recommencer la démo
-          </Pilule>
-        </Monte>
-      </div>
-    </Gradient>
   );
 }
 
@@ -861,7 +829,7 @@ export default function Prototype() {
     aller("role");
   };
 
-  const plein = ecran === "role" || ecran === "terrain";
+  const plein = ecran === "role";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -883,7 +851,6 @@ export default function Prototype() {
               <button type="button" className={ecran === "envois" ? "est-ici" : ""} onClick={() => aller("envois")}>
                 Boîte d'envoi <span className="l-pastille">{envois.length}</span>
               </button>
-              <a href="/terrain">Terrain</a>
             </nav>
             <button type="button" className="p-qui" onClick={() => aller("role")} aria-label="Changer de rôle">
               <Avatar name={role.nom} size="xs" />
@@ -910,8 +877,7 @@ export default function Prototype() {
               {ecran === "machine" && <EcranMachine aller={aller} />}
               {ecran === "devis" && <EcranDevis fait={faits.has("EQ-207240")} valider={() => valider("EQ-207240")} ignorer={() => ignorer("EQ-207240")} aller={aller} />}
               {ecran === "relance" && <EcranRelance faits={faits} valider={valider} ignorer={ignorer} aller={aller} />}
-              {ecran === "envois" && <EcranEnvois envois={envois} aller={aller} />}
-              {ecran === "terrain" && <EcranTerrain envois={envois} recommencer={recommencer} />}
+              {ecran === "envois" && <EcranEnvois envois={envois} aller={aller} recommencer={recommencer} />}
             </motion.div>
           </AnimatePresence>
         </main>

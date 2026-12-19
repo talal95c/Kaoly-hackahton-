@@ -47,7 +47,7 @@ export type Action = {
   ecran: Ecran;
 };
 
-export type Ecran = "role" | "carte" | "file" | "basilic" | "client" | "machine" | "devis" | "relance" | "envois" | "terrain";
+export type Ecran = "role" | "carte" | "file" | "basilic" | "client" | "machine" | "devis" | "relance" | "envois";
 
 export const ACTIONS: Action[] = [
   {
