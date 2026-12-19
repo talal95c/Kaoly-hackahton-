@@ -1,4 +1,4 @@
-import { euros, heure, millions, nombre, useFluxDemo, useResume } from "./api";
+import { euros, heure, millions, nombre, useFluxDemo, useResume } from "../../demo/api";
 import { Chargement, CitationEntretien, Erreur, MessageRadar, Provenance } from "./ui";
 
 export default function Chapitre5() {

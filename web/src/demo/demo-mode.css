@@ -1,0 +1,105 @@
+/* Mode démo : la pastille du bas et le halo posé sur l'élément à cliquer (attribut data-demo-halo). */
+
+.demo-pastille {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(760px, calc(100vw - 24px));
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in oklab, #0c0d10 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  color: rgb(255 255 255 / 0.92);
+  font: 500 13px/1.3 "Geist Variable", system-ui, sans-serif;
+  animation: demo-entree 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.demo-pastille__point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7cf2b0;
+  box-shadow: 0 0 0 4px rgb(124 242 176 / 0.18);
+  animation: demo-battement 1.8s ease-in-out infinite;
+  flex: none;
+}
+
+.demo-pastille__mode {
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+.demo-pastille__progression {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.demo-pastille__progression i {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.16);
+  transition: background 300ms, width 300ms;
+}
+.demo-pastille__progression i[data-fait] { background: rgb(255 255 255 / 0.55); }
+.demo-pastille__progression i[data-courant] { background: #7cf2b0; width: 18px; }
+
+.demo-pastille__consigne {
+  color: rgb(255 255 255 / 0.72);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-pastille__quitter {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: rgb(255 255 255 / 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 160ms;
+}
+.demo-pastille__quitter:hover { background: rgb(255 255 255 / 0.16); }
+.demo-pastille__quitter:focus-visible { outline: 2px solid #7cf2b0; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .demo-pastille__progression { display: none; }
+  .demo-pastille { gap: 8px; font-size: 12px; }
+}
+
+/* Le halo : un anneau qui respire autour du prochain élément à cliquer. N'altère pas la mise en page. */
+[data-demo-halo] {
+  outline: 2px solid rgb(124 242 176 / 0.9);
+  outline-offset: 4px;
+  animation: demo-halo 1.6s ease-in-out infinite;
+  border-radius: inherit;
+}
+
+@keyframes demo-halo {
+  0%, 100% { outline-color: rgb(124 242 176 / 0.9); outline-offset: 3px; }
+  50% { outline-color: rgb(124 242 176 / 0.25); outline-offset: 7px; }
+}
+@keyframes demo-battement {
+  0%, 100% { box-shadow: 0 0 0 3px rgb(124 242 176 / 0.22); }
+  50% { box-shadow: 0 0 0 6px rgb(124 242 176 / 0.06); }
+}
+@keyframes demo-entree {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-demo-halo], .demo-pastille, .demo-pastille__point { animation: none; }
+}

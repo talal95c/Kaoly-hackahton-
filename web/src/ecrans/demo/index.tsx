@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { DefinitionEcran } from "../../coquille/ecran";
-import { ilYa, useEtatFlux } from "./api";
+import { ilYa, useEtatFlux } from "../../demo/api";
 import Chapitre2 from "./Chapitre2";
 import Chapitre3 from "./Chapitre3";
 import Chapitre4 from "./Chapitre4";

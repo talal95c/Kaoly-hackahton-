@@ -1,4 +1,4 @@
-import { nombre, useIntegration } from "./api";
+import { nombre, useIntegration } from "../../demo/api";
 import { Chargement, Erreur, MessageRadar } from "./ui";
 
 export default function Chapitre2({ suivant }: { suivant: (n: number, replique?: string) => void }) {

@@ -1,6 +1,6 @@
 /** Briques de la conversation : Radar écrit en texte simple, ce qu'il propose arrive dans une carte à un seul bouton principal. */
 import { useState, type ReactNode } from "react";
-import type { Citation } from "./api";
+import type { Citation } from "../../demo/api";
 
 export function MessageRadar({ children }: { children: ReactNode }) {
   return (

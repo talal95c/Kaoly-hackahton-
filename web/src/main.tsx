@@ -11,6 +11,7 @@ import { FournisseurRelance } from "./coquille/relance";
 import type { DefinitionEcran } from "./coquille/ecran";
 import EspaceRadar from "./radar/EspaceRadar";
 import Activite from "./radar/Activite";
+import { FournisseurDemo } from "./demo/FournisseurDemo";
 import "./fabric/theme.css";
 import "./fabric/fabric.css";
 import "./design/styles.css";
@@ -99,7 +100,9 @@ createRoot(document.getElementById("racine") as HTMLElement).render(
       <BrowserRouter>
         <FournisseurToasts>
           <FournisseurRelance>
-            <Application />
+            <FournisseurDemo>
+              <Application />
+            </FournisseurDemo>
           </FournisseurRelance>
         </FournisseurToasts>
       </BrowserRouter>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ActionDetail } from "../../api/modeles";
 import { useOuvrirPanneau } from ".";
-import { dateLongue, envoyer, euros, heure, ilYa, minusculeInitiale, nombre, useDossierDevis, useFluxDemo } from "./api";
+import { dateLongue, envoyer, euros, heure, ilYa, minusculeInitiale, nombre, useDossierDevis, useFluxDemo } from "../../demo/api";
 import { Chargement, CitationEntretien, Erreur, MessageRadar, Source } from "./ui";
 
 async function lireAction(id: string): Promise<ActionDetail> {

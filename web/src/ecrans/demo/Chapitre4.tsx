@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useOuvrirPanneau } from ".";
-import { dateLongue, euros, grandMontant, minusculeInitiale, nombre, useEchelles, useR404A, type R404A } from "./api";
+import { dateLongue, euros, grandMontant, minusculeInitiale, nombre, useEchelles, useR404A, type R404A } from "../../demo/api";
 import { Chargement, CitationEntretien, Erreur, MessageRadar, Source } from "./ui";
 
 /** Vrai compte à rebours jusqu'à la fin de l'entretien au R404A (horloge, pas une attente). */

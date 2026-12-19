@@ -88,6 +88,12 @@ export type R404A = {
   villes: { ville: string; code_postal: string; machines: number }[];
   tournees: { total: number; exemples: { date: string; client_nom: string; machine: string; technicien: string | null }[] };
   mois_creux: { mois: string; interventions_par_mois: number }[];
+  /** Parc R404A par code postal (les 40 premiers), avec les machines déjà sur les tournées de la semaine. */
+  parc_par_cp: { code_postal: string; ville: string; machines: number; sur_tournees: number }[];
+  /** Plan de remplacement prévisionnel, mois par mois jusqu'à l'échéance (capacité des équipes, mois creux renforcés). */
+  plan_mensuel: { mois: string; machines: number; cumul: number; creux: boolean }[];
+  capacite_mensuelle: number | null;
+  methode_plan: string | null;
   proposition: {
     action_id: string;
     client_nom: string;
@@ -123,6 +129,28 @@ export type Resume = {
 
 export const useIntegration = () => useQuery({ queryKey: ["demo", "integration"], queryFn: () => lire<Integration>("/api/demo/integration") });
 export const useDossierDevis = () => useQuery({ queryKey: ["demo", "devis"], queryFn: () => lire<DossierDevis>("/api/demo/devis") });
+/** POST /api/demo/demarrer : remet le dossier Opale à zéro (coupure du journal) et préchauffe les rédactions IA. */
+export type Demarrage = { coupure: number; horodatage: string; prechauffe: { devis: boolean; r404a: boolean } };
+
+/** GET /api/demo/devis/etats : l'état de chaque devis (export commercial + journal de la démo). */
+export type EtatDevis = "demande" | "pret" | "envoye" | "signe" | "relance";
+export type LigneDevis = {
+  id: string;
+  client_nom: string;
+  objet: string;
+  montant_ht: number | null;
+  etat: EtatDevis;
+  /** Libellé prêt à afficher, par ex. « Envoyé aujourd'hui », « Relancé il y a 3 jours ». */
+  libelle_etat: string;
+  date_etat: string | null;
+  site: "paris" | "lyon" | null;
+  action_id: string | null;
+  /** Vrai pour le devis du dossier de démo (Hôtel Le Opale). */
+  demo: boolean;
+};
+export type DevisEtats = { lignes: LigneDevis[]; comptes: Record<EtatDevis, number>; source: string };
+export const useDevisEtats = () => useQuery({ queryKey: ["demo", "devis-etats"], queryFn: () => lire<DevisEtats>("/api/demo/devis/etats") });
+
 export const useR404A = () => useQuery({ queryKey: ["demo", "r404a"], queryFn: () => lire<R404A>("/api/demo/r404a") });
 export const useMarches = () => useQuery({ queryKey: ["demo", "marches"], queryFn: () => lire<Marches>("/api/demo/marches") });
 export const useResume = () => useQuery({ queryKey: ["demo", "resume"], queryFn: () => lire<Resume>("/api/demo/resume") });

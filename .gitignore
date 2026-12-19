@@ -28,3 +28,4 @@ web/node_modules/
 web/dist/
 docs/research/.cache/
 docs/research/out/
+web/.vite/
