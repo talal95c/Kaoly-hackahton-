@@ -1,5 +1,7 @@
 /** Hand-drawn visuals for the landing page: canvas and SVG only, no image files. */
 import { useEffect, useRef, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { TraitQuiSeDessine } from "./mouvement";
 
 const mouvementReduit = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -149,7 +151,7 @@ export function Escalier({ valeurs, libelles }: { valeurs: number[]; libelles: s
 }
 
 /** Orbit of modules around the running engine. */
-export function Orbite({ noeuds }: { noeuds: { code: string; actif: boolean }[] }) {
+export function Orbite({ noeuds }: { noeuds: { code: string; actif: boolean; tip?: string }[] }) {
   return (
     <div className="l-orbite" aria-hidden="true">
       <svg viewBox="0 0 320 200">
@@ -161,14 +163,21 @@ export function Orbite({ noeuds }: { noeuds: { code: string; actif: boolean }[] 
         const x = 50 + Math.cos(angle) * 46.9;
         const y = 95 + Math.sin(angle) * 75;
         return (
-          <span key={n.code} className={`l-orbite__noeud ${n.actif ? "est-actif" : ""}`} style={{ left: `${x}%`, top: `${y}%` }}>
+          <motion.span
+            key={n.code}
+            className={`l-orbite__noeud ${n.actif ? "est-actif" : ""}`}
+            style={{ left: `${x}%`, top: `${y}%`, x: "-50%", y: "-50%" }}
+            data-tip={n.tip ? `${n.tip}${n.actif ? " · live" : " · coming"}` : undefined}
+            initial={{ scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 + i * 0.07 }}
+            whileHover={{ scale: 1.18 }}
+          >
             {n.code}
-          </span>
+          </motion.span>
         );
       })}
-      <span className="l-orbite__etat">
-        <i /> Running
-      </span>
     </div>
   );
 }
@@ -186,16 +195,25 @@ export function Arbre({ sources }: { sources: { nom: string; lignes: string }[] 
     <div className="l-arbre" aria-hidden="true">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
         {sources.slice(0, 5).map((_, i) => (
-          <line key={i} x1="50" y1="42" x2={pos[i].x} y2={pos[i].y} stroke="rgba(255,255,255,0.22)" strokeDasharray="0.6 1.2" vectorEffect="non-scaling-stroke" />
+          <TraitQuiSeDessine key={i} delai={0.3 + i * 0.12} x1="50" y1="42" x2={pos[i].x} y2={pos[i].y} stroke="rgba(255,255,255,0.3)" vectorEffect="non-scaling-stroke" />
         ))}
-        <line x1="50" y1="0" x2="50" y2="42" stroke="rgba(255,255,255,0.3)" strokeDasharray="0.6 1.2" vectorEffect="non-scaling-stroke" />
+        <TraitQuiSeDessine x1="50" y1="0" x2="50" y2="42" stroke="rgba(255,255,255,0.35)" vectorEffect="non-scaling-stroke" />
       </svg>
       <span className="l-arbre__coeur">Radar</span>
       {sources.slice(0, 5).map((s, i) => (
-        <span key={s.nom} className="l-arbre__feuille" style={{ left: `${pos[i].x}%`, top: `${pos[i].y}%` }}>
+        <motion.span
+          key={s.nom}
+          className="l-arbre__feuille"
+          style={{ left: `${pos[i].x}%`, top: `${pos[i].y}%`, x: "-50%", y: "-50%" }}
+          initial={{ opacity: 0, y: "-30%" }}
+          whileInView={{ opacity: 1, y: "-50%" }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.9 + i * 0.12, type: "spring", stiffness: 200, damping: 18 }}
+          whileHover={{ scale: 1.08 }}
+        >
           <b>{s.nom}</b>
           <small>{s.lignes}</small>
-        </span>
+        </motion.span>
       ))}
     </div>
   );
