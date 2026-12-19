@@ -50,8 +50,9 @@ def test_chaque_action_a_ses_preuves_sa_marge_et_son_calcul(con):
 def test_devis_a_envoyer_porte_son_prix_et_son_echeance(con, date_ref):
     actions = [a for a in detecter(con, date_ref) if a.type_action == "devis_a_envoyer"]
     for a in actions:
-        assert a.echeance is not None and (a.echeance - date_demande(a)).days == r.DELAI_ENVOI_JOURS
-        assert a.faits["prix_bas_objet"] <= a.faits["prix_median_objet"] <= a.faits["prix_haut_objet"]
+        assert a.echeance is not None and (a.echeance - date_demande(a)).days == r.DELAI_DEVIS_RAPIDE_JOURS
+        assert "prix_median_objet" not in a.faits
+        assert all(p.ligne for p in a.preuves if p.libelle.startswith("Un devis déjà accepté"))
 
 
 def date_demande(a):

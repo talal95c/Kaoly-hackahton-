@@ -27,7 +27,7 @@ def _taux_signature(cur, date_reference: date) -> dict[tuple[str, bool], tuple[f
     """Taux de signature mesuré par (objet, envoyé vite ?) sur 24 mois ; objet '' = tous objets."""
     debut = date_reference - timedelta(days=r.FENETRE_HISTORIQUE_JOURS)
     brut = cur.execute(
-        f"""SELECT objet, (date_envoi - date_demande) <= {r.DELAI_ENVOI_JOURS} AS rapide,
+        f"""SELECT objet, (date_envoi - date_demande) <= {r.DELAI_DEVIS_RAPIDE_JOURS} AS rapide,
                    count(*) AS n, avg((statut = 'accepte')::int) AS taux
             FROM devis WHERE date_demande > ? AND statut IN {TRANCHES}
             GROUP BY GROUPING SETS ((objet, rapide), (rapide))""",
@@ -44,11 +44,13 @@ def _proba(taux: dict, objet: str, rapide: bool) -> tuple[float, int, str]:
     return t, n, "tous objets de devis"
 
 
-def _prix_acceptes(cur, date_reference: date) -> dict[str, list[float]]:
+def _prix_acceptes(cur, date_reference: date) -> dict[str, list[tuple]]:
     debut = date_reference - timedelta(days=r.FENETRE_HISTORIQUE_JOURS)
-    prix: dict[str, list[float]] = {}
-    for objet, montant in cur.execute("SELECT objet, montant_ht FROM devis WHERE statut = 'accepte' AND date_demande > ?", [debut]).fetchall():
-        prix.setdefault(objet, []).append(float(montant))
+    prix: dict[str, list[tuple]] = {}
+    for objet, montant, did, fichier, ligne in cur.execute(
+        "SELECT objet, montant_ht, devis_id, src_fichier, src_ligne FROM devis WHERE statut = 'accepte' AND date_demande > ?", [debut]
+    ).fetchall():
+        prix.setdefault(objet, []).append((float(montant), did, fichier, ligne))
     return prix
 
 
@@ -81,7 +83,8 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
         p, _n, _base = _proba(taux, objet, rapide=a_envoyer)
         echeance = r.echeance_envoi(d["date_demande"]) if a_envoyer else None
         jours_attente = None if a_envoyer else (date_reference - d["date_envoi"]).days
-        fourch = r.fourchette(prix.get(objet, []))
+        acceptes = prix.get(objet, [])
+        fourch = r.fourchette([m for m, *_ in acceptes])
         extrait = {
             "Devis": d["devis_id"],
             "Objet": objet,
@@ -94,10 +97,11 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
         preuves = [Preuve(fichier=d["src_fichier"], ligne=d["src_ligne"], table="devis", cle=d["devis_id"],
                           libelle="Le devis demandé, pas encore parti" if a_envoyer else "Le devis envoyé, sans réponse", extrait=extrait)]
         if fourch:
-            preuves.append(Preuve(fichier="data/commerce/devis.csv", ligne=None, table="devis", cle=objet,
-                                  libelle="Les prix des devis déjà acceptés pour le même objet",
-                                  extrait={"Objet": objet, "Devis acceptés": nombre(len(prix[objet])),
-                                           "Médiane HT": euros(fourch[1]), "Fourchette HT": f"{euros(fourch[0])} à {euros(fourch[2])}"}))
+            plus_proches = sorted(acceptes, key=lambda x: abs(x[0] - fourch[1]))[:3]
+            for m, did, fichier, ligne in plus_proches:
+                preuves.append(Preuve(fichier=fichier, ligne=ligne, table="devis", cle=did,
+                                      libelle=f"Un devis déjà accepté pour le même objet (médiane {euros(fourch[1])}, fourchette {euros(fourch[0])} à {euros(fourch[2])} sur {nombre(len(acceptes))} devis)",
+                                      extrait={"Devis": did, "Objet": objet, "Montant HT": euros(m)}))
         if d["c_fichier"]:
             preuves.append(Preuve(fichier=d["c_fichier"], ligne=d["c_ligne"], table="clients", cle=d["client_ref"], libelle="Le client",
                                   extrait={"Client": nom, "Ville": d["ville"] or ""}))
@@ -109,24 +113,18 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
             "agence": AGENCES[site],
             "montant_ht": montant,
             "date_demande": str(d["date_demande"]),
-            "taux_signature_mesure_pct": round(p * 100, 1),
-            "validite_jours": r.VALIDITE_DEVIS_JOURS,
         }
         if a_envoyer:
-            faits["quantite_lignes_types"] = len(r.LIGNES_TYPES)
-            faits["prix_median_objet"] = fourch[1] if fourch else montant
-            faits["prix_bas_objet"] = fourch[0] if fourch else montant
-            faits["prix_haut_objet"] = fourch[2] if fourch else montant
             faits["phrase_introduction"] = (
                 f"Suite à votre demande du {date_fr(d['date_demande'])}, veuillez trouver notre devis {d['devis_id']} : {objet.lower()}."
             )
             faits["bloc_detail"] = (
                 "Il comprend :\n" + "\n".join(f"- {li}" for li in r.LIGNES_TYPES)
-                + f"\n\nMontant hors taxes : {euros(montant)}. Ce devis est valable {r.VALIDITE_DEVIS_JOURS} jours."
+                + f"\n\nMontant hors taxes : {euros(montant)}."
             )
             titre = f"Envoyer le devis {d['devis_id']} à {nom}"
             resume = f"Demandé le {date_fr(d['date_demande'])}, pas encore parti : il doit partir avant le {date_fr(echeance)}."
-            type_action, regle_id = "devis_a_envoyer", f"devis.envoi_{r.DELAI_ENVOI_JOURS}_jours"
+            type_action, regle_id = "devis_a_envoyer", f"devis.envoi_{r.DELAI_DEVIS_RAPIDE_JOURS}_jours"
             lib_ech = "Un devis doit partir dans les deux jours après la demande"
         else:
             faits["date_envoi"] = str(d["date_envoi"])
@@ -157,7 +155,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 probabilite=round(p, 4),
                 echeance=echeance,
                 echeance_libelle=lib_ech,
-                score=score(montant, p, echeance, date_reference, r.DELAI_ENVOI_JOURS * 3),
+                score=score(montant, p, echeance, date_reference, r.DELAI_DEVIS_RAPIDE_JOURS * 3),
                 regle_id=regle_id,
                 calcul=[LigneCalcul(libelle=f"Devis {d['devis_id']} — {objet}", montant=montant, source="devis du fichier commercial")],
                 preuves=preuves,
@@ -170,7 +168,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
 def indicateurs(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Indicateur]:
     cur = con.cursor()
     an = date_reference - timedelta(days=r.FENETRE_INDICATEURS_JOURS)
-    ds = r.DELAI_ENVOI_JOURS
+    ds = r.DELAI_DEVIS_RAPIDE_JOURS
     (part, rapide, lent, mediane) = cur.execute(
         f"""SELECT 100 * avg(((date_envoi - date_demande) <= {ds})::int),
                    100 * avg(CASE WHEN (date_envoi - date_demande) <= {ds} THEN (statut = 'accepte')::int END),

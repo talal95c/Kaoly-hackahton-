@@ -5,10 +5,12 @@ from __future__ import annotations
 import statistics
 from datetime import date, timedelta
 
+from radar.regles.marge import TAUX_MARGE_APRES_POSE, marge  # noqa: F401
+
 # Un devis demandé doit partir dans les deux jours. Source : mesure de M1 sur le socle (devis.csv) — les devis
 # partis en deux jours au plus sont signés nettement plus souvent que les autres ; verbatim du commercial terrain
 # (data/entretiens/12_commercial_terrain.md : « Nos devis partent en 48 heures »).
-DELAI_ENVOI_JOURS = 2
+DELAI_DEVIS_RAPIDE_JOURS = 2
 
 # Une relance part quand un devis envoyé est resté sans réponse plus de sept jours, et tant que l'envoi
 # date de moins de quatre-vingt-dix jours (au-delà, le devis est considéré comme perdu).
@@ -21,11 +23,6 @@ FENETRE_HISTORIQUE_JOURS = 730
 
 # Un historique plus petit que cela pour un même objet de devis ne donne pas un taux fiable : on prend le taux global.
 HISTORIQUE_MINI = 30
-
-# Marge d'un devis après le salaire des monteurs. Source : docs/RADAR.md section 5, d'après
-# data/documents/comptes_simplifies_2024-2026.md (≈ 38 % avant la pose, ≈ 31 % après).
-# À confirmer avec la DAF ; l'orchestrateur unifiera avec radar/regles/marge.py (module M2).
-TAUX_MARGE_APRES_POSE = 0.31
 
 # Validité d'un devis envoyé (usage de la maison, en jours).
 VALIDITE_DEVIS_JOURS = 30
@@ -42,7 +39,7 @@ STATUTS_SANS_REPONSE = ("en_attente", "sans_reponse")
 
 
 def echeance_envoi(date_demande: date) -> date:
-    return date_demande + timedelta(days=DELAI_ENVOI_JOURS)
+    return date_demande + timedelta(days=DELAI_DEVIS_RAPIDE_JOURS)
 
 
 def delai_envoi(date_demande: date, date_envoi: date) -> int:
@@ -50,11 +47,7 @@ def delai_envoi(date_demande: date, date_envoi: date) -> int:
 
 
 def est_rapide(date_demande: date, date_envoi: date) -> bool:
-    return delai_envoi(date_demande, date_envoi) <= DELAI_ENVOI_JOURS
-
-
-def marge(montant: float) -> float:
-    return round(montant * TAUX_MARGE_APRES_POSE, 2)
+    return delai_envoi(date_demande, date_envoi) <= DELAI_DEVIS_RAPIDE_JOURS
 
 
 def fourchette(montants: list[float]) -> tuple[float, float, float] | None:
