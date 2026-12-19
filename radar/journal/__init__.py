@@ -71,7 +71,26 @@ class Journal:
         return ev
 
     # ---------- lecture ----------
+    # ---------- « Rejouer la démo » ----------
+    # Le journal reste en ajout seul : rejouer ajoute un événement `demo_rejouee`, et les lectures ignorent
+    # ce qui le précède pour les traces de terrain (gestes, fiches machine, actions nées d'un geste).
+    def coupure(self) -> int:
+        with self._verrou:
+            r = self._base.execute("SELECT coalesce(max(id), 0) FROM evenements WHERE type = 'demo_rejouee'").fetchall()
+        return int(r[0][0])
+
+    def _actif(self) -> str:
+        c = self.coupure()
+        if not c:
+            return "1=1"
+        return (
+            "NOT ((coalesce(action_id, '') LIKE '%:terrain:%' OR type IN ('geste_terrain', 'machine_completee')) "
+            f"AND id <= {c})"
+        )
+
     def _lire(self, where: str = "", params: tuple = (), ordre: str = "id", limite: int | None = None) -> list[Evenement]:
+        actif = self._actif()
+        where = f"{where} AND {actif}" if where else f"WHERE {actif}"
         sql = f"SELECT id, horodatage, action_id, type, acteur, donnees FROM evenements {where} ORDER BY {ordre}"
         if limite:
             sql += f" LIMIT {int(limite)}"
@@ -109,9 +128,10 @@ class Journal:
         """Statut courant de chaque action qui a bougé (les autres sont « à valider »)."""
         types = tuple(_ETATS)
         marques = ",".join("?" * len(types))
+        actif = self._actif()
         with self._verrou:
             lignes = self._base.execute(
-                f"SELECT action_id, type FROM evenements WHERE type IN ({marques}) AND action_id IS NOT NULL ORDER BY id",
+                f"SELECT action_id, type FROM evenements WHERE type IN ({marques}) AND action_id IS NOT NULL AND {actif} ORDER BY id",
                 types,
             ).fetchall()
         return {a: _ETATS[t] for a, t in lignes}
@@ -121,17 +141,19 @@ class Journal:
 
     def document(self, action_id: str) -> Document | None:
         """Le dernier document de l'action : rédigé, ou modifié par l'utilisateur."""
+        actif = self._actif()
         with self._verrou:
             ligne = self._base.execute(
-                "SELECT donnees FROM evenements WHERE action_id = ? AND type IN ('redigee','modifiee') ORDER BY id DESC LIMIT 1",
+                f"SELECT donnees FROM evenements WHERE action_id = ? AND type IN ('redigee','modifiee') AND {actif} ORDER BY id DESC LIMIT 1",
                 (action_id,),
             ).fetchone()
         return Document.model_validate(json.loads(ligne[0])["document"]) if ligne else None
 
     def origines_documents(self) -> dict[str, str]:
+        actif = self._actif()
         with self._verrou:
             lignes = self._base.execute(
-                "SELECT action_id, donnees FROM evenements WHERE type IN ('redigee','modifiee') ORDER BY id"
+                f"SELECT action_id, donnees FROM evenements WHERE type IN ('redigee','modifiee') AND {actif} ORDER BY id"
             ).fetchall()
         return {a: json.loads(d)["document"]["origine"] for a, d in lignes}
 
