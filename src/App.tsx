@@ -34,16 +34,13 @@ function series(seed: number, base: number, amp: number) {
 const DAYS = Array.from({ length: 61 }, (_, i) => new Date(2024, 5, 1 + i));
 
 const INSIGHTS = [
-  { title: "Account Insights", lead: "Last month", text: "automation boosted your time savings to", value: "48.3 hours" },
-  { title: "Automation", lead: "This quarter", text: "auto-processed items grew by", value: "+18.4%" },
-  { title: "Collections", lead: "Since July", text: "overdue invoices dropped to", value: "€12.9K" },
+  { title: "Account Insights", lead: "Le mois dernier", text: "l'automatisation t'a fait gagner", value: "48,3 heures" },
+  { title: "Facturation", lead: "Cette semaine", text: "les interventions facturées le jour même sont passées à", value: "71 %" },
+  { title: "Recouvrement", lead: "Depuis juillet", text: "les factures en retard sont descendues à", value: "12,9 k€" },
+  { title: "Anomalies", lead: "Ce matin", text: "le système a repéré", value: "12 écarts à vérifier" },
 ];
+const TODAY = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
-const CONTACTS = [
-  { name: "Eva Robinson", mail: "eva.r@syncdesk.co", tag: "Partner", status: "online" as const },
-  { name: "Helena Crims", mail: "helena.c@veria.tech", tag: "Client", status: "away" as const },
-  { name: "Anna Morris", mail: "anna@domain.io", tag: "Lead", status: "offline" as const },
-];
 
 /* ---------------------------------------------------------------- motion */
 
@@ -201,61 +198,54 @@ function TrendCard({ icon, title, avg, left, right, seed }: {
 
 type Msg = { id: number; from: "me" | "bot"; text: string; time: string };
 
-const now = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const now = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const SUGGEST = ["Quels clients n'ont pas été facturés ?", "Où sont les écarts ce mois-ci ?", "Résume ma semaine"];
+function reply(q: string) {
+  const t = q.toLowerCase();
+  if (t.includes("factur")) return "J'ai trouvé 23 interventions terminées sans facture, pour environ 8 400 €. Les 3 plus grosses : Carrefour Lyon 7e, Boulangerie Martin, Hôtel du Parc.";
+  if (t.includes("écart") || t.includes("ecart") || t.includes("anomal")) return "12 écarts ce mois-ci. Le plus important : septembre est 11,9 k€ sous la prévision, surtout à cause de 3 factures impayées.";
+  return "Cette semaine : 142 interventions, 96 % résolues, 48 h gagnées grâce à l'automatisation. Rien d'urgent, à part 2 relances de paiement.";
+}
 
 function Assistant() {
   const [msgs, setMsgs] = React.useState<Msg[]>([]);
   const [draft, setDraft] = React.useState("");
   const [typing, setTyping] = React.useState(false);
-  const end = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [msgs, typing]);
+  const feed = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { const f = feed.current; if (f) f.scrollTo({ top: f.scrollHeight, behavior: "smooth" }); }, [msgs, typing]);
 
-  const send = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const t = draft.trim();
-    if (!t) return;
+  const ask = (q: string) => {
+    const t = q.trim();
+    if (!t || typing) return;
     setMsgs(m => [...m, { id: Date.now(), from: "me", text: t, time: now() }]);
     setDraft("");
     setTyping(true);
     setTimeout(() => {
       setTyping(false);
-      setMsgs(m => [...m, { id: Date.now() + 1, from: "bot", time: now(), text: "On it. I compared the last 90 days: September is the only month under forecast (−$11.9K), mostly from 3 unpaid invoices." }]);
-    }, 1400);
+      setMsgs(m => [...m, { id: Date.now() + 1, from: "bot", time: now(), text: reply(t) }]);
+    }, 1300);
   };
 
   return (
     <motion.aside variants={rise} className="card ai">
-      <CardHead icon={I.spark} title="AI Assistant" action={
-        <Button variant="ghost" size="sm" className="icon-btn" aria-label="Expand" data-tip="Expand">{I.expand}</Button>
-      } />
-      <div className="ai__feed">
-        <div className="msg">
-          <Avatar name="Jordan Lee" size="lg" />
-          <div className="msg__body">
-            <b className="msg__who">Jordan Lee</b>
-            <p>Hey Daxa, can you check for discrepancies in revenue vs. projected values?</p>
-            <div className="attach">
-              <motion.div className="attach__docs" whileHover={{ rotate: -4, scale: 1.05 }}><i /><i /></motion.div>
-              <Badge variant="outline" size="sm">ID: #6287439</Badge>
-            </div>
-          </div>
-          <time>10:12</time>
-        </div>
+      <CardHead icon={I.spark} title="Assistant" action={<Badge variant="success" dot size="sm">En ligne</Badge>} />
+      <div className="ai__feed" ref={feed}>
         <div className="msg">
           <span className="bot grain">{I.logo}</span>
           <div className="msg__body">
             <b className="msg__who">Daxa</b>
-            <p className="strong">Main deviations by month:</p>
-            <ul className="dev">
-              {[["July", "$18.9K"], ["August", "$21.7K"], ["September", "$11.9K"]].map(([m, v], i) => (
-                <motion.li key={m} className={i === 2 ? "on" : ""} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 + i * 0.12 }}>
-                  <span>{m}</span><span>{v}</span>
-                </motion.li>
-              ))}
-            </ul>
-            <Meter value={64} lead="green" />
+            <p className="ask">Qu'est-ce que tu veux vérifier aujourd'hui ?</p>
+            {msgs.length === 0 && (
+              <div className="chips">
+                {SUGGEST.map((q, i) => (
+                  <motion.div key={q} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 + i * 0.1 }}>
+                    <Button variant="soft" size="sm" onClick={() => ask(q)}>{q}</Button>
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </div>
-          <time>10:13</time>
+          <time>{now()}</time>
         </div>
         <AnimatePresence initial={false}>
           {msgs.map(m => (
@@ -263,7 +253,7 @@ function Assistant() {
               transition={{ type: "spring", stiffness: 260, damping: 24 }}>
               {m.from === "me" ? <Avatar name="Jordan Lee" size="lg" /> : <span className="bot grain">{I.logo}</span>}
               <div className="msg__body">
-                <b className="msg__who">{m.from === "me" ? "Jordan Lee" : "Daxa"}</b>
+                <b className="msg__who">{m.from === "me" ? "Jordan" : "Daxa"}</b>
                 <p>{m.text}</p>
               </div>
               <time>{m.time}</time>
@@ -279,20 +269,18 @@ function Assistant() {
             </motion.div>
           )}
         </AnimatePresence>
-        <div ref={end} />
       </div>
       <div className="ai__tools">
-        <Button variant="soft" onClick={() => toast({ title: "Files", description: "Drop a PDF or CSV to attach it.", kind: "info" })}>{I.file}Files</Button>
-        <Button variant="soft" onClick={() => toast({ title: "Images", description: "Screenshots are read automatically.", kind: "info" })}>{I.image}Images</Button>
-        <Button variant="soft" onClick={() => toast({ title: "Audio chat", description: "Voice mode is coming soon.", kind: "info" })}>{I.mic}Audio Chat</Button>
+        <Button variant="soft" onClick={() => toast({ title: "Fichiers", description: "Dépose un PDF ou un CSV pour l'ajouter.", kind: "info" })}>{I.file}Fichiers</Button>
+        <Button variant="soft" onClick={() => toast({ title: "Photos", description: "Une photo de bon d'intervention suffit.", kind: "info" })}>{I.image}Photos</Button>
+        <Button variant="soft" onClick={() => toast({ title: "Vocal", description: "Le mode vocal arrive bientôt.", kind: "info" })}>{I.mic}Vocal</Button>
       </div>
-      <form className="composer" onSubmit={send}>
-        <Textarea rows={1} autoGrow max={4} value={draft} placeholder="Enter your AI Assistant request"
+      <form className="composer" onSubmit={e => { e.preventDefault(); ask(draft); }}>
+        <Textarea rows={1} autoGrow max={4} value={draft} placeholder="Pose ta question à Daxa"
           onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} aria-label="Message" />
-        <Button type="button" variant="soft" className="sq" aria-label="Add" data-tip="Attach">{I.plus}</Button>
+          onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(draft); } }} aria-label="Message" />
         <motion.div whileTap={{ scale: 0.9 }}>
-          <Button type="submit" variant="primary" className="sq send" aria-label="Send" data-tip="Send" data-keys="↵">{I.send}</Button>
+          <Button type="submit" variant="primary" className="sq send" aria-label="Envoyer" data-tip="Envoyer" data-keys="↵">{I.send}</Button>
         </motion.div>
       </form>
     </motion.aside>
@@ -302,14 +290,18 @@ function Assistant() {
 /* --------------------------------------------------------------------- app */
 
 export default function App() {
-  const [tab, setTab] = React.useState("overview");
+  const TABS = ["overview", "analytics", "companies", "documents", "calculator"];
+  const fromHash = () => { const h = location.hash.slice(1); return TABS.includes(h) ? h : "overview"; };
+  const [tab, setTab] = React.useState(fromHash);
+  const go = (t: string) => { setTab(t); history.replaceState(null, "", t === "overview" ? location.pathname : `#${t}`); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  React.useEffect(() => { const f = () => setTab(fromHash()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   const [slide, setSlide] = React.useState(0);
 
   return (
     <TooltipProvider className="page">
       <motion.header className="top" initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
         <motion.a href="#" className="logo grain" aria-label="Home" whileHover={{ rotate: 8, scale: 1.04 }} transition={{ type: "spring", stiffness: 300 }}>{I.logo}</motion.a>
-        <Segmented className="nav" value={tab} onValueChange={setTab} options={[
+        <Segmented className="nav" value={tab} onValueChange={go} options={[
           { value: "overview", label: "Overview" },
           { value: "analytics", label: "Analytics" },
           { value: "companies", label: "Companies" },
@@ -332,33 +324,52 @@ export default function App() {
         </div>
       </motion.header>
 
-      <section className="hero">
-        <motion.div className="hero__left" initial="hidden" animate="show" variants={stagger}>
-          <motion.p variants={rise} className="eyebrow">Data based on all clients</motion.p>
-          <h1 className="title">
-            {"Overview Panel".split("").map((c, i) => (
-              <motion.span key={i} initial={{ y: "100%", opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2 + i * 0.03, type: "spring", stiffness: 200, damping: 22 }}>{c === " " ? "\u00a0" : c}</motion.span>
-            ))}
-          </h1>
-        </motion.div>
-        <div className="dots" aria-hidden="true">
-          {INSIGHTS.map((_, i) => <motion.i key={i} animate={{ width: i === slide ? 34 : 10, background: i === slide ? "#8f8f8f" : "#d6d6d6" }} />)}
-        </div>
-        <motion.div className="insights" initial={{ opacity: 0, y: 40, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ delay: 0.35, type: "spring", stiffness: 90, damping: 16 }}>
-          <CardStack label="Insights" onIndexChange={setSlide}>
-            {INSIGHTS.map(c => (
-              <Gradient key={c.title} variant="mesh" colors={MINT} speed={0.5} dither={0.6} className="insight grain">
-                <div className="insight__in">
-                  <div className="insight__head"><span>{I.bolt}{c.title}</span>{I.arrow}</div>
-                  <p><b>{c.lead}</b>, {c.text} <b>{c.value}</b></p>
-                  <small>Drag the card to see the next insight</small>
+      <AnimatePresence mode="wait">
+        {tab === "overview" && (
+          <motion.div key="overview" exit={{ opacity: 0, y: -16, filter: "blur(6px)" }} transition={{ duration: 0.25 }}>
+            <section className="hello">
+              <motion.p className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>{TODAY}</motion.p>
+              <h1 className="title">
+                {"Bonjour Jordan,".split("").map((c, i) => (
+                  <motion.span key={i} initial={{ y: "100%", opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.15 + i * 0.03, type: "spring", stiffness: 200, damping: 22 }}>{c === " " ? "\u00a0" : c}</motion.span>
+                ))}
+              </h1>
+              <motion.p className="hello__sub" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
+                Voilà quelques insights sur tes comptes.
+              </motion.p>
+            </section>
+            <motion.main className="ov" initial="hidden" animate="show" variants={stagger}>
+              <motion.div variants={rise} className="stack">
+                <CardStack label="Insights" onIndexChange={setSlide}>
+                  {INSIGHTS.map(c => (
+                    <Gradient key={c.title} variant="mesh" colors={MINT} speed={0.5} dither={0.6} className="insight grain">
+                      <div className="insight__in">
+                        <div className="insight__head"><span>{I.bolt}{c.title}</span>{I.arrow}</div>
+                        <p><b>{c.lead}</b>, {c.text} <b>{c.value}</b></p>
+                      </div>
+                    </Gradient>
+                  ))}
+                </CardStack>
+                <div className="stack__foot">
+                  <div className="dots" aria-hidden="true">
+                    {INSIGHTS.map((_, i) => <motion.i key={i} animate={{ width: i === slide ? 34 : 10, background: i === slide ? "#111" : "#d0d0d0" }} />)}
+                  </div>
+                  <span>Fais glisser la carte pour voir la suivante</span>
+                  <Button variant="ghost" size="sm" onClick={() => go("analytics")}>Voir les analytics {I.arrow}</Button>
                 </div>
-              </Gradient>
-            ))}
-          </CardStack>
-        </motion.div>
+              </motion.div>
+              <Assistant />
+            </motion.main>
+          </motion.div>
+        )}
+        {tab === "analytics" && (
+          <motion.div key="analytics" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16, filter: "blur(6px)" }} transition={{ duration: 0.3 }}>
+            <section className="phead">
+              <div>
+                <p className="eyebrow">Data based on all clients</p>
+                <h2 className="title title--sm">Analytics</h2>
+              </div>
         <motion.div className="filters" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
           <Calendar mode="range" defaultValue={{ start: new Date(2023, 11, 1), end: new Date(2024, 11, 1) }} panelLabel="Period" />
           <Select label="Partner" defaultValue="all" options={[
@@ -368,10 +379,8 @@ export default function App() {
             { value: "lyon", label: "Lyon", meta: "58" },
           ]} />
         </motion.div>
-      </section>
-
-      <motion.main className="grid" initial="hidden" animate="show" variants={stagger}>
-        <div className="left">
+            </section>
+            <motion.main className="left left--full" initial="hidden" animate="show" variants={stagger}>
           <motion.section variants={rise} className="card s2">
             <CardHead icon={I.box} title="Processed Items" />
             <div className="big"><Counter value={97.22} decimals={2} suffix="%" /></div>
@@ -397,17 +406,17 @@ export default function App() {
           <TrendCard icon={I.folder} title="Timely Closures" avg={82.6} seed={11}
             left={[["84", "Done"], ["24%", "Active"]]} right={[["84/0%", "On time"], ["19/5", "Timely"]]} />
 
-          {CONTACTS.map(c => (
-            <motion.a href="#" key={c.name} variants={rise} whileHover={{ y: -4 }} className="card s2 contact">
-              <Avatar name={c.name} weave status={c.status} />
-              <div className="contact__who"><b>{c.name}</b><span>{c.mail}</span></div>
-              <Badge size="sm" variant="outline">{c.tag}</Badge>
-              <span className="contact__go">{I.arrow}</span>
-            </motion.a>
-          ))}
-        </div>
-        <Assistant />
-      </motion.main>
+            </motion.main>
+          </motion.div>
+        )}
+        {tab !== "overview" && tab !== "analytics" && (
+          <motion.section key={tab} className="card soon" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            <h2 className="title title--sm">{tab[0].toUpperCase() + tab.slice(1)}</h2>
+            <p>This section is coming next.</p>
+            <Skeleton width="70%" /><Skeleton width="50%" /><Skeleton shape="block" height={160} />
+          </motion.section>
+        )}
+      </AnimatePresence>
       <p className="foot">Sample data, for the demo.</p>
       <Toaster />
     </TooltipProvider>
