@@ -12,7 +12,7 @@ from radar.regles import fluides, marge, r404a
 from radar.regles.score import score
 
 AGENCES = {"paris": "Brévane Froid & Cuisine — agence de Gennevilliers", "lyon": "Brévane Froid & Cuisine — agence de Vénissieux"}
-REFERENCE_REGLEMENT = "règlement (UE) 2024/573, article 13"
+REFERENCE_REGLEMENT = "règlement (UE) 2024/573 du Parlement européen et du Conseil, article 13"
 MAX_PREUVES_PANNES = 6
 MAX_PREUVES_FACTURES = 6
 
@@ -94,7 +94,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
             cur,
             """SELECT p.*, s.prenom || ' ' || s.nom AS technicien_nom FROM planifiees p
                LEFT JOIN salaries s ON s.matricule = p.technicien
-               WHERE p.statut = 'planifiee' ORDER BY p.date_prevue DESC, p.planif_id DESC""",
+               ORDER BY p.date_prevue DESC, p.planif_id DESC""",
         )
     }
 
@@ -195,12 +195,17 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
             if frequence:
                 phrase_machine += f" ; contrôle d'étanchéité tous les {nombre(frequence)} mois"
         phrase_machine += "."
+        technicien = (visite["technicien_nom"] or visite["technicien"]) if visite else None
         phrase_visite = (
-            "Un de nos techniciens intervient déjà chez vous prochainement : la pose peut se préparer sans déplacement supplémentaire."
+            f"{technicien} passe chez vous le {date_fr(echeance)} : la pose peut se préparer à cette occasion, sans déplacement supplémentaire."
             if visite
             else "Dès votre accord, nous fixons la date de pose."
         )
-        technicien = visite["technicien_nom"] if visite else None
+        phrase_controle = (
+            "Le contrôle d'étanchéité de cette machine est en retard : le remplacer règle aussi ce point."
+            if m["controle_en_retard"]
+            else ""
+        )
         actions.append(
             Action(
                 id=f"m2:{eq}",
@@ -265,9 +270,10 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     "prix_haut_ht": round(stat["haut"], 2),
                     "nombre_devis_acceptes": int(stat["n"]),
                     "objet_devis": objet,
-                    "visite_date": str(echeance) if echeance else None,
-                    "visite_technicien": technicien,
+                    "visite_date": str(echeance) if echeance else "",
+                    "visite_technicien": technicien or "",
                     "phrase_visite": phrase_visite,
+                    "phrase_controle": phrase_controle,
                 },
             )
         )
@@ -295,6 +301,6 @@ def indicateurs(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[In
         Indicateur(cle="machines_pannes", libelle=f"Machines à {r404a.SEUIL_PANNES} pannes et plus en {r404a.FENETRE_PANNES_MOIS} mois", valeur=n),
         Indicateur(cle="clients_pannes", libelle="Clients concernés par ces machines", valeur=c),
         Indicateur(cle="rdv_semaine_r404a", libelle="Rendez-vous de la semaine sur une machine au R404A", valeur=rdv),
-        Indicateur(cle="signature_rapide", libelle=f"Devis de remplacement signés, envoyés en moins de {r404a.DELAI_RAPIDE_JOURS} jours", valeur=round(rapide * 100, 1), unite="pourcent"),
+        Indicateur(cle="signature_rapide", libelle=f"Devis de remplacement signés, envoyés en {r404a.DELAI_RAPIDE_JOURS} jours ou moins", valeur=round(rapide * 100, 1), unite="pourcent"),
         Indicateur(cle="signature_lente", libelle="Devis de remplacement signés, envoyés plus tard", valeur=round(lent * 100, 1), unite="pourcent"),
     ]

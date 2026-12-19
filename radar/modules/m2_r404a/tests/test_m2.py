@@ -69,3 +69,8 @@ def test_gabarit_complet_sur_le_cas_de_demo(con):
     texte = remplir(REDACTION.gabarit_corps, a["faits"])
     assert "{{" not in texte
     assert "Pourquoi maintenant" in texte
+    assert "passe chez vous le" in texte
+    from radar.contrats import Action
+    from radar.redaction import document_gabarit
+
+    assert document_gabarit(Action.model_validate(a), REDACTION).controle.conforme
