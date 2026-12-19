@@ -237,9 +237,10 @@ def lire_actions(
     e = etat(requete)
     statuts, origines = e.journal.statuts(), e.journal.origines_documents()
     cond, params = ["1=1"], []
-    if module:
-        cond.append("module = ?")
-        params.append(module)
+    choisis = [m.strip() for m in (module or "").split(",") if m.strip()]
+    if choisis:
+        cond.append("module IN (SELECT unnest(?::VARCHAR[]))")
+        params.append(choisis)
     if site:
         cond.append("site = ?")
         params.append(site)
@@ -266,7 +267,7 @@ def lire_actions(
         st = statuts.get(a.id, "a_valider")
         mots = (q or "").lower().split()
         texte = f"{a.id} {a.titre} {a.client_nom} {a.client_id} {a.machine_id or ''}".lower()
-        return (not module or a.module == module) and (not site or a.site == site) and (not statut or st == statut) and all(m in texte for m in mots)
+        return (not choisis or a.module in choisis) and (not site or a.site == site) and (not statut or st == statut) and all(m in texte for m in mots)
 
     terrain = [a for a in reversed(_terrain(e)) if a.module in modules() and garde(a)]
     lignes = cur.execute(

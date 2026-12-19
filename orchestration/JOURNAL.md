@@ -33,8 +33,15 @@ Priorités si le temps manque : M3 > M7 > M2 > M1 > M5 > M4 > M6 ; boucle techni
 
 ## Replis (quoi, cran, pourquoi)
 - Modèle « argumenté » : `gemini-pro-latest` → `gemini-3.8-flash` (cran 1, configuration) : les alias Pro et « -latest » renvoient 404 avec notre clé ; 3.8-flash met 20 à 40 s, donc délai de 40 s puis repli sur `gemini-3.5-flash-lite`.
-- Rédaction : la fiche affiche le **gabarit** tant qu'aucune rédaction n'existe (cran 4 affiché comme gabarit) ; le modèle rédige sur « Régénérer » (direct, ~1,5 s) et à l'avance pour le haut de la file (cran 2, à faire).
+- Rédaction : la fiche affiche le **gabarit** tant qu'aucune rédaction n'existe (cran 4 affiché comme gabarit) ; le modèle rédige sur « Régénérer » (direct, ~1,5 s) et à l'avance pour le haut de chaque module par le vrai modèle (cran 2, fait : `radar/redaction/brouillons.jsonl`, 32 documents sur 40, les 8 autres en gabarit après refus ou délai).
 - Déploiement : `railway up` depuis WSL échoue (WSL monte à 100 Ko/s) → déploiement depuis Windows (`orchestration/scripts/deployer-windows.ps1`, ~50 s).
+- Synthèse vocale : Gemini TTS met 27 à 52 s (inutilisable en direct) → Gradium (cran 1, la clé `gsk_` est une clé Gradium, vérifié par appel réel ; Groq la refuse). Voix mise en cache sur disque par texte, signalé par l'en-tête `X-Radar-Cache`.
+- Transcription : Gemini `gemini-3.5-flash-lite` (cran 1) ; Gradium ASR testé en repli (4 s, refuse webm).
+- Photos de plaques : aucune photo libre de plaque de froid commercial avec fluide, charge et année → 5 photos libres partielles (compresseurs, bouteille R404A, plaque Bitzer sans fluide) ; le technicien confirme ou saisit la charge (cran 3, annoncé à l'écran).
+- Terrain, simplifications annoncées dans la ligne de calcul : main-d'œuvre 60 min par défaut si non dictée ; pièces posées en visite préventive facturées comme un dépannage ; garanties : 7 rendez-vous sous garantie trouvés (réf. 9, règle introuvable).
+- M5 : probabilités de reconquête (30 %) et d'abonnement (25 %) sont des hypothèses, annoncées dans le résumé de l'action ; renouvellement : taux mesuré.
+- M1 : relance de devis avec le taux de signature des devis lents (pas de donnée sur les relances).
+- Écrans de supervision du bureau : abandonnés au profit du front du coéquipier (périmètre) ; filet : `/secours/file`, hors navigation.
 - Registre de construction : hook refusé → script `orchestration/scripts/enregistrer.py` lancé à chaque fin de sous-agent.
 
 ## Écarts aux valeurs de référence (expliqués, gardés dans les tests)
@@ -43,5 +50,6 @@ Priorités si le temps manque : M3 > M7 > M2 > M1 > M5 > M4 > M6 ; boucle techni
 - M2 : 1 964 machines à 3 pannes et plus (réf. 1 980 : la référence comptait à Lyon les visites annulées ou client absent).
 
 ## État
+- 14 h 10 : en ligne : M1, M2, M3, M5, M7 (4 084 actions), version technicien `/terrain` (fil, plaque, dictée, voix, gestes), brouillons à l'avance, README et schéma généré. Reste : M4 et M6 (coéquipier), vérification navigateur, docs/demo, dépôt public.
 - 14 h 05 : en ligne sur https://radar-production-6553515a.up.railway.app (M3 + front du coéquipier) ; PR M7 #14 en correction après relecture ; PR M2 #16 en relecture ; API terrain en cours (#11) ; audio et photos de test en cours.
 - 13 h 30 : noyau écrit, tests du contrôleur verts ; socle, front, infra en cours ; outillage livré (agents, CI, issues #2 et #3).
