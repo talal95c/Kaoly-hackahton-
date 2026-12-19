@@ -52,7 +52,7 @@ def test_devis_a_envoyer_porte_son_prix_et_son_echeance(con, date_ref):
     for a in actions:
         assert a.echeance is not None and (a.echeance - date_demande(a)).days == r.DELAI_DEVIS_RAPIDE_JOURS
         assert "prix_median_objet" not in a.faits
-        assert all(p.ligne for p in a.preuves if p.libelle.startswith("Un devis déjà accepté"))
+        assert all(p.ligne for p in a.preuves if p.libelle.startswith("A quote already accepted"))
 
 
 def date_demande(a):

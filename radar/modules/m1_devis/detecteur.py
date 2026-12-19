@@ -7,13 +7,13 @@ from datetime import date, timedelta
 import duckdb
 
 from radar.contrats import Action, Indicateur, LigneCalcul, Preuve
-from radar.formats import date_fr, euros, nombre
+from radar.formats import date_fr, euros, nombre, objet_en
 from radar.regles import devis as r
 from radar.regles.score import score
 
 SITES = {"Gennevilliers": "paris", "Vénissieux": "lyon"}
-AGENCES = {"paris": "Brévane Froid & Cuisine — agence de Gennevilliers", "lyon": "Brévane Froid & Cuisine — agence de Vénissieux"}
-ORIGINES = {"entrant": "demande du client", "commercial": "proposition du commercial", "intervention": "à la suite d'une intervention"}
+AGENCES = {"paris": "Brévane Froid & Cuisine — Gennevilliers branch", "lyon": "Brévane Froid & Cuisine — Vénissieux branch"}
+ORIGINES = {"entrant": "customer request", "commercial": "sales rep proposal", "intervention": "following a service visit"}
 TRANCHES = "('accepte','refuse','sans_reponse')"  # devis dont le sort est connu ou réputé perdu
 
 
@@ -39,9 +39,9 @@ def _taux_signature(cur, date_reference: date) -> dict[tuple[str, bool], tuple[f
 def _proba(taux: dict, objet: str, rapide: bool) -> tuple[float, int, str]:
     t, n = taux.get((objet, rapide), (0.0, 0))
     if n >= r.HISTORIQUE_MINI:
-        return t, n, "même objet de devis"
+        return t, n, "same quote subject"
     t, n = taux[("", rapide)]
-    return t, n, "tous objets de devis"
+    return t, n, "all quote subjects"
 
 
 def _prix_acceptes(cur, date_reference: date) -> dict[str, list[tuple]]:
@@ -80,34 +80,35 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
         nom = d["nom_client"] or d["client_ref"]
         montant = round(float(d["montant_ht"]), 2)
         objet = d["objet"]
+        objet_txt = objet_en(objet) or objet
         p, _n, _base = _proba(taux, objet, rapide=a_envoyer)
         echeance = r.echeance_envoi(d["date_demande"]) if a_envoyer else None
         jours_attente = None if a_envoyer else (date_reference - d["date_envoi"]).days
         acceptes = prix.get(objet, [])
         fourch = r.fourchette([m for m, *_ in acceptes])
         extrait = {
-            "Devis": d["devis_id"],
-            "Objet": objet,
-            "Demandé le": date_fr(d["date_demande"]),
-            "Montant HT": euros(montant),
-            "Origine": ORIGINES.get(d["origine"], d["origine"]),
+            "Quote": d["devis_id"],
+            "Subject": objet_txt,
+            "Requested on": date_fr(d["date_demande"]),
+            "Amount excl. VAT": euros(montant),
+            "Origin": ORIGINES.get(d["origine"], d["origine"]),
         }
         if d["date_envoi"]:
-            extrait["Envoyé le"] = date_fr(d["date_envoi"])
+            extrait["Sent on"] = date_fr(d["date_envoi"])
         preuves = [Preuve(fichier=d["src_fichier"], ligne=d["src_ligne"], table="devis", cle=d["devis_id"],
-                          libelle="Le devis demandé, pas encore parti" if a_envoyer else "Le devis envoyé, sans réponse", extrait=extrait)]
+                          libelle="Requested quote, not sent yet" if a_envoyer else "Sent quote, no reply", extrait=extrait)]
         if fourch:
             plus_proches = sorted(acceptes, key=lambda x: abs(x[0] - fourch[1]))[:3]
             for m, did, fichier, ligne in plus_proches:
                 preuves.append(Preuve(fichier=fichier, ligne=ligne, table="devis", cle=did,
-                                      libelle=f"Un devis déjà accepté pour le même objet (médiane {euros(fourch[1])}, fourchette {euros(fourch[0])} à {euros(fourch[2])} sur {nombre(len(acceptes))} devis)",
-                                      extrait={"Devis": did, "Objet": objet, "Montant HT": euros(m)}))
+                                      libelle=f"A quote already accepted for the same subject (median {euros(fourch[1])}, range {euros(fourch[0])} to {euros(fourch[2])} across {nombre(len(acceptes))} quotes)",
+                                      extrait={"Quote": did, "Subject": objet_txt, "Amount excl. VAT": euros(m)}))
         if d["c_fichier"]:
-            preuves.append(Preuve(fichier=d["c_fichier"], ligne=d["c_ligne"], table="clients", cle=d["client_ref"], libelle="Le client",
-                                  extrait={"Client": nom, "Ville": d["ville"] or ""}))
+            preuves.append(Preuve(fichier=d["c_fichier"], ligne=d["c_ligne"], table="clients", cle=d["client_ref"], libelle="Customer",
+                                  extrait={"Customer": nom, "City": d["ville"] or ""}))
         faits = {
             "numero_devis": d["devis_id"],
-            "objet_devis": objet,
+            "objet_devis": objet_txt,
             "client_nom": nom,
             "client_id": d["client_ref"],
             "agence": AGENCES[site],
@@ -116,25 +117,25 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
         }
         if a_envoyer:
             faits["phrase_introduction"] = (
-                f"Suite à votre demande du {date_fr(d['date_demande'])}, veuillez trouver notre devis {d['devis_id']} : {objet.lower()}."
+                f"Further to your request of {date_fr(d['date_demande'])}, please find our quote {d['devis_id']}: {objet_txt}."
             )
             faits["bloc_detail"] = (
-                "Il comprend :\n" + "\n".join(f"- {li}" for li in r.LIGNES_TYPES)
-                + f"\n\nMontant hors taxes : {euros(montant)}."
+                "It includes:\n" + "\n".join(f"- {li}" for li in r.LIGNES_TYPES)
+                + f"\n\nAmount excl. VAT: {euros(montant)}."
             )
-            titre = f"Envoyer le devis {d['devis_id']} à {nom}"
-            resume = f"Demandé le {date_fr(d['date_demande'])}, pas encore parti : il doit partir avant le {date_fr(echeance)}."
+            titre = f"Send quote {d['devis_id']} to {nom}"
+            resume = f"Requested on {date_fr(d['date_demande'])}, not sent yet: it must go out by {date_fr(echeance)}."
             type_action, regle_id = "devis_a_envoyer", f"devis.envoi_{r.DELAI_DEVIS_RAPIDE_JOURS}_jours"
-            lib_ech = "Un devis doit partir dans les deux jours après la demande"
+            lib_ech = "A quote must go out within two days of the request"
         else:
             faits["date_envoi"] = str(d["date_envoi"])
             faits["jours_sans_reponse"] = jours_attente
             faits["phrase_introduction"] = (
-                f"Nous vous avons adressé le {date_fr(d['date_envoi'])} le devis {d['devis_id']} ({objet.lower()}), et nous n'avons pas encore de retour de votre part."
+                f"On {date_fr(d['date_envoi'])} we sent you quote {d['devis_id']} ({objet_txt}), and we have not heard back from you yet."
             )
-            faits["bloc_detail"] = f"Son montant est de {euros(montant)} hors taxes. Nous restons à votre disposition pour toute question."
-            titre = f"Relancer le devis {d['devis_id']} chez {nom}"
-            resume = f"Envoyé le {date_fr(d['date_envoi'])}, sans réponse depuis {nombre(jours_attente)} jours."
+            faits["bloc_detail"] = f"Its amount is {euros(montant)} excl. VAT. We remain at your disposal for any questions."
+            titre = f"Follow up quote {d['devis_id']} at {nom}"
+            resume = f"Sent on {date_fr(d['date_envoi'])}, no reply for {nombre(jours_attente)} days."
             type_action, regle_id = "relance_devis", f"devis.relance_{r.DELAI_RELANCE_JOURS}_jours"
             lib_ech = None
         actions.append(
@@ -157,7 +158,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 echeance_libelle=lib_ech,
                 score=score(montant, p, echeance, date_reference, r.DELAI_DEVIS_RAPIDE_JOURS * 3),
                 regle_id=regle_id,
-                calcul=[LigneCalcul(libelle=f"Devis {d['devis_id']} — {objet}", montant=montant, source="devis du fichier commercial")],
+                calcul=[LigneCalcul(libelle=f"Quote {d['devis_id']} — {objet_txt}", montant=montant, source="quote from the sales file")],
                 preuves=preuves,
                 faits=faits,
             )
@@ -182,10 +183,10 @@ def indicateurs(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[In
         [date_reference - timedelta(days=r.FENETRE_HISTORIQUE_JOURS)],
     ).fetchall()[0]
     return [
-        Indicateur(cle="part_devis_rapides", libelle="Devis partis dans les deux jours (12 mois)", valeur=round(part, 1), unite="pourcent"),
-        Indicateur(cle="signature_rapide", libelle="Signés quand ils partent vite (12 mois)", valeur=round(rapide, 1), unite="pourcent"),
-        Indicateur(cle="signature_lente", libelle="Signés quand ils partent plus tard (12 mois)", valeur=round(lent, 1), unite="pourcent"),
-        Indicateur(cle="delai_median_envoi", libelle="Délai médian d'envoi d'un devis (12 mois)", valeur=float(mediane), unite="jours"),
-        Indicateur(cle="devis_sans_reponse", libelle="Devis restés sans réponse (24 mois)", valeur=n),
-        Indicateur(cle="montant_sans_reponse", libelle="Montant des devis restés sans réponse (24 mois)", valeur=round(float(total), 2), unite="eur"),
+        Indicateur(cle="part_devis_rapides", libelle="Quotes sent within two days (12 months)", valeur=round(part, 1), unite="pourcent"),
+        Indicateur(cle="signature_rapide", libelle="Signed when sent quickly (12 months)", valeur=round(rapide, 1), unite="pourcent"),
+        Indicateur(cle="signature_lente", libelle="Signed when sent later (12 months)", valeur=round(lent, 1), unite="pourcent"),
+        Indicateur(cle="delai_median_envoi", libelle="Median time to send a quote (12 months)", valeur=float(mediane), unite="jours"),
+        Indicateur(cle="devis_sans_reponse", libelle="Quotes left unanswered (24 months)", valeur=n),
+        Indicateur(cle="montant_sans_reponse", libelle="Value of unanswered quotes (24 months)", valeur=round(float(total), 2), unite="eur"),
     ]

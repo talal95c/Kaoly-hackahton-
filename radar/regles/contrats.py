@@ -74,7 +74,7 @@ def formule_proposee(deplacement: float, main_oeuvre: float, pieces: float, nb_e
 
 # Ce que chaque formule apporte, en clair (même document), pour la proposition écrite.
 DESCRIPTIF_FORMULES: dict[str, str] = {
-    "Essentiel": "1 visite préventive par an, déplacement de dépannage inclus, intervention sous 48 h ouvrées, contrôle d'étanchéité réglementaire inclus",
-    "Confort": "2 visites préventives par an, déplacement et main-d'œuvre de dépannage inclus, intervention sous 24 h ouvrées, contrôle d'étanchéité réglementaire inclus",
-    "Premium": "2 visites préventives par an, déplacement, main-d'œuvre et pièces de dépannage inclus, intervention sous 4 h pour les urgences, contrôle d'étanchéité inclus, portail client",
+    "Essentiel": "1 preventive visit per year, breakdown call-out included, response within 48 working hours, regulatory leak check included",
+    "Confort": "2 preventive visits per year, breakdown call-out and labour included, response within 24 working hours, regulatory leak check included",
+    "Premium": "2 preventive visits per year, breakdown call-out, labour and parts included, response within 4 h for emergencies, leak check included, customer portal",
 }

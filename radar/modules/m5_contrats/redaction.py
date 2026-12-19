@@ -2,23 +2,23 @@ from radar.contrats import ConsigneRedaction
 
 REDACTION = ConsigneRedaction(
     type_document="proposition",
-    version="m5-v1",
+    version="m5-v2-en",
     destinataire="{{client_nom}}",
     consigne=(
-        "Rédige une proposition de contrat de maintenance à signer, ton posé et argumenté, une page au plus. "
-        "Selon la situation (renouvellement d'un contrat qui s'arrête, reconquête d'un client dont le contrat a pris fin, "
-        "abonnement d'un client hors contrat qui subit des pannes), commence par ce que le client vit, "
-        "puis présente la formule proposée et son prix annuel, puis chiffre l'intérêt pour lui avec les variables fournies "
-        "(ce qu'il a payé hors contrat, ce que le contrat aurait coûté). Termine par la façon de répondre. "
-        "Ne promets aucun délai ni remise qui ne figure pas dans les variables."
+        "Write in English a maintenance contract proposal to sign, calm and well-argued, one page at most. "
+        "Depending on the situation (renewal of a contract that is ending, win-back of a customer whose contract has ended, "
+        "subscription for a customer without a contract who keeps having breakdowns), start with what the customer is going through, "
+        "then present the proposed plan and its annual price, then quantify the benefit for them using the variables provided "
+        "(what they paid without a contract, what the contract would have cost). End with how to reply. "
+        "Do not promise any lead time or discount that is not in the variables."
     ),
     gabarit_objet="{{objet_proposition}}",
     gabarit_corps=(
-        "Madame, Monsieur,\n\n"
+        "Dear Sir or Madam,\n\n"
         "{{paragraphe_situation}}\n\n"
         "{{paragraphe_offre}}\n\n"
         "{{paragraphe_chiffres}}\n\n"
         "{{paragraphe_conclusion}}\n\n"
-        "Cordialement,\n{{agence}}"
+        "Kind regards,\n{{agence}}"
     ),
 )

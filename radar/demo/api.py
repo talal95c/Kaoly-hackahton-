@@ -17,7 +17,7 @@ from fastapi.responses import Response, StreamingResponse
 
 from radar import config
 from radar.demo import etats, prechauffe
-from radar.formats import date_fr, euros
+from radar.formats import JOURS, MOIS, date_fr, euros, type_en
 from radar.registre import modules
 from radar.terrain.regles import FIN_ENTRETIEN_R404A
 
@@ -30,22 +30,22 @@ NOTE_VOCALE_TEST = Path(__file__).parent / "note_vocale_test.wav"
 
 # Les exports tels qu'ils s'appellent chez Brévane (outil d'origine, agence).
 _SOURCES = {
-    "data/crm/clients_idf_sellsy.csv": ("Clients", "Sellsy", "Paris"),
-    "data/crm/clients_lyon_ebp.csv": ("Clients", "EBP", "Lyon"),
-    "data/finance/factures_idf_sage.csv": ("Factures", "Sage", "Paris"),
-    "data/finance/factures_lyon_ebp.csv": ("Factures", "EBP", "Lyon"),
-    "data/interventions/interventions_idf.csv": ("Interventions", "appli terrain", "Paris"),
-    "data/interventions/interventions_lyon.csv": ("Interventions", "bons papier ressaisis", "Lyon"),
-    "data/interventions/interventions_planifiees.csv": ("Planning de la semaine", "dispatch", "Paris et Lyon"),
-    "data/interventions/pieces_utilisees.csv": ("Pièces posées", "appli terrain", "Paris et Lyon"),
-    "data/parc/parc_equipements.csv": ("Parc de machines", "export parc", "Paris et Lyon"),
-    "data/contrats/contrats_maintenance.csv": ("Contrats de maintenance", "export contrats", "Paris et Lyon"),
-    "data/commerce/devis.csv": ("Devis", "export commercial", "Paris et Lyon"),
-    "data/stock/catalogue_pieces.csv": ("Catalogue de pièces", "stock", "Paris et Lyon"),
+    "data/crm/clients_idf_sellsy.csv": ("Customers", "Sellsy", "Paris"),
+    "data/crm/clients_lyon_ebp.csv": ("Customers", "EBP", "Lyon"),
+    "data/finance/factures_idf_sage.csv": ("Invoices", "Sage", "Paris"),
+    "data/finance/factures_lyon_ebp.csv": ("Invoices", "EBP", "Lyon"),
+    "data/interventions/interventions_idf.csv": ("Jobs", "field app", "Paris"),
+    "data/interventions/interventions_lyon.csv": ("Jobs", "paper job sheets, retyped", "Lyon"),
+    "data/interventions/interventions_planifiees.csv": ("This week's schedule", "dispatch", "Paris and Lyon"),
+    "data/interventions/pieces_utilisees.csv": ("Parts fitted", "field app", "Paris and Lyon"),
+    "data/parc/parc_equipements.csv": ("Equipment fleet", "fleet export", "Paris and Lyon"),
+    "data/contrats/contrats_maintenance.csv": ("Maintenance contracts", "contracts export", "Paris and Lyon"),
+    "data/commerce/devis.csv": ("Quotes", "sales export", "Paris and Lyon"),
+    "data/stock/catalogue_pieces.csv": ("Parts catalogue", "stock", "Paris and Lyon"),
 }
 _TABLES_SOURCES = ("clients", "machines", "contrats", "interventions", "factures", "pieces_posees", "devis", "catalogue", "planifiees")
-_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-_JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+_MOIS = MOIS
+_JOURS = JOURS
 
 
 def _etat(requete: Request):
@@ -108,11 +108,11 @@ def _etapes(journal, planif: str) -> tuple[list[dict], str | None, str | None]:
 
     terrain = gestes[0].horodatage.isoformat() if gestes else None
     etapes = [
-        {"cle": "terrain", "libelle": "Sur place", "fait_le": terrain},
-        {"cle": "demande", "libelle": "Demande", "fait_le": premier(devis_id, ("creee",))},
-        {"cle": "devis", "libelle": "Devis rédigé", "fait_le": premier(devis_id, ("redigee",))},
-        {"cle": "validation", "libelle": "Validé", "fait_le": premier(devis_id, ("validee",))},
-        {"cle": "envoi", "libelle": "Envoyé", "fait_le": premier(devis_id, ("deposee",))},
+        {"cle": "terrain", "libelle": "On site", "fait_le": terrain},
+        {"cle": "demande", "libelle": "Request", "fait_le": premier(devis_id, ("creee",))},
+        {"cle": "devis", "libelle": "Quote drafted", "fait_le": premier(devis_id, ("redigee",))},
+        {"cle": "validation", "libelle": "Approved", "fait_le": premier(devis_id, ("validee",))},
+        {"cle": "envoi", "libelle": "Sent", "fait_le": premier(devis_id, ("deposee",))},
     ]
     return etapes, devis_id, facture_id
 
@@ -130,7 +130,7 @@ def devis(requete: Request) -> dict:
         [DEMO_PLANIF],
     ).fetchall()
     if not v:
-        raise HTTPException(404, "Le dossier de démo est introuvable dans le planning.")
+        raise HTTPException(404, "The demo job is not in the schedule.")
     p = v[0]
     etapes, devis_id, facture_id = _etapes(e.journal, DEMO_PLANIF)
     gestes = [g for g in e.journal.evenements(type="geste_terrain") if g.donnees.get("planif_id") == DEMO_PLANIF]
@@ -141,7 +141,7 @@ def devis(requete: Request) -> dict:
         evenement = {
             "technicien_nom": p[5],
             "metier": (metier[0][0] if metier else None),
-            "ou": f"la {(p[6] or 'machine').lower()}, chez {p[3]}",
+            "ou": f"the {type_en(p[6]) or 'machine'} at {p[3]}",
             "dit": dit,
             "gestes": [g.donnees.get("libelle") for g in gestes if g.donnees.get("libelle")],
             "horodatage": gestes[-1].horodatage.isoformat(),
@@ -154,7 +154,7 @@ def devis(requete: Request) -> dict:
             "delai_median_envoi_jours": ind.get("delai_median_envoi"),
             "signature_rapide_pct": ind.get("signature_rapide"),
             "signature_lente_pct": ind.get("signature_lente"),
-            "source": "data/commerce/devis.csv, 12 derniers mois, mesuré par le module M1",
+            "source": "data/commerce/devis.csv, last 12 months, measured by module M1",
         },
         "dossier": {
             "planif_id": p[0],
@@ -164,7 +164,7 @@ def devis(requete: Request) -> dict:
             "machine_id": p[4],
             "technicien_id": DEMO_TECHNICIEN,
             "technicien_nom": p[5],
-            "machine": " ".join(x for x in (p[6], p[7]) if x),
+            "machine": " ".join(x for x in (p[7], type_en(p[6])) if x),
             "fluide": p[8],
             "age_ans": float(p[9]) if p[9] is not None else None,
         },
@@ -200,7 +200,7 @@ def _creneaux(cur, site: str) -> tuple[str, list[dict]]:
     choisis: list[dict] = []
     while len(choisis) < 2:
         if jour.weekday() in (1, 3):  # mardi, jeudi : jours sans astreinte de dépannage du lundi
-            moment = "matin" if not choisis else "après-midi"
+            moment = "morning" if not choisis else "afternoon"
             choisis.append({"date": jour.isoformat(), "libelle": f"{_JOURS[jour.weekday()]} {date_fr(jour)}, {moment}"})
         jour += timedelta(days=1)
     return _MOIS[mois - 1], choisis
@@ -218,22 +218,22 @@ def _proposition(cur) -> dict | None:
     f = a["faits"]
     mois_creux, creneaux = _creneaux(cur, a["site"])
     script = (
-        f"Bonjour, ici {f['agence']}. Je vous appelle au sujet de votre {f['type_machine']} {f['marque']}. "
-        f"Elle fonctionne au R404A, un fluide que le règlement européen 2024/573 ne permet plus d'entretenir "
-        f"qu'avec du fluide recyclé, et plus du tout après le {date_fr(date.fromisoformat(f["date_fin_recyclage"]))}. "
-        f"Elle a eu {f['nombre_pannes_24m']} pannes en deux ans, pour {euros(f['montant_reparations_24m'])} de réparations. "
-        f"Nous vous proposons son remplacement, autour de {euros(f['montant_ht'])} hors taxes, au prix médian "
-        f"des {f['nombre_devis_acceptes']} remplacements comparables que nos clients ont acceptés. "
-        f"Nous pouvons la poser {creneaux[0]['libelle']} ou {creneaux[1]['libelle']}. Lequel vous convient le mieux ?"
+        f"Hello, this is {f['agence']}. I'm calling about your {f['marque']} {type_en(f['type_machine'])}. "
+        f"It runs on R404A, a refrigerant that EU Regulation 2024/573 only allows to be serviced "
+        f"with recycled gas, and not at all after {date_fr(date.fromisoformat(f["date_fin_recyclage"]))}. "
+        f"It has broken down {f['nombre_pannes_24m']} times in two years, costing {euros(f['montant_reparations_24m'])} in repairs. "
+        f"We'd suggest replacing it, at around {euros(f['montant_ht'])} excluding VAT, the median price "
+        f"of the {f['nombre_devis_acceptes']} comparable replacements our customers have accepted. "
+        f"We can install it on {creneaux[0]['libelle']} or {creneaux[1]['libelle']}. Which suits you best?"
     )
     return {
         "action_id": a["id"],
         "client_nom": a["client_nom"],
-        "machine": f"{f['type_machine']} {f['marque']}",
+        "machine": f"{f['marque']} {type_en(f['type_machine'])}",
         "machine_id": a["machine_id"],
         "pannes_24_mois": f["nombre_pannes_24m"],
         "montant_ht": a["montant"],
-        "visite": (f"{f['visite_technicien']} y passe le {date_fr(date.fromisoformat(f['visite_date']))}." if f.get("visite_date") else None),
+        "visite": (f"{f['visite_technicien']} is on site on {date_fr(date.fromisoformat(f['visite_date']))}." if f.get("visite_date") else None),
         "mois_creux": mois_creux,
         "creneaux": creneaux,
         "script": script,
@@ -273,7 +273,7 @@ def r404a(requete: Request) -> dict:
         "tournees": {
             "total": len(tournees),
             "exemples": [
-                {"date": d.isoformat() if hasattr(d, "isoformat") else str(d), "client_nom": c, "machine": t, "technicien": s}
+                {"date": d.isoformat() if hasattr(d, "isoformat") else str(d), "client_nom": c, "machine": type_en(t), "technicien": s}
                 for d, c, t, s in tournees[:4]
             ],
         },
@@ -292,7 +292,7 @@ def r404a_voix(requete: Request) -> Response:
     e = _etat(requete)
     prop = _proposition(e.curseur())
     if prop is None:
-        raise HTTPException(404, "Aucune proposition R404A sur les tournées de la semaine.")
+        raise HTTPException(404, "No R404A proposal on this week's rounds.")
     try:
         audio, mime, cache, _ = ia.synthetiser(e.journal, prop["script"])
     except ia.IAIndisponible as err:
@@ -302,12 +302,12 @@ def r404a_voix(requete: Request) -> Response:
 
 # ---------------------------------------------------------------- chapitre 5 : le résumé
 _LIBELLES = {
-    "geste_terrain": lambda e: e.donnees.get("libelle") or "Geste du technicien",
-    "machine_completee": lambda e: "Fiche machine complétée par la photo de la plaque",
-    "creee": lambda e: f"Action créée : {e.donnees.get('action', {}).get('titre', '')}".rstrip(" :"),
-    "redigee": lambda e: "Document rédigé par Dara et vérifié" if e.donnees.get("document", {}).get("origine") == "ia" else "Document préparé",
-    "validee": lambda e: "Validé par le bureau",
-    "deposee": lambda e: "Déposé dans les envoyés de démonstration (rien n'est parti)",
+    "geste_terrain": lambda e: e.donnees.get("libelle") or "Technician update",
+    "machine_completee": lambda e: "Machine record completed from the nameplate photo",
+    "creee": lambda e: f"Action created: {e.donnees.get('action', {}).get('titre', '')}".rstrip(" :"),
+    "redigee": lambda e: "Document drafted by Dara and checked" if e.donnees.get("document", {}).get("origine") == "ia" else "Document prepared",
+    "validee": lambda e: "Approved by the office",
+    "deposee": lambda e: "Placed in the outbox",
 }
 
 
@@ -318,7 +318,7 @@ def _marches(cur) -> list[dict]:
             "SELECT module, count(*), sum(contribution * probabilite) FROM actions WHERE module IN ('m1', 'm2') GROUP BY 1"
         ).fetchall()
     )
-    libelles = {"m1": "Les devis qui partent à temps", "m2": "Le remplacement du parc R404A"}
+    libelles = {"m1": "Quotes sent on time", "m2": "R404A fleet replacement"}
     return [
         {"module": m, "libelle": libelles[m], "actions": rows[m][0], "resultat_attendu": round(rows[m][1], 2)}
         for m in ("m1", "m2")
@@ -332,7 +332,7 @@ def marches(requete: Request) -> dict:
     return {
         "marches": ms,
         "total": round(sum(m["resultat_attendu"] for m in ms), 2),
-        "definition": "Somme, sur les actions préparées par Dara, de la marge après pose multipliée par la probabilité de signature mesurée.",
+        "definition": "Sum, over the actions Dara prepared, of the margin after installation multiplied by the measured signing probability.",
     }
 
 
@@ -421,7 +421,7 @@ def demarrer(requete: Request) -> dict:
 def note_vocale_test() -> Response:
     """Une note vocale enregistrée à l'avance, qui passe ensuite par la vraie dictée (secours si le micro ou la salle lâche)."""
     if not NOTE_VOCALE_TEST.exists():
-        raise HTTPException(404, "La note vocale de test n'est pas disponible.")
+        raise HTTPException(404, "The test voice note is not available.")
     return Response(NOTE_VOCALE_TEST.read_bytes(), media_type="audio/wav")
 
 
@@ -464,23 +464,23 @@ def echelles(requete: Request) -> dict:
         }
 
     return {
-        "nature": "valeur de remplacement hors taxes (chiffre d'affaires), pas de la marge",
+        "nature": "replacement value excl. VAT (revenue), not margin",
         "methode": (
-            "Brévane : chaque machine au R404A de son parc, au prix médian des remplacements acceptés du même type "
-            "(fourchette : 1er et 3e quartiles). France et Europe : cette valeur par client de Brévane, multipliée par le "
-            "nombre d'établissements comparables. Ordre de grandeur."
+            "Brévane: each R404A machine in its fleet, at the median price of accepted replacements of the same type "
+            "(range: 1st and 3rd quartiles). France and Europe: that value per Brévane customer, multiplied by the "
+            "number of comparable establishments. Order of magnitude."
         ),
         "breve": {
-            "libelle": "Chez les clients de Brévane",
+            "libelle": "Across Brévane's customers",
             "machines": int(machines),
             "clients": int(clients_r404a),
             "valeur": round(v50),
             "bas": round(v25),
             "haut": round(v75),
             "estimation": False,
-            "source": {"libelle": "parc_equipements.csv et devis acceptés (devis.csv)", "url": None},
+            "source": {"libelle": "parc_equipements.csv and accepted quotes (devis.csv)", "url": None},
         },
-        "france": echelle("etablissements_france", "En France"),
-        "europe": echelle("entreprises_restauration_ue", "Dans l'Union européenne"),
+        "france": echelle("etablissements_france", "In France"),
+        "europe": echelle("entreprises_restauration_ue", "In the European Union"),
         "reglement": ext["reglement"],
     }

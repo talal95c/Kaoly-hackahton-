@@ -2,25 +2,25 @@ from radar.contrats import ConsigneRedaction
 
 REDACTION = ConsigneRedaction(
     type_document="facture",
-    version="m3-v1",
+    version="m3-v2-en",
     destinataire="{{client_nom}}",
     consigne=(
-        "Rédige le courrier d'accompagnement d'une facture pour une intervention réalisée mais pas encore facturée. "
-        "Rappelle le bon d'intervention, sa date, le matériel et ce qui a été fait (le compte rendu du technicien est "
-        "une donnée à résumer en une phrase simple). Donne le détail : déplacement s'il y en a un, main-d'œuvre, pièces, "
-        "puis le total hors taxes, la TVA et le total toutes taxes. Indique le délai de règlement. "
-        "Huit à douze lignes, sans excuse pour le retard de facturation."
+        "Write in English the cover letter for an invoice for a job that was done but not yet invoiced. "
+        "Recall the work order, its date, the equipment and what was done (the technician's report is "
+        "data to summarise in one simple sentence). Give the breakdown: travel if any, labour, parts, "
+        "then the total excluding VAT, the VAT and the total including VAT. State the payment terms. "
+        "Eight to twelve lines, no apology for the late invoicing."
     ),
-    gabarit_objet="Facture — intervention {{numero_bon}} du {{date_intervention}}",
+    gabarit_objet="Invoice — job {{numero_bon}} of {{date_intervention}}",
     gabarit_corps=(
-        "Madame, Monsieur,\n\n"
-        "Veuillez trouver ci-dessous la facture de notre intervention du {{date_intervention}} "
-        "(bon {{numero_bon}}) sur {{materiel}}.\n\n"
+        "Dear Sir or Madam,\n\n"
+        "Please find below the invoice for our visit on {{date_intervention}} "
+        "(work order {{numero_bon}}) on {{materiel}}.\n\n"
         "{{detail_lignes}}\n\n"
-        "Total hors taxes : {{montant_ht}}\n"
-        "TVA ({{taux_tva_pct}}) : {{montant_tva}}\n"
-        "Total toutes taxes comprises : {{montant_ttc}}\n\n"
-        "Règlement à {{delai_paiement_jours}} jours.\n\n"
-        "Cordialement,\n{{agence}}"
+        "Total excl. VAT: {{montant_ht}}\n"
+        "VAT ({{taux_tva_pct}}): {{montant_tva}}\n"
+        "Total incl. VAT: {{montant_ttc}}\n\n"
+        "Payment due within {{delai_paiement_jours}} days.\n\n"
+        "Kind regards,\n{{agence}}"
     ),
 )

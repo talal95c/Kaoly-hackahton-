@@ -3,15 +3,15 @@ from radar.contrats import Entretien, ManifesteModule
 MANIFESTE = ManifesteModule(
     id="m5",
     code="M5",
-    nom="Contrats",
-    promesse="Depuis 2023 un contrat ne se reconduit plus seul : chaque contrat qui s'arrête, ou qui devrait exister, a sa proposition.",
+    nom="Contracts",
+    promesse="Since 2023 contracts no longer renew on their own: every contract that ends, or that should exist, gets its proposal.",
     ordre=5,
     lit=["contrats", "interventions", "facturation", "machines", "clients"],
     regle=(
-        "Renouvellement : contrat à reconduction expresse, actif, qui prend fin dans les six mois (probabilité = taux de renouvellement mesuré sur l'historique). "
-        "Reconquête : client dont le contrat est échu non renouvelé et qui est encore servi hors contrat (probabilité supposée, pas mesurée). "
-        "Abonnement : client hors contrat avec au moins trois dépannages en douze mois, proposé seulement si une formule lui aurait coûté moins que ce que ces dépannages lui ont fait payer "
-        "(les autres ne sont pas émis ; probabilité supposée, pas mesurée)."
+        "Renewal: active express-renewal contract ending within six months (probability = renewal rate measured on past expiries). "
+        "Win-back: customer whose contract expired without renewal and who is still served without a contract (assumed probability, not measured). "
+        "Subscription: customer without a contract with at least three breakdowns in twelve months, offered only if a plan would have cost them less than what those breakdowns made them pay "
+        "(the others are not issued; assumed probability, not measured)."
     ),
     source_regle="data/documents/conditions_contrats_2026.md",
     types_action=["renouvellement", "reconquete", "abonnement"],
@@ -19,8 +19,8 @@ MANIFESTE = ManifesteModule(
     niveau_redaction="argumente",
     nature_montant="recurrent_annuel",
     entretien=Entretien(
-        qui="Le commercial terrain",
-        citation="Je ne sais pas quels clients ont trois pannes par an sans contrat. Ce sont mes meilleurs prospects et je ne les vois pas.",
+        qui="The field sales rep",
+        citation="I don't know which customers have three breakdowns a year without a contract. They're my best prospects and I can't see them.",
         fichier="data/entretiens/12_commercial_terrain.md",
     ),
 )

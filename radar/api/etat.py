@@ -23,7 +23,7 @@ class Etat:
         self._chemin = Path(config.CHEMIN_SOCLE)
         if not self._chemin.exists():
             # Normalement construit à la fabrication de l'image ; sinon on le construit au démarrage.
-            executer(self._chemin, declencheur="démarrage du service")
+            executer(self._chemin, declencheur="service startup")
         self._con = duckdb.connect(str(self._chemin), read_only=True)
         self.flux: dict[str, dict] = {}
         self._derniere_relance = 0.0
@@ -92,7 +92,7 @@ class Etat:
         try:
             ex = executer(
                 nouveau,
-                declencheur="bouton « Relancer Dara »",
+                declencheur="“Rerun Dara” button",
                 tracer=lambda d: flux["traces"].append({"execution_id": ident, "type": "etape", **d}),
             )
             con = duckdb.connect(str(nouveau), read_only=True)

@@ -56,7 +56,7 @@ def _ecrire_actions(con: duckdb.DuckDBPyConnection, actions: list[Action]) -> No
 
 def executer(
     chemin_db: str | Path | None = None,
-    declencheur: str = "fabrication de l'image",
+    declencheur: str = "image build",
     tracer: Traceur | None = None,
     date_ref: date | None = None,
 ) -> Execution:
@@ -100,10 +100,10 @@ def executer(
             )
         doublons = len(toutes) - len({a.id for a in toutes})
         if doublons:
-            raise ValueError(f"{doublons} identifiants d'action en double")
+            raise ValueError(f"{doublons} duplicate action ids")
         t = time.monotonic()
         _ecrire_actions(con, toutes)
-        trace({"etape": "file", "objet": "file d'actions", "actions": len(toutes), "duree_ms": int((time.monotonic() - t) * 1000)})
+        trace({"etape": "file", "objet": "action queue", "actions": len(toutes), "duree_ms": int((time.monotonic() - t) * 1000)})
         execution.actions = len(toutes)
         execution.euros = round(sum(a.montant for a in toutes), 2)
         execution.fin = datetime.now(UTC)

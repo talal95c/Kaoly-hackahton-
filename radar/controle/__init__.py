@@ -17,18 +17,21 @@ from radar.contrats import Controle, Valeur
 from radar.formats import FINE, INSECABLE, formater_fait
 
 # Un nombre tel que le code les écrit (milliers séparés par une espace insécable) ou tel qu'un modèle le taperait.
-_NOMBRE = re.compile(rf"\d+(?:[{FINE}{INSECABLE}]\d{{3}})*(?:[.,]\d+)?")
+_NOMBRE = re.compile(rf"\d{{1,3}}(?:[,{FINE}{INSECABLE}]\d{{3}})+(?:\.\d+)?(?!\d)|\d+(?:[.,]\d+)?")
+_MILLIERS_EN = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
 # Un identifiant métier : LY26-5799, EQ-207240, CLI-18816, COMP-GLA-100, PLAN-2026-0023, 411LY0374…
 _IDENTIFIANT = re.compile(r"\b[A-Z]{2,}[A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b\d{3}LY\d{4}\b")
 _VARIABLE = re.compile(r"\{\{[^}]*\}\}")
 # Ce qui contient des chiffres sans être un nombre : noms de fluides, CO2, ordinal « 1er ».
-_NEUTRES = re.compile(r"\bR\d{2,4}[A-Za-z]?\b|\bCO2\b|\b1er\b")
+_NEUTRES = re.compile(r"\bR\d{2,4}[A-Za-z]?\b|\bCO2\b|\b1er\b|\b(?:1st|2nd|3rd)\b")
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}")
 FAIT_LONG = 40  # caractères : au-delà, un fait textuel n'autorise que des citations exactes
 
 
 def _normaliser(nombre: str) -> str:
-    n = nombre.replace(FINE, "").replace(INSECABLE, "").replace(" ", "").replace(",", ".")
+    n = nombre.replace(FINE, "").replace(INSECABLE, "").replace(" ", "")
+    # English thousands (1,234.50) lose their commas; otherwise a comma is a decimal point (3,5).
+    n = n.replace(",", "") if _MILLIERS_EN.fullmatch(n) else n.replace(",", ".")
     if "." in n:
         n = n.rstrip("0").rstrip(".")
     return n.lstrip("0") or "0"

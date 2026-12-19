@@ -2,19 +2,19 @@ from radar.contrats import ConsigneRedaction
 
 REDACTION = ConsigneRedaction(
     type_document="devis",
-    version="m1-v1",
+    version="m1-v2-en",
     destinataire="{{client_nom}}",
     consigne=(
-        "Rédige un courrier court pour un client qui a demandé un devis. Si le fait `quantite_lignes_types` est présent "
-        "et que le document est un devis à envoyer, rappelle l'objet du devis, donne les lignes types, le montant hors taxes "
-        "et la validité. Si c'est une relance, quatre ou cinq lignes : rappelle le devis, sa date d'envoi, son montant, "
-        "et propose de répondre aux questions. Aucune pression, aucune remise inventée."
+        "Write in English a short letter to a customer who asked for a quote. If the fact `quantite_lignes_types` is present "
+        "and the document is a quote to send, restate the subject of the quote, list the standard lines, the amount excluding VAT "
+        "and the validity. If it is a follow-up, four or five lines: recall the quote, the date it was sent, its amount, "
+        "and offer to answer any questions. No pressure, no invented discount."
     ),
-    gabarit_objet="Devis {{numero_devis}} — {{objet_devis}}",
+    gabarit_objet="Quote {{numero_devis}} — {{objet_devis}}",
     gabarit_corps=(
-        "Madame, Monsieur,\n\n"
+        "Dear Sir or Madam,\n\n"
         "{{phrase_introduction}}\n\n"
         "{{bloc_detail}}\n\n"
-        "Cordialement,\n{{agence}}"
+        "Kind regards,\n{{agence}}"
     ),
 )

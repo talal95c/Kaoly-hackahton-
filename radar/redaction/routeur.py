@@ -90,7 +90,7 @@ class ClientGemini:
             )
         except errors.APIError as e:  # 429 : quota par minute ou par jour
             if getattr(e, "code", None) == 429:
-                raise QuotaAtteint("quota du fournisseur atteint") from e
+                raise QuotaAtteint("provider quota reached") from e
             raise
         usage = r.usage_metadata
         return ReponseIA(

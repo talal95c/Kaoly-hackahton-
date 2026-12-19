@@ -85,7 +85,7 @@ def test_lettre_d_avoir_sans_penalites(con):
         f = json.loads(brut)["faits"]
         corps = remplir(REDACTION.gabarit_corps, f)
         n += 1
-        assert "pénalités" not in corps and "indemnité" not in corps and "jours de retard" not in corps
-        assert "avoir" in corps
-        assert ("reste à régler" in corps) == (f["montant_reliquat_ttc"] > 0)
+        assert "penalties" not in corps and "recovery fee" not in corps and "days late" not in corps
+        assert "credit note" in corps
+        assert ("remains payable" in corps) == (f["montant_reliquat_ttc"] > 0)
     assert n > 0

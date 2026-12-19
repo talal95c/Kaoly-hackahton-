@@ -12,7 +12,7 @@ from radar.regles import recouvrement as r
 from radar.regles import tva
 from radar.regles.score import score
 
-AGENCES = {"paris": "Brévane Froid & Cuisine — agence de Gennevilliers", "lyon": "Brévane Froid & Cuisine — agence de Vénissieux"}
+AGENCES = {"paris": "Brévane Froid & Cuisine — Gennevilliers branch", "lyon": "Brévane Froid & Cuisine — Vénissieux branch"}
 
 
 def _lignes(cur, sql: str, params: list | None = None) -> list[dict]:
@@ -76,15 +76,15 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 ligne=f["src_ligne"],
                 table="factures",
                 cle=fid,
-                libelle="La facture : non réglée, échéance dépassée, jamais relancée",
+                libelle="The invoice: unpaid, past due, never chased",
                 extrait={
-                    "Facture": fid,
+                    "Invoice": fid,
                     "Date": date_fr(f["date_facture"]),
-                    "Échéance": date_fr(f["date_echeance"]),
-                    "Total HT": ht,
-                    "Total TTC": ttc,
-                    "Règlement": "non réglée",
-                    "Relances": f["nb_relances"] or 0,
+                    "Due date": date_fr(f["date_echeance"]),
+                    "Total excl. VAT": ht,
+                    "Total incl. VAT": ttc,
+                    "Payment": "unpaid",
+                    "Reminders": f["nb_relances"] or 0,
                 },
             )
         ]
@@ -92,8 +92,8 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
             preuves.append(
                 Preuve(
                     fichier=f["c_fichier"], ligne=f["c_ligne"], table="clients", cle=f["client_id"],
-                    libelle="Le client : " + ("une chaîne, courrier factuel à la comptabilité fournisseurs" if ton == r.TON_CHAINE else "un indépendant, courrier cordial au gérant"),
-                    extrait={"Client": nom, "Enseigne": f["enseigne"] or "indépendant (pas d'enseigne)", "Ville": f["ville"] or "non renseignée", "Contact": f["contact"] or "non renseigné"},
+                    libelle="Customer: " + ("a chain, factual letter to accounts payable" if ton == r.TON_CHAINE else "an independent, friendly letter to the manager"),
+                    extrait={"Customer": nom, "Brand": f["enseigne"] or "independent (no brand)", "City": f["ville"] or "not provided", "Contact": f["contact"] or "not provided"},
                 )
             )
         due_ht = round(ht - trop, 2)
@@ -101,54 +101,54 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
             preuves.append(
                 Preuve(
                     fichier=f["i_fichier"], ligne=f["i_ligne"], table="interventions", cle=f["intervention_id"],
-                    libelle="L'intervention facturée : le client était sous contrat, ce que le contrat couvrait n'était pas à facturer",
+                    libelle="The invoiced job: the customer was under contract, so what the contract covered should not have been invoiced",
                     extrait={
-                        "Bon": f["intervention_id"],
+                        "Work order": f["intervention_id"],
                         "Date": date_fr(f["date_intervention"]),
                         "Type": f["type_intervention"],
-                        "Formule à la date": f["formule_a_date"],
-                        "Contrat": f["contrat_id_a_date"] or f["contrat_id"],
-                        "Règle appliquée": f["regle_contrat"],
-                        "Dû d'après le contrat (HT)": due_ht,
-                        "Facturé (HT)": ht,
-                        "Trop-facturé (HT)": trop,
+                        "Plan on that date": f["formule_a_date"],
+                        "Contract": f["contrat_id_a_date"] or f["contrat_id"],
+                        "Rule applied": f["regle_contrat"],
+                        "Due under the contract (excl. VAT)": due_ht,
+                        "Invoiced (excl. VAT)": ht,
+                        "Overbilled (excl. VAT)": trop,
                     },
                 )
             )
             calcul = [
-                LigneCalcul(libelle="Facture, toutes taxes comprises", montant=ttc, source="facture"),
-                LigneCalcul(libelle=f"Avoir à émettre : trop-facturé {euros(trop)} HT, ce que le contrat {f['formule_a_date']} couvrait", montant=-avoir_ttc, source="facture moins dû d'après le contrat"),
+                LigneCalcul(libelle="Invoice, incl. VAT", montant=ttc, source="invoice"),
+                LigneCalcul(libelle=f"Credit note to issue: {euros(trop)} excl. VAT overbilled, covered by the {f['formule_a_date']} contract", montant=-avoir_ttc, source="invoice minus amount due under the contract"),
             ]
             motif = (
-                f"Un contrôle de la facture {fid} a montré qu'elle comptait des prestations couvertes par votre contrat "
-                f"{f['formule_a_date']}. Le montant facturé était de {euros(ht)} HT, le montant dû d'après le contrat est de "
-                f"{euros(due_ht)} HT : nous vous adressons un avoir de {euros(trop)} HT ({euros(avoir_ttc)} TTC)."
-                + (f" Le solde de {euros(reliquat)} TTC reste à régler." if reliquat > 0 else "")
+                f"A review of invoice {fid} showed that it included services covered by your "
+                f"{f['formule_a_date']} contract. The amount invoiced was {euros(ht)} excl. VAT, while the amount due under the contract is "
+                f"{euros(due_ht)} excl. VAT: we are sending you a credit note for {euros(trop)} excl. VAT ({euros(avoir_ttc)} incl. VAT)."
+                + (f" The balance of {euros(reliquat)} incl. VAT remains payable." if reliquat > 0 else "")
             )
-            titre = f"Émettre l'avoir de la facture {fid} (sous contrat {f['formule_a_date']}) au lieu de relancer"
+            titre = f"Issue a credit note for invoice {fid} ({f['formule_a_date']} contract) instead of chasing"
             resume = (
-                f"Facture de {euros(ttc)} TTC chez {nom}, mais le client est sous contrat : "
-                f"{euros(trop)} HT facturés en trop. Émettre l'avoir de {euros(avoir_ttc)} TTC, "
-                + (f"puis réclamer le solde de {euros(reliquat)} TTC." if reliquat > 0 else "rien d'autre à encaisser.")
+                f"Invoice of {euros(ttc)} incl. VAT at {nom}, but the customer is under contract: "
+                f"{euros(trop)} excl. VAT overbilled. Issue the {euros(avoir_ttc)} incl. VAT credit note, "
+                + (f"then claim the balance of {euros(reliquat)} incl. VAT." if reliquat > 0 else "nothing else to collect.")
             )
             type_action = "avoir_a_emettre"
             regle_id = f"recouvrement.avoir.{f['formule_a_date'].lower()}"
-            objet = "avoir sur facture"
+            objet = "credit note"
         else:
             calcul = [
-                LigneCalcul(libelle="Total hors taxes", montant=ht, source="facture"),
-                LigneCalcul(libelle="TVA", montant=round(ttc - ht, 2), source="facture"),
+                LigneCalcul(libelle="Total excl. VAT", montant=ht, source="invoice"),
+                LigneCalcul(libelle="VAT", montant=round(ttc - ht, 2), source="invoice"),
             ]
             motif = r.phrase_ouverture(f["enseigne"])
-            titre = f"Relancer {nom} : facture {fid} impayée depuis {retard} jours"
-            resume = f"Facture de {euros(ttc)} TTC échue le {date_fr(f['date_echeance'])}, jamais relancée. Courrier {'factuel à la comptabilité fournisseurs' if ton == r.TON_CHAINE else 'cordial au gérant'}."
+            titre = f"Chase {nom}: invoice {fid} unpaid for {retard} days"
+            resume = f"Invoice of {euros(ttc)} incl. VAT due on {date_fr(f['date_echeance'])}, never chased. {'Factual letter to accounts payable' if ton == r.TON_CHAINE else 'Friendly letter to the manager'}."
             type_action = "relance_impaye"
             regle_id = f"recouvrement.relance.{ton}"
-            objet = "relance de paiement"
-        bloc_retard = f"Facture {fid} du {date_fr(f['date_facture'])}, échue le {date_fr(f['date_echeance'])} ({retard} jours de retard) : {euros(ttc)} TTC.\n\n"
+            objet = "payment reminder"
+        bloc_retard = f"Invoice {fid} dated {date_fr(f['date_facture'])}, due on {date_fr(f['date_echeance'])} ({retard} days late): {euros(ttc)} incl. VAT.\n\n"
         bloc_mentions = (
-            f"Rappel : tout retard de paiement entraîne des pénalités de retard, au taux de {r.MULTIPLE_TAUX_INTERET_LEGAL} fois le taux "
-            f"d'intérêt légal, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de {euros(r.INDEMNITE_RECOUVREMENT_EUR)} "
+            f"Reminder: any late payment incurs late-payment penalties at {r.MULTIPLE_TAUX_INTERET_LEGAL} times the legal "
+            f"interest rate, plus a fixed recovery fee of {euros(r.INDEMNITE_RECOUVREMENT_EUR)} "
             f"({r.REFERENCES_LEGALES}).\n\n"
         )
         faits = {
@@ -166,7 +166,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
             "interlocuteur": interloc,
             "enseigne": f["enseigne"],
             "salutation": r.salutation(f["enseigne"]),
-            "phrase_cloture": r.phrase_cloture(f["enseigne"]) if (not avoir or reliquat > 0) else "Nous nous excusons de cette erreur.",
+            "phrase_cloture": r.phrase_cloture(f["enseigne"]) if (not avoir or reliquat > 0) else "We apologise for this error.",
             "bloc_retard": "" if avoir else bloc_retard,
             "bloc_mentions_legales": "" if avoir else bloc_mentions,
             "paragraphe_motif": motif,
@@ -203,13 +203,13 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 nature_montant="tresorerie",
                 probabilite=p,
                 echeance=f["date_echeance"],
-                echeance_libelle="Échéance de la facture, dépassée",
+                echeance_libelle="Invoice due date, passed",
                 score=score(reliquat, p, f["date_echeance"], date_reference, r.HORIZON_SCORE_JOURS),
                 regle_id=regle_id,
                 calcul=calcul,
                 preuves=preuves,
                 faits=faits,
-                question=None if f["client_id"] else f"Le client « {nom} » n'est pas dans le fichier clients : à quel compte rattacher cette facture ?",
+                question=None if f["client_id"] else f"Customer “{nom}” is not in the customer file: which account should this invoice be attached to?",
             )
         )
     return actions
@@ -240,12 +240,12 @@ def indicateurs(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[In
     ).fetchall()[0]
     dso = reste / ca_12_mois * 365 if ca_12_mois else 0.0
     return [
-        Indicateur(cle="dso", libelle="Délai moyen d'encaissement (encours ÷ facturé sur douze mois × 365)", valeur=round(dso, 1), unite="jours"),
-        Indicateur(cle="reste_a_encaisser", libelle="Reste à encaisser (TTC)", valeur=round(reste, 2), unite="eur"),
-        Indicateur(cle="reste_plus_180j", libelle="dont en retard de plus de 180 jours (TTC)", valeur=round(ancien, 2), unite="eur"),
-        Indicateur(cle="jamais_relancees", libelle="Factures en retard jamais relancées", valeur=n),
-        Indicateur(cle="montant_jamais_relancees", libelle="Montant des factures jamais relancées (TTC)", valeur=round(montant, 2), unite="eur"),
-        Indicateur(cle="delai_paiement_moyen", libelle="Délai moyen des factures réglées", valeur=round(moyen, 1), unite="jours"),
-        Indicateur(cle="delai_median_chaines", libelle="Délai de paiement médian des chaînes", valeur=r.mediane([d for c, d in delais if c]), unite="jours"),
-        Indicateur(cle="delai_median_independants", libelle="Délai de paiement médian des indépendants", valeur=r.mediane([d for c, d in delais if not c]), unite="jours"),
+        Indicateur(cle="dso", libelle="Average collection period (outstanding ÷ invoiced over twelve months × 365)", valeur=round(dso, 1), unite="jours"),
+        Indicateur(cle="reste_a_encaisser", libelle="Outstanding (incl. VAT)", valeur=round(reste, 2), unite="eur"),
+        Indicateur(cle="reste_plus_180j", libelle="of which more than 180 days overdue (incl. VAT)", valeur=round(ancien, 2), unite="eur"),
+        Indicateur(cle="jamais_relancees", libelle="Overdue invoices never chased", valeur=n),
+        Indicateur(cle="montant_jamais_relancees", libelle="Value of invoices never chased (incl. VAT)", valeur=round(montant, 2), unite="eur"),
+        Indicateur(cle="delai_paiement_moyen", libelle="Average payment time of paid invoices", valeur=round(moyen, 1), unite="jours"),
+        Indicateur(cle="delai_median_chaines", libelle="Median payment time, chains", valeur=r.mediane([d for c, d in delais if c]), unite="jours"),
+        Indicateur(cle="delai_median_independants", libelle="Median payment time, independents", valeur=r.mediane([d for c, d in delais if not c]), unite="jours"),
     ]

@@ -12,9 +12,9 @@ from radar.regles import contrats as regle
 from radar.regles.facturation import GRILLE_2026
 from radar.regles.score import score
 
-AGENCES = {"paris": "Brévane Froid & Cuisine — agence de Gennevilliers", "lyon": "Brévane Froid & Cuisine — agence de Vénissieux"}
+AGENCES = {"paris": "Brévane Froid & Cuisine — Gennevilliers branch", "lyon": "Brévane Froid & Cuisine — Vénissieux branch"}
 DEBUT_RECONDUCTION_EXPRESSE = date(2023, 1, 1)  # conditions_contrats_2026.md : contrats signés depuis cette date
-TYPES = {"depannage": "dépannage", "revisite": "retour", "controle_etancheite": "contrôle d'étanchéité", "installation": "installation", "visite_devis": "visite avant devis"}
+TYPES = {"depannage": "breakdown repair", "revisite": "return visit", "controle_etancheite": "leak check", "installation": "installation", "visite_devis": "pre-quote visit"}
 
 # Fin prévue d'un contrat expresse actif : la veille de son prochain anniversaire de signature.
 _FIN_PREVUE = """
@@ -56,13 +56,13 @@ def _preuve_contrat(c: dict, libelle: str) -> Preuve:
         cle=c["contrat_id"],
         libelle=libelle,
         extrait={
-            "Contrat": c["contrat_id"],
-            "Formule": c["formule"],
-            "Signé le": date_fr(c["date_debut"]),
-            "Reconduction": c["reconduction"],
-            "Équipements": c["nb_equipements"],
-            "Prix annuel HT": euros(c["prix_annuel_ht"]),
-            "Fin": date_fr(c["fin"]) if c.get("fin") else "—",
+            "Contract": c["contrat_id"],
+            "Plan": c["formule"],
+            "Signed on": date_fr(c["date_debut"]),
+            "Renewal": c["reconduction"],
+            "Units": c["nb_equipements"],
+            "Annual price excl. VAT": euros(c["prix_annuel_ht"]),
+            "End": date_fr(c["fin"]) if c.get("fin") else "—",
         },
     )
 
@@ -75,12 +75,12 @@ def _preuve_intervention(v: dict, libelle: str) -> Preuve:
         cle=v["intervention_id"],
         libelle=libelle,
         extrait={
-            "Bon": v["intervention_id"],
+            "Work order": v["intervention_id"],
             "Date": date_fr(v["date_intervention"]),
             "Type": TYPES.get(v["type"], v["type"]),
-            "Formule à la date": v["formule_a_date"],
-            "Facturé hors contrat HT": euros(v["montant_attendu_ht"] or 0),
-            "Compte rendu": v["compte_rendu"] or "—",
+            "Plan on that date": v["formule_a_date"],
+            "Invoiced without contract excl. VAT": euros(v["montant_attendu_ht"] or 0),
+            "Technician report": v["compte_rendu"] or "—",
         },
     )
 
@@ -91,8 +91,8 @@ def _preuve_sans_contrat(client_id: str) -> Preuve:
         ligne=None,
         table="contrats",
         cle=client_id,
-        libelle="Aucun contrat actif pour ce client aujourd'hui",
-        extrait={"Client": client_id},
+        libelle="No active contract for this customer today",
+        extrait={"Customer": client_id},
         negative=True,
         requete=f"SELECT count(*) FROM contrats WHERE client_id = '{client_id}' AND statut = 'actif'",
     )
@@ -131,40 +131,40 @@ def _renouvellements(cur, date_reference: date) -> list[Action]:
             "tarif_deplacement_hors_contrat": grille["deplacement"],
             "tarif_heure_hors_contrat": grille["main_oeuvre_h"],
             "taux_renouvellement_pct": round(taux * 100, 1),
-            "objet_proposition": f"Renouvellement de votre contrat {c['formule']} — échéance le {date_fr(fin)}",
+            "objet_proposition": f"Renewal of your {c['formule']} contract — ends on {date_fr(fin)}",
             "paragraphe_situation": (
-                f"Votre contrat de maintenance {c['formule']} n° {c['contrat_id']}, signé le {date_fr(c['date_debut'])}, "
-                f"couvre {nombre(nb)} {_pl(nb, 'équipement', 'équipements')} et arrive à échéance le {date_fr(fin)}. "
-                f"Depuis le {date_fr(DEBUT_RECONDUCTION_EXPRESSE)}, nos contrats ne se reconduisent plus d'eux-mêmes : "
-                "sans proposition signée de votre part, il s'arrêtera ce jour-là."
+                f"Your {c['formule']} maintenance contract no. {c['contrat_id']}, signed on {date_fr(c['date_debut'])}, "
+                f"covers {nombre(nb)} {_pl(nb, 'unit', 'units')} and expires on {date_fr(fin)}. "
+                f"Since {date_fr(DEBUT_RECONDUCTION_EXPRESSE)}, our contracts no longer renew automatically: "
+                "without a signed proposal from you, it will end on that day."
             ),
             "paragraphe_offre": (
-                f"Nous vous proposons de le renouveler à l'identique pour un an : formule {c['formule']}, "
-                f"{nombre(nb)} {_pl(nb, 'équipement', 'équipements')}, {euros(prix)} HT par an, facturés d'avance. "
-                f"Elle comprend {descriptif}."
+                f"We propose renewing it unchanged for one year: {c['formule']} plan, "
+                f"{nombre(nb)} {_pl(nb, 'unit', 'units')}, {euros(prix)} excl. VAT per year, invoiced in advance. "
+                f"It includes {descriptif}."
             ),
             "paragraphe_chiffres": (
-                f"Sans contrat, chaque déplacement de dépannage vous est facturé {euros(grille['deplacement'])} HT et chaque heure de "
-                f"main-d'œuvre {euros(grille['main_oeuvre_h'])} HT, pièces en plus. Le contrat vous met à l'abri de ces frais "
-                "et vous assure un délai d'intervention."
+                f"Without a contract, each breakdown call-out is invoiced at {euros(grille['deplacement'])} excl. VAT and each hour of "
+                f"labour at {euros(grille['main_oeuvre_h'])} excl. VAT, plus parts. The contract shields you from these costs "
+                "and guarantees you a response time."
             ),
             "paragraphe_conclusion": (
-                f"Pour continuer sans interruption, retournez-nous la proposition signée avant le {date_fr(fin)}. "
-                "Passé cette date, la couverture et les visites préventives s'arrêtent."
+                f"To continue without interruption, return the signed proposal to us before {date_fr(fin)}. "
+                "After that date, cover and preventive visits stop."
             ),
         }
-        preuves = [_preuve_contrat(c, "Le contrat : à reconduction expresse, actif, qui prend fin dans les six mois")]
+        preuves = [_preuve_contrat(c, "The contract: express renewal, active, ending within six months")]
         if c["c_fichier"]:
-            preuves.append(Preuve(fichier=c["c_fichier"], ligne=c["c_ligne"], table="clients", cle=c["client_id"], libelle="Le client", extrait={"Client": nom, "Ville": c["ville"] or "—"}))
+            preuves.append(Preuve(fichier=c["c_fichier"], ligne=c["c_ligne"], table="clients", cle=c["client_id"], libelle="Customer", extrait={"Customer": nom, "City": c["ville"] or "—"}))
         actions.append(
             Action(
                 id=f"m5:ren-{c['contrat_id']}",
                 module="m5",
                 type_action="renouvellement",
-                titre=f"Renouveler le contrat {c['formule']} de {nom}",
+                titre=f"Renew {nom}'s {c['formule']} contract",
                 resume=(
-                    f"Contrat à reconduction expresse, il s'arrête le {date_fr(fin)} sans proposition signée. "
-                    f"Chance de renouvellement : {nombre(taux * 100, 1)} %, mesurée sur {nombre(renouveles + manques)} échéances passées."
+                    f"Express-renewal contract: it ends on {date_fr(fin)} without a signed proposal. "
+                    f"Renewal chance: {nombre(taux * 100, 1)}%, measured over {nombre(renouveles + manques)} past expiries."
                 ),
                 site=c["site"],
                 client_id=c["client_id"],
@@ -174,10 +174,10 @@ def _renouvellements(cur, date_reference: date) -> list[Action]:
                 nature_montant="recurrent_annuel",
                 probabilite=round(taux, 4),
                 echeance=fin,
-                echeance_libelle=f"Fin du contrat le {date_fr(fin)}, dans {nombre(jours)} jours",
+                echeance_libelle=f"Contract ends on {date_fr(fin)}, in {nombre(jours)} days",
                 score=score(prix, taux, fin, date_reference, regle.HORIZON_RENOUVELLEMENT_JOURS),
                 regle_id=f"contrats.renouvellement.{c['formule'].lower()}",
-                calcul=[LigneCalcul(libelle=f"Contrat {c['formule']}, {nombre(nb)} {_pl(nb, 'équipement', 'équipements')}, un an", montant=prix, source=f"contrat {c['contrat_id']}")],
+                calcul=[LigneCalcul(libelle=f"{c['formule']} contract, {nombre(nb)} {_pl(nb, 'unit', 'units')}, one year", montant=prix, source=f"contract {c['contrat_id']}")],
                 preuves=preuves,
                 faits=faits,
             )
@@ -218,11 +218,11 @@ def _reconquetes(cur, date_reference: date) -> list[Action]:
         pris = regle.couvert(c["formule"], depl, mo, pieces)
         fin, dernier = c["fin"], vs[0]["date_intervention"]
         n = len(vs)
-        chiffres = f"Hors contrat, ces interventions vous ont été facturées {euros(paye)} HT."
+        chiffres = f"Without a contract, these jobs were invoiced to you at {euros(paye)} excl. VAT."
         if pris > prix:
-            chiffres += f" Avec la formule {c['formule']}, {euros(pris)} HT de ces frais auraient été pris en charge, contre {euros(prix)} HT par an pour le contrat."
+            chiffres += f" With the {c['formule']} plan, {euros(pris)} excl. VAT of these costs would have been covered, versus {euros(prix)} excl. VAT per year for the contract."
         else:
-            chiffres += f" Le contrat {c['formule']} vous rend votre délai d'intervention garanti et vos visites préventives, pour {euros(prix)} HT par an."
+            chiffres += f" The {c['formule']} contract gives you back a guaranteed response time and your preventive visits, for {euros(prix)} excl. VAT per year."
         faits = {
             "agence": AGENCES[c["site"]],
             "client_nom": nom,
@@ -236,32 +236,32 @@ def _reconquetes(cur, date_reference: date) -> list[Action]:
             "montant_hors_contrat_ht": paye,
             "montant_couvert_ht": pris,
             "taux_reconquete_pct": regle.PROBABILITE_RECONQUETE * 100,
-            "objet_proposition": f"Reprise de votre contrat {c['formule']}",
+            "objet_proposition": f"Resuming your {c['formule']} contract",
             "paragraphe_situation": (
-                f"Votre contrat de maintenance {c['formule']} n° {c['contrat_id']} a pris fin le {date_fr(fin)} sans être renouvelé. "
-                f"Depuis, nous sommes intervenus {nombre(n)} {_pl(n, 'fois', 'fois')} chez vous, hors contrat, "
-                f"la dernière le {date_fr(dernier)}."
+                f"Your {c['formule']} maintenance contract no. {c['contrat_id']} ended on {date_fr(fin)} without being renewed. "
+                f"Since then, we have been out to you {nombre(n)} {_pl(n, 'time', 'times')}, without a contract, "
+                f"most recently on {date_fr(dernier)}."
             ),
             "paragraphe_offre": (
-                f"Nous vous proposons de le reprendre aux mêmes conditions : formule {c['formule']}, {nombre(nb)} {_pl(nb, 'équipement', 'équipements')}, "
-                f"{euros(prix)} HT par an. Elle comprend {regle.DESCRIPTIF_FORMULES[c['formule']]}."
+                f"We propose resuming it on the same terms: {c['formule']} plan, {nombre(nb)} {_pl(nb, 'unit', 'units')}, "
+                f"{euros(prix)} excl. VAT per year. It includes {regle.DESCRIPTIF_FORMULES[c['formule']]}."
             ),
             "paragraphe_chiffres": chiffres,
-            "paragraphe_conclusion": "Une réponse signée suffit : le contrat reprend dès que nous la recevons, et vos visites préventives sont de nouveau planifiées.",
+            "paragraphe_conclusion": "A signed reply is all it takes: the contract resumes as soon as we receive it, and your preventive visits are scheduled again.",
         }
-        preuves = [_preuve_contrat(c, "Le contrat expiré, échu non renouvelé")]
-        preuves += [_preuve_intervention(v, "Intervention réalisée après la fin du contrat") for v in vs[:3]]
+        preuves = [_preuve_contrat(c, "The expired contract, not renewed")]
+        preuves += [_preuve_intervention(v, "Job carried out after the contract ended") for v in vs[:3]]
         preuves.append(_preuve_sans_contrat(client_id))
         actions.append(
             Action(
                 id=f"m5:rec-{c['contrat_id']}",
                 module="m5",
                 type_action="reconquete",
-                titre=f"Reconquérir {nom} : contrat échu le {date_fr(fin)}",
+                titre=f"Win back {nom}: contract expired on {date_fr(fin)}",
                 resume=(
-                    f"Contrat {c['formule']} non renouvelé, et {nombre(n)} {_pl(n, 'intervention', 'interventions')} depuis la fin, "
-                    f"dont {euros(paye)} HT facturés hors contrat. Chance de reprise : {nombre(regle.PROBABILITE_RECONQUETE * 100)} %, "
-                    "une hypothèse de travail, non mesurée."
+                    f"{c['formule']} contract not renewed, and {nombre(n)} {_pl(n, 'job', 'jobs')} since it ended, "
+                    f"including {euros(paye)} excl. VAT invoiced without a contract. Win-back chance: {nombre(regle.PROBABILITE_RECONQUETE * 100)}%, "
+                    "a working assumption, not measured."
                 ),
                 site=c["site"],
                 client_id=client_id,
@@ -273,7 +273,7 @@ def _reconquetes(cur, date_reference: date) -> list[Action]:
                 echeance=None,
                 score=score(prix, regle.PROBABILITE_RECONQUETE, None, date_reference),
                 regle_id="contrats.reconquete",
-                calcul=[LigneCalcul(libelle=f"Ancien contrat {c['formule']}, {nombre(nb)} {_pl(nb, 'équipement', 'équipements')}, un an", montant=prix, source=f"contrat {c['contrat_id']}")],
+                calcul=[LigneCalcul(libelle=f"Former {c['formule']} contract, {nombre(nb)} {_pl(nb, 'unit', 'units')}, one year", montant=prix, source=f"contract {c['contrat_id']}")],
                 preuves=preuves,
                 faits=faits,
             )
@@ -335,35 +335,35 @@ def _abonnements(cur, date_reference: date, deja_traites: set[str]) -> list[Acti
             "montant_couvert_ht": offre.couvert,
             "economie_estimee_ht": offre.economie,
             "taux_abonnement_pct": regle.PROBABILITE_ABONNEMENT * 100,
-            "objet_proposition": f"Proposition de contrat {offre.formule} pour vos équipements",
+            "objet_proposition": f"{offre.formule} contract proposal for your equipment",
             "paragraphe_situation": (
-                f"Au cours des {nombre(regle.FENETRE_MOIS)} derniers mois, nous sommes intervenus {nombre(n)} fois en dépannage chez vous, hors contrat. "
-                "Chaque panne vous coûte un déplacement, de la main-d'œuvre et des pièces, et vous ne savez jamais à l'avance ce que sera la facture."
+                f"Over the last {nombre(regle.FENETRE_MOIS)} months, we came out {nombre(n)} times to repair breakdowns at your site, without a contract. "
+                "Each breakdown costs you a call-out, labour and parts, and you never know in advance what the bill will be."
             ),
             "paragraphe_offre": (
-                f"Nous vous proposons la formule {offre.formule} : {euros(offre.prix_base)} HT d'abonnement, plus {euros(offre.prix_equipement)} HT par équipement, "
-                f"soit {euros(offre.prix_annuel)} HT par an pour {nombre(nb)} {_pl(nb, 'équipement', 'équipements')}. "
-                f"Elle comprend {regle.DESCRIPTIF_FORMULES[offre.formule]}."
+                f"We propose the {offre.formule} plan: a {euros(offre.prix_base)} excl. VAT subscription, plus {euros(offre.prix_equipement)} excl. VAT per unit, "
+                f"i.e. {euros(offre.prix_annuel)} excl. VAT per year for {nombre(nb)} {_pl(nb, 'unit', 'units')}. "
+                f"It includes {regle.DESCRIPTIF_FORMULES[offre.formule]}."
             ),
             "paragraphe_chiffres": (
-                f"Ces dépannages vous ont coûté {euros(paye)} HT : {euros(depl)} de déplacements, {euros(mo)} de main-d'œuvre et {euros(pieces)} de pièces. "
-                f"Avec la formule {offre.formule}, {euros(offre.couvert)} HT de ces frais auraient été pris en charge, "
-                f"soit {euros(offre.economie)} HT d'économie une fois le contrat payé."
+                f"These repairs cost you {euros(paye)} excl. VAT: {euros(depl)} in call-outs, {euros(mo)} in labour and {euros(pieces)} in parts. "
+                f"With the {offre.formule} plan, {euros(offre.couvert)} excl. VAT of these costs would have been covered, "
+                f"i.e. {euros(offre.economie)} excl. VAT saved once the contract is paid."
             ),
-            "paragraphe_conclusion": "Si cette proposition vous convient, retournez-la signée : le contrat démarre à la date de signature et votre première visite préventive est planifiée aussitôt.",
+            "paragraphe_conclusion": "If this proposal suits you, return it signed: the contract starts on the signing date and your first preventive visit is scheduled right away.",
         }
-        preuves = [_preuve_intervention(v, "Dépannage réalisé hors contrat, dans les douze derniers mois") for v in vs[:3]]
+        preuves = [_preuve_intervention(v, "Breakdown repair carried out without a contract, in the last twelve months") for v in vs[:3]]
         preuves.append(_preuve_sans_contrat(client_id))
         actions.append(
             Action(
                 id=f"m5:abo-{client_id}",
                 module="m5",
                 type_action="abonnement",
-                titre=f"Proposer un contrat {offre.formule} à {nom}",
+                titre=f"Offer a {offre.formule} contract to {nom}",
                 resume=(
-                    f"{nombre(n)} dépannages hors contrat en {nombre(regle.FENETRE_MOIS)} mois, {euros(paye)} HT payés : le contrat {offre.formule} "
-                    f"lui aurait fait économiser {euros(offre.economie)} HT. Chance de signature : {nombre(regle.PROBABILITE_ABONNEMENT * 100)} %, "
-                    "une hypothèse de travail, non mesurée."
+                    f"{nombre(n)} breakdown repairs without a contract in {nombre(regle.FENETRE_MOIS)} months, {euros(paye)} excl. VAT paid: the {offre.formule} contract "
+                    f"would have saved them {euros(offre.economie)} excl. VAT. Signing chance: {nombre(regle.PROBABILITE_ABONNEMENT * 100)}%, "
+                    "a working assumption, not measured."
                 ),
                 site=cl["site"],
                 client_id=client_id,
@@ -376,8 +376,8 @@ def _abonnements(cur, date_reference: date, deja_traites: set[str]) -> list[Acti
                 score=score(offre.prix_annuel, regle.PROBABILITE_ABONNEMENT, None, date_reference),
                 regle_id=f"contrats.abonnement.{offre.formule.lower()}",
                 calcul=[
-                    LigneCalcul(libelle=f"Abonnement {offre.formule}", montant=offre.prix_base, source="conditions des contrats 2026"),
-                    LigneCalcul(libelle=f"{nombre(nb)} {_pl(nb, 'équipement', 'équipements')} à {euros(offre.prix_equipement)}", quantite=nb, prix_unitaire=offre.prix_equipement, montant=round(offre.prix_equipement * nb, 2), source="conditions des contrats 2026"),
+                    LigneCalcul(libelle=f"{offre.formule} subscription", montant=offre.prix_base, source="2026 contract terms"),
+                    LigneCalcul(libelle=f"{nombre(nb)} {_pl(nb, 'unit', 'units')} at {euros(offre.prix_equipement)}", quantite=nb, prix_unitaire=offre.prix_equipement, montant=round(offre.prix_equipement * nb, 2), source="2026 contract terms"),
                 ],
                 preuves=preuves,
                 faits=faits,
@@ -413,11 +413,11 @@ def indicateurs(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[In
     n_pannes = sum(1 for _ in _depannages_hors_contrat(cur, date_reference))
     taux, _, _ = taux_renouvellement(cur, date_reference)
     return [
-        Indicateur(cle="expresse_expires_nombre", libelle="Contrats à reconduction expresse expirés sans renouvellement (24 mois)", valeur=n_exp),
-        Indicateur(cle="expresse_expires_eur", libelle="Chiffre annuel perdu sur ces contrats", valeur=round(eur_exp, 2), unite="eur"),
-        Indicateur(cle="expirent_6_mois_nombre", libelle="Contrats qui expirent dans les six mois", valeur=n_proche),
-        Indicateur(cle="expirent_6_mois_eur", libelle="Chiffre annuel de ces contrats", valeur=round(eur_proche, 2), unite="eur"),
-        Indicateur(cle="taux_renouvellement", libelle="Taux de renouvellement mesuré (reconduction expresse)", valeur=round(taux * 100, 1), unite="pourcent"),
-        Indicateur(cle="expires_encore_servis", libelle="Clients au contrat expiré qui appellent encore", valeur=n_servis),
-        Indicateur(cle="hors_contrat_3_pannes", libelle="Clients hors contrat avec trois pannes ou plus en douze mois", valeur=n_pannes),
+        Indicateur(cle="expresse_expires_nombre", libelle="Express-renewal contracts expired without renewal (24 months)", valeur=n_exp),
+        Indicateur(cle="expresse_expires_eur", libelle="Annual revenue lost on these contracts", valeur=round(eur_exp, 2), unite="eur"),
+        Indicateur(cle="expirent_6_mois_nombre", libelle="Contracts expiring within six months", valeur=n_proche),
+        Indicateur(cle="expirent_6_mois_eur", libelle="Annual revenue of these contracts", valeur=round(eur_proche, 2), unite="eur"),
+        Indicateur(cle="taux_renouvellement", libelle="Measured renewal rate (express renewal)", valeur=round(taux * 100, 1), unite="pourcent"),
+        Indicateur(cle="expires_encore_servis", libelle="Customers with an expired contract who still call", valeur=n_servis),
+        Indicateur(cle="hors_contrat_3_pannes", libelle="Customers without a contract with three or more breakdowns in twelve months", valeur=n_pannes),
     ]

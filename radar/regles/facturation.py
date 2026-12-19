@@ -119,7 +119,7 @@ def lignes_pieces(pieces: list[dict] | None) -> list[Ligne]:
         if prix is None:
             continue
         q = float(p.get("quantite") or 1)
-        lib = f"Pièce {p.get('ref_piece')}" + (f" — {p['designation']}" if p.get("designation") else "")
+        lib = f"Part {p.get('ref_piece')}" + (f" — {p['designation']}" if p.get("designation") else "")
         out.append(Ligne("piece", lib, q, float(prix), round(q * float(prix), 2)))
     return out
 
@@ -143,55 +143,55 @@ def facturation_attendue(
     hc = f == "HORS CONTRAT"
     h = heures_facturables(duree_min)
     c = Calcul(heures=h)
-    dep = Ligne("deplacement", "Déplacement (forfait)", 1, g["deplacement"], g["deplacement"])
-    mo = Ligne("main_oeuvre", f"Main-d'œuvre ({h:g} h)", h, g["main_oeuvre_h"], round(h * g["main_oeuvre_h"], 2))
+    dep = Ligne("deplacement", "Travel (flat fee)", 1, g["deplacement"], g["deplacement"])
+    mo = Ligne("main_oeuvre", f"Labour ({h:g} h)", h, g["main_oeuvre_h"], round(h * g["main_oeuvre_h"], 2))
 
     if statut == "annulee":
-        c.regle = "Intervention annulée : rien à facturer."
+        c.regle = "Job cancelled: nothing to invoice."
         return c
     if statut == "client_absent":
         if hc and type_intervention not in ("revisite", "visite_devis"):
             c.lignes = [dep]
-            c.regle = "Client absent hors contrat : déplacement facturé."
+            c.regle = "Customer absent, no contract: travel invoiced."
         else:
-            c.regle = "Client absent : rien à facturer (sous contrat, retour ou visite avant devis)."
+            c.regle = "Customer absent: nothing to invoice (under contract, return visit or pre-quote visit)."
         return c
 
     t = type_intervention
     if t == "depannage":
         if hc:
             c.lignes = [dep, mo, *lignes_pieces(pieces)]
-            c.regle = "Dépannage hors contrat : déplacement + main-d'œuvre + pièces."
+            c.regle = "Breakdown repair, no contract: travel + labour + parts."
         elif f == "Essentiel":
             c.lignes = [mo, *lignes_pieces(pieces)]
-            c.regle = "Dépannage sous contrat Essentiel : main-d'œuvre + pièces."
+            c.regle = "Breakdown repair under Essentiel contract: labour + parts."
         elif f == "Confort":
             c.lignes = lignes_pieces(pieces)
-            c.regle = "Dépannage sous contrat Confort : pièces seules."
+            c.regle = "Breakdown repair under Confort contract: parts only."
         else:
-            c.regle = "Dépannage sous contrat Premium : tout est inclus."
+            c.regle = "Breakdown repair under Premium contract: everything included."
     elif t == "revisite":
         if hc:
             c.lignes = [mo, *lignes_pieces(pieces)]
-            c.regle = "Retour hors contrat : main-d'œuvre + pièces, déplacement jamais refacturé."
+            c.regle = "Return visit, no contract: labour + parts, travel never re-invoiced."
         elif f in ("Essentiel", "Confort"):
             c.lignes = lignes_pieces(pieces)
-            c.regle = f"Retour sous contrat {f} : pièces seules."
+            c.regle = f"Return visit under {f} contract: parts only."
         else:
-            c.regle = "Retour sous contrat Premium : tout est inclus."
+            c.regle = "Return visit under Premium contract: everything included."
     elif t == "controle_etancheite":
         if hc:
             ctl = g["controle_etancheite"]
-            c.lignes = [Ligne("controle_etancheite", "Contrôle d'étanchéité réglementaire (forfait)", 1, ctl, ctl)]
-            c.regle = "Contrôle d'étanchéité hors contrat : forfait."
+            c.lignes = [Ligne("controle_etancheite", "Regulatory leak check (flat fee)", 1, ctl, ctl)]
+            c.regle = "Leak check, no contract: flat fee."
         else:
-            c.regle = "Contrôle d'étanchéité : inclus dans le contrat."
+            c.regle = "Leak check: included in the contract."
     else:
         c.regle = {
-            "preventive": "Visite préventive : couverte par le contrat.",
-            "installation": "Installation : facturée à part (devis).",
-            "visite_devis": "Visite avant devis : offerte.",
-        }.get(t, f"Type {t!r} : pas de règle de facturation à l'intervention.")
+            "preventive": "Preventive visit: covered by the contract.",
+            "installation": "Installation: invoiced separately (quote).",
+            "visite_devis": "Pre-quote visit: free of charge.",
+        }.get(t, f"Type {t!r}: no per-job billing rule.")
     return c
 
 

@@ -29,10 +29,10 @@ VALIDITE_DEVIS_JOURS = 30
 
 # Lignes types d'un devis de matériel ou de travaux (libellés, sans prix : le prix est celui des devis acceptés).
 LIGNES_TYPES = (
-    "Fourniture du matériel",
-    "Pose et raccordement",
-    "Mise en service et essais",
-    "Reprise et évacuation de l'ancien matériel",
+    "Supply of the equipment",
+    "Installation and connection",
+    "Commissioning and testing",
+    "Removal and disposal of the old equipment",
 )
 
 STATUTS_SANS_REPONSE = ("en_attente", "sans_reponse")

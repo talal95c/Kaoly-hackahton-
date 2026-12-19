@@ -7,12 +7,12 @@ from datetime import date
 import duckdb
 
 from radar.contrats import Action, Indicateur, LigneCalcul, Preuve
-from radar.formats import date_fr, euros, nombre
+from radar.formats import date_fr, euros, nombre, objet_en, type_en
 from radar.regles import fluides, marge, r404a
 from radar.regles.score import score
 
-AGENCES = {"paris": "Brévane Froid & Cuisine — agence de Gennevilliers", "lyon": "Brévane Froid & Cuisine — agence de Vénissieux"}
-REFERENCE_REGLEMENT = "règlement (UE) 2024/573 du Parlement européen et du Conseil, article 13"
+AGENCES = {"paris": "Brévane Froid & Cuisine — Gennevilliers branch", "lyon": "Brévane Froid & Cuisine — Vénissieux branch"}
+REFERENCE_REGLEMENT = "Regulation (EU) 2024/573 of the European Parliament and of the Council, Article 13"
 MAX_PREUVES_PANNES = 6
 MAX_PREUVES_FACTURES = 6
 
@@ -128,16 +128,16 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 ligne=m["src_ligne"],
                 table="machines",
                 cle=eq,
-                libelle="La machine : fluide R404A, charge, âge",
+                libelle="The machine: R404A refrigerant, charge, age",
                 extrait={
                     "Machine": eq,
-                    "Type": m["type_equipement"],
-                    "Marque": m["marque"],
-                    "Modèle": m["modele"],
-                    "Fluide": m["fluide"],
+                    "Type": type_en(m["type_equipement"]),
+                    "Brand": m["marque"],
+                    "Model": m["modele"],
+                    "Refrigerant": m["fluide"],
                     "Charge (kg)": m["charge_kg"],
-                    "Mise en service": str(m["date_mise_en_service"]) if m["date_mise_en_service"] else None,
-                    "Dernier contrôle d'étanchéité": str(m["dernier_controle"]) if m["dernier_controle"] else None,
+                    "Commissioned": str(m["date_mise_en_service"]) if m["date_mise_en_service"] else None,
+                    "Last leak check": str(m["dernier_controle"]) if m["dernier_controle"] else None,
                 },
             )
         ]
@@ -148,13 +148,13 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     ligne=p["src_ligne"],
                     table="interventions",
                     cle=p["intervention_id"],
-                    libelle="Un dépannage de la machine, terminé",
+                    libelle="A completed breakdown repair on this machine",
                     extrait={
-                        "Bon": p["intervention_id"],
+                        "Work order": p["intervention_id"],
                         "Date": str(p["date_intervention"]),
                         "Type": p["type"],
-                        "Symptôme": p["symptome"],
-                        "Compte rendu": p["compte_rendu"],
+                        "Symptom": p["symptome"],
+                        "Technician report": p["compte_rendu"],
                     },
                 )
             )
@@ -165,8 +165,8 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     ligne=f["src_ligne"],
                     table="factures",
                     cle=f["facture_id"],
-                    libelle="Une facture de réparation sur cette machine",
-                    extrait={"Facture": f["facture_id"], "Date": str(f["date_facture"]), "Bon": f["intervention_id"], "Montant HT": f["montant_ht"]},
+                    libelle="A repair invoice on this machine",
+                    extrait={"Invoice": f["facture_id"], "Date": str(f["date_facture"]), "Work order": f["intervention_id"], "Amount excl. VAT": f["montant_ht"]},
                 )
             )
         if visite:
@@ -176,33 +176,33 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     ligne=visite["src_ligne"],
                     table="planifiees",
                     cle=visite["planif_id"],
-                    libelle="La visite déjà planifiée sur cette machine",
+                    libelle="The visit already scheduled on this machine",
                     extrait={
-                        "Visite": visite["planif_id"],
+                        "Visit": visite["planif_id"],
                         "Date": str(visite["date_prevue"]),
-                        "Créneau": visite["creneau_prevu"],
-                        "Technicien": visite["technicien_nom"] or visite["technicien"],
+                        "Slot": visite["creneau_prevu"],
+                        "Technician": visite["technicien_nom"] or visite["technicien"],
                         "Type": visite["type"],
                     },
                 )
             )
 
-        phrase_machine = f"{nombre(m['age_ans'], 1)} ans" if m["age_ans"] is not None else "âge inconnu"
+        phrase_machine = f"{nombre(m['age_ans'], 1)} years old" if m["age_ans"] is not None else "age unknown"
         if m["charge_kg"] is not None:
-            phrase_machine += f", {nombre(m['charge_kg'], 1)} kg de fluide"
+            phrase_machine += f", {nombre(m['charge_kg'], 1)} kg of refrigerant"
             if m["teq_co2"] is not None:
-                phrase_machine += f", soit {nombre(m['teq_co2'], 1)} tonnes équivalent CO2"
+                phrase_machine += f", i.e. {nombre(m['teq_co2'], 1)} tonnes of CO2 equivalent"
             if frequence:
-                phrase_machine += f" ; contrôle d'étanchéité tous les {nombre(frequence)} mois"
+                phrase_machine += f"; leak check every {nombre(frequence)} months"
         phrase_machine += "."
         technicien = (visite["technicien_nom"] or visite["technicien"]) if visite else None
         phrase_visite = (
-            f"{technicien} passe chez vous le {date_fr(echeance)} : la pose peut se préparer à cette occasion, sans déplacement supplémentaire."
+            f"{technicien} is visiting you on {date_fr(echeance)}: the installation can be prepared during that visit, with no extra trip."
             if visite
-            else "Dès votre accord, nous fixons la date de pose."
+            else "As soon as you approve, we will set the installation date."
         )
         phrase_controle = (
-            "Le contrôle d'étanchéité de cette machine est en retard : le remplacer règle aussi ce point."
+            "The leak check on this machine is overdue: replacing it also settles that."
             if m["controle_en_retard"]
             else ""
         )
@@ -211,10 +211,10 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 id=f"m2:{eq}",
                 module="m2",
                 type_action="devis_remplacement",
-                titre=f"Proposer le remplacement de {eq} au R404A",
+                titre=f"Propose replacing R404A unit {eq}",
                 resume=(
-                    f"{nom} : {m['type_equipement'].lower()} au R404A, {len(liste)} dépannages en {r404a.FENETRE_PANNES_MOIS} mois "
-                    f"({euros(reparations)} de réparations). Devis de remplacement à {euros(montant)} HT."
+                    f"{nom}: R404A {type_en(m['type_equipement'])}, {len(liste)} breakdowns in {r404a.FENETRE_PANNES_MOIS} months "
+                    f"({euros(reparations)} in repairs). Replacement quote at {euros(montant)} excl. VAT."
                 ),
                 site=site,
                 client_id=m["client_id"],
@@ -227,12 +227,12 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                 contribution_resultat=marge.marge(montant),
                 probabilite=round(probabilite, 4),
                 echeance=echeance,
-                echeance_libelle=f"Un technicien y passe le {date_fr(echeance)}" if echeance else None,
+                echeance_libelle=f"A technician is on site on {date_fr(echeance)}" if echeance else None,
                 score=score_final,
                 regle_id="r404a.remplacement.pannes_repetees",
                 calcul=[
                     LigneCalcul(
-                        libelle=f"Prix médian des devis acceptés « {objet} » ({int(stat['n'])} devis)",
+                        libelle=f"Median price of accepted “{objet_en(objet)}” quotes ({int(stat['n'])} quotes)",
                         quantite=1,
                         prix_unitaire=montant,
                         montant=montant,
@@ -245,7 +245,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     "client_nom": nom,
                     "client_id": m["client_id"],
                     "agence": AGENCES[site],
-                    "type_machine": m["type_equipement"].lower(),
+                    "type_machine": type_en(m["type_equipement"]),
                     "marque": m["marque"],
                     "modele": m["modele"],
                     "emplacement": m["emplacement"],
@@ -269,7 +269,7 @@ def detecter(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[Actio
                     "prix_bas_ht": round(stat["bas"], 2),
                     "prix_haut_ht": round(stat["haut"], 2),
                     "nombre_devis_acceptes": int(stat["n"]),
-                    "objet_devis": objet,
+                    "objet_devis": objet_en(objet),
                     "visite_date": str(echeance) if echeance else "",
                     "visite_technicien": technicien or "",
                     "phrase_visite": phrase_visite,
@@ -296,11 +296,11 @@ def indicateurs(con: duckdb.DuckDBPyConnection, date_reference: date) -> list[In
     ).fetchall()[0]
     rapide, lent = taux_signature(cur)
     return [
-        Indicateur(cle="machines_r404a", libelle="Machines au R404A", valeur=machines),
-        Indicateur(cle="clients_r404a", libelle="Clients concernés", valeur=clients),
-        Indicateur(cle="machines_pannes", libelle=f"Machines à {r404a.SEUIL_PANNES} pannes et plus en {r404a.FENETRE_PANNES_MOIS} mois", valeur=n),
-        Indicateur(cle="clients_pannes", libelle="Clients concernés par ces machines", valeur=c),
-        Indicateur(cle="rdv_semaine_r404a", libelle="Rendez-vous de la semaine sur une machine au R404A", valeur=rdv),
-        Indicateur(cle="signature_rapide", libelle=f"Devis de remplacement signés, envoyés en {r404a.DELAI_RAPIDE_JOURS} jours ou moins", valeur=round(rapide * 100, 1), unite="pourcent"),
-        Indicateur(cle="signature_lente", libelle="Devis de remplacement signés, envoyés plus tard", valeur=round(lent * 100, 1), unite="pourcent"),
+        Indicateur(cle="machines_r404a", libelle="R404A machines", valeur=machines),
+        Indicateur(cle="clients_r404a", libelle="Customers affected", valeur=clients),
+        Indicateur(cle="machines_pannes", libelle=f"Machines with {r404a.SEUIL_PANNES} or more breakdowns in {r404a.FENETRE_PANNES_MOIS} months", valeur=n),
+        Indicateur(cle="clients_pannes", libelle="Customers owning these machines", valeur=c),
+        Indicateur(cle="rdv_semaine_r404a", libelle="This week's appointments on an R404A machine", valeur=rdv),
+        Indicateur(cle="signature_rapide", libelle=f"Replacement quotes signed when sent within {r404a.DELAI_RAPIDE_JOURS} days", valeur=round(rapide * 100, 1), unite="pourcent"),
+        Indicateur(cle="signature_lente", libelle="Replacement quotes signed when sent later", valeur=round(lent * 100, 1), unite="pourcent"),
     ]

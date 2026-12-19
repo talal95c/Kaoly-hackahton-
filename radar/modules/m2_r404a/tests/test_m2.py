@@ -40,7 +40,7 @@ def test_chambre_froide_de_l_hotel_le_opale(con):
     assert round(a["faits"]["tonnes_eq_co2"]) == 73
     assert a["faits"]["age_ans"] == 16.5  # ECART: référence « ≈ 17 ans » ; le socle donne 16,5 ans au 1er décembre 2026
     assert a["echeance"] == "2026-12-03"
-    assert a["echeance_libelle"].startswith("Un technicien y passe le")
+    assert a["echeance_libelle"].startswith("A technician is on site on")
     assert any(p["cle"] == "PLAN-2026-0023" for p in a["preuves"])
     assert a["nature_montant"] == "ponctuel" and a["unite_montant"] == "HT"
     assert round(a["contribution_resultat"], 2) == round(a["montant"] * 0.31, 2)
@@ -68,8 +68,8 @@ def test_gabarit_complet_sur_le_cas_de_demo(con):
     a = _action(con, "m2:EQ-207240")
     texte = remplir(REDACTION.gabarit_corps, a["faits"])
     assert "{{" not in texte
-    assert "Pourquoi maintenant" in texte
-    assert "passe chez vous le" in texte
+    assert "Why now" in texte
+    assert "is visiting you on" in texte
     from radar.contrats import Action
     from radar.redaction import document_gabarit
 

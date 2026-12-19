@@ -2,23 +2,23 @@ from radar.contrats import ConsigneRedaction
 
 REDACTION = ConsigneRedaction(
     type_document="relance",
-    version="m7-v1",
+    version="m7-v2-en",
     destinataire="{{interlocuteur}} — {{client_nom}}",
     consigne=(
-        "Rédige une relance de facture impayée entre professionnels, courte et ferme. Le fait `ton` vaut `chaine` : "
-        "courrier factuel adressé au service comptabilité fournisseurs ; ou `independant` : courrier cordial adressé au gérant. "
-        "Utilise la variable {{salutation}} en ouverture et reprends {{paragraphe_motif}} tel quel (il porte les montants). "
-        "Indique le numéro de facture, sa date, son échéance, le montant restant dû et le retard en jours. "
-        "Pour une relance, reprends {{bloc_mentions_legales}} (pénalités de retard et indemnité forfaitaire de recouvrement). "
-        "Si le fait `type_cas` vaut `avoir`, annonce l'avoir, ne parle ni de retard, ni de pénalités, ni d'indemnité ; ne réclame que le solde éventuel. Reprends {{bloc_retard}} et {{bloc_mentions_legales}} tels quels (vides pour un avoir). Aucune menace, aucun délai inventé."
+        "Write in English a short, firm business-to-business reminder for an unpaid invoice. The fact `ton` is `chaine`: "
+        "a factual letter to the accounts payable department; or `independant`: a friendly letter to the manager. "
+        "Open with the {{salutation}} variable and reuse {{paragraphe_motif}} as is (it carries the amounts). "
+        "State the invoice number, its date, its due date, the amount still owed and the delay in days. "
+        "For a reminder, reuse {{bloc_mentions_legales}} (late-payment penalties and fixed recovery fee). "
+        "If the fact `type_cas` is `avoir`, announce the credit note and do not mention delay, penalties or fees; only claim any remaining balance. Reuse {{bloc_retard}} and {{bloc_mentions_legales}} as is (empty for a credit note). No threats, no invented deadlines."
     ),
-    gabarit_objet="Facture {{numero_facture}} — {{objet_courrier}}",
+    gabarit_objet="Invoice {{numero_facture}} — {{objet_courrier}}",
     gabarit_corps=(
         "{{salutation}}\n\n"
         "{{paragraphe_motif}}\n\n"
         "{{bloc_retard}}"
         "{{phrase_cloture}}\n\n"
         "{{bloc_mentions_legales}}"
-        "Cordialement,\n{{agence}}"
+        "Kind regards,\n{{agence}}"
     ),
 )

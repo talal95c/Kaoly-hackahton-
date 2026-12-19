@@ -14,19 +14,23 @@ from datetime import date, datetime
 from radar import config
 from radar.api import schemas as s
 from radar.contrats import Action
+from radar.formats import date_fr as _date_en
 from radar.formats import euros
 from radar.journal import Journal
 from radar.regles import fluides
 from radar.terrain import regles
 
 LIBELLES_GESTES = {
-    "compte_rendu": "Compte rendu dicté",
-    "piece_posee": "Pièces posées déclarées",
-    "devis_demande": "Devis de remplacement demandé",
-    "controle_fait": "Contrôle d'étanchéité fait",
-    "photo_plaque": "Plaque photographiée",
-    "plaque_confirmee": "Plaque confirmée, fiche machine complétée",
+    "compte_rendu": "Report sent",
+    "piece_posee": "Parts fitted",
+    "devis_demande": "Replacement quote requested",
+    "controle_fait": "Leak check done",
+    "photo_plaque": "Nameplate photographed",
+    "plaque_confirmee": "Nameplate confirmed, machine record updated",
 }
+
+
+_STATUTS_CONTRAT = {"actif": "active", "expire": "expired", "echu": "expired", "resilie": "cancelled", "suspendu": "suspended", "termine": "ended", "en_attente": "pending"}
 
 
 def lignes(cur, sql: str, params: list | None = None) -> list[dict]:
@@ -42,7 +46,7 @@ def ajouter_mois(d: date, mois: int) -> date:
 
 
 def date_fr(d: date) -> str:
-    return d.strftime("%d/%m/%Y")
+    return _date_en(d)
 
 
 def _norm_simple(texte: str) -> str:
@@ -269,13 +273,13 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
     # Machine au R404A : proposer le remplacement.
     if m.get("fluide") == regles.FLUIDE_A_REMPLACER:
         age = age_ans(m, jour)
-        morceaux = [f"Machine de {age} ans" if age is not None else "Âge inconnu", f"{len(pannes)} pannes en {regles.FENETRE_PANNES_MOIS} mois"]
+        morceaux = [f"{age}-year-old machine" if age is not None else "Age unknown", f"{len(pannes)} breakdown{'s' if len(pannes) != 1 else ''} in {regles.FENETRE_PANNES_MOIS} months"]
         res.append(
             s.Signal(
                 type="r404a",
                 ton="opportunite",
-                titre="Fluide R404A : proposer le remplacement",
-                detail=", ".join(morceaux) + f". Entretien interdit après le {date_fr(regles.FIN_ENTRETIEN_R404A)}.",
+                titre="R404A refrigerant: offer a replacement",
+                detail=", ".join(morceaux) + f". Servicing banned after {date_fr(regles.FIN_ENTRETIEN_R404A)}.",
                 action_id=_action_existante(ctx, f"m2:terrain:{v['planif_id']}", f"m2:{eq}"),
             )
         )
@@ -288,8 +292,8 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
             s.Signal(
                 type="garantie",
                 ton="alerte",
-                titre=f"Sous garantie jusqu'au {date_fr(fin)} : garder la pièce remplacée",
-                detail=f"Garantie {m['marque']} de {mois} mois depuis la mise en service. Demande au fabricant sous {regles.DELAI_DEMANDE_GARANTIE_JOURS} jours.",
+                titre=f"Under warranty until {date_fr(fin)}: keep the replaced part",
+                detail=f"{m['marque']} {mois}-month warranty from commissioning. Claim with the manufacturer within {regles.DELAI_DEMANDE_GARANTIE_JOURS} days.",
                 action_id=_action_existante(ctx, f"m5:{eq}"),
             )
         )
@@ -300,16 +304,16 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
         ici = next((r for r in dus if r["equipement_id"] == eq), None)
         freq = m.get("frequence_controle_mois")
         if ici:
-            titre = "Contrôle d'étanchéité en retard sur cette machine"
-            detail = (f"Obligatoire tous les {freq} mois. " if freq else "") + (
-                f"Prévu le {date_fr(_jour(ici['prochain_controle']))}." if ici["prochain_controle"] else "Aucun contrôle enregistré."
+            titre = "Leak check overdue on this machine"
+            detail = (f"Required every {freq} months. " if freq else "") + (
+                f"Due on {date_fr(_jour(ici['prochain_controle']))}." if ici["prochain_controle"] else "No check on record."
             )
         else:
-            titre = "Contrôle d'étanchéité dû chez ce client"
+            titre = "Leak check due at this customer"
             detail = ""
         autres = [r for r in dus if r["equipement_id"] != eq]
         if autres:
-            detail += (" " if detail else "") + f"{len(autres)} autre{'s' if len(autres) > 1 else ''} machine{'s' if len(autres) > 1 else ''} à contrôler sur place."
+            detail += (" " if detail else "") + f"{len(autres)} other machine{'s' if len(autres) > 1 else ''} to check on site."
         res.append(s.Signal(type="etancheite", ton="alerte", titre=titre, detail=detail.strip(), action_id=_action_existante(ctx, f"m6:{eq}")))
 
     # Contrat expiré ou absent.
@@ -323,8 +327,8 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
                 s.Signal(
                     type="contrat",
                     ton="opportunite",
-                    titre=f"Contrat {dernier['formule']} {dernier['statut']}" + (f" le {date_fr(fin_c)}" if fin_c else ""),
-                    detail=f"Le client appelle encore : {len(pannes)} interventions en {regles.FENETRE_PANNES_MOIS} mois sur cette machine. Proposer un contrat.",
+                    titre=f"{dernier['formule']} contract {_STATUTS_CONTRAT.get(_norm_simple(dernier['statut']), dernier['statut'])}" + (f" on {date_fr(fin_c)}" if fin_c else ""),
+                    detail=f"The customer still calls us: {len(pannes)} jobs in {regles.FENETRE_PANNES_MOIS} months on this machine. Offer a contract.",
                     action_id=_action_existante(ctx, f"m1:{v['client_ref']}", f"m4:{v['client_ref']}"),
                 )
             )
@@ -333,8 +337,8 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
                 s.Signal(
                     type="contrat",
                     ton="info",
-                    titre="Pas de contrat de maintenance",
-                    detail="Intervention facturée hors contrat" + (f" ; {len(pannes)} interventions en {regles.FENETRE_PANNES_MOIS} mois sur cette machine." if pannes else "."),
+                    titre="No maintenance contract",
+                    detail="Job billed outside a contract" + (f"; {len(pannes)} jobs in {regles.FENETRE_PANNES_MOIS} months on this machine." if pannes else "."),
                     action_id=_action_existante(ctx, f"m1:{v['client_ref']}", f"m4:{v['client_ref']}"),
                 )
             )
@@ -346,8 +350,8 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
             s.Signal(
                 type="impaye",
                 ton="alerte",
-                titre=f"Impayé : {euros(total)} TTC en retard",
-                detail=f"{n} facture{'s' if n > 1 else ''} échue{'s' if n > 1 else ''}. Ne pas promettre de geste commercial.",
+                titre=f"Unpaid: {euros(total)} incl. VAT overdue",
+                detail=f"{n} overdue invoice{'s' if n > 1 else ''}. Don't promise any discount.",
                 action_id=_action_existante(ctx, f"m7:{v['client_ref']}"),
             )
         )
@@ -360,15 +364,15 @@ def signaux(v: dict, ctx: Contexte) -> list[s.Signal]:
             s.Signal(
                 type="piece",
                 ton="info" if recue else "alerte",
-                titre=f"Pièce attendue : {v['piece_attendue']}",
-                detail=(lib + ". " if lib else "") + ("Reçue, à prendre au magasin." if recue else "Pas encore reçue."),
+                titre=f"Expected part: {v['piece_attendue']}",
+                detail=(lib + ". " if lib else "") + ("Received, pick it up at the stores." if recue else "Not received yet."),
             )
         )
 
     # Historique : dernières pannes sur cette machine.
     if pannes:
-        derniers = "; ".join(f"{date_fr(_jour(p['date_intervention']))} : {(p['symptome'] or p['code_panne'] or 'panne').strip()[:60]}" for p in pannes[:3])
-        res.append(s.Signal(type="historique", ton="info", titre=f"{len(pannes)} interventions en {regles.FENETRE_PANNES_MOIS} mois", detail=derniers))
+        derniers = "; ".join(f"{date_fr(_jour(p['date_intervention']))}: {(p['symptome'] or p['code_panne'] or 'breakdown').strip()[:60]}" for p in pannes[:3])
+        res.append(s.Signal(type="historique", ton="info", titre=f"{len(pannes)} job{'s' if len(pannes) != 1 else ''} in {regles.FENETRE_PANNES_MOIS} months", detail=derniers))
     return res
 
 

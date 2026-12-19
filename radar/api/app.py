@@ -33,13 +33,13 @@ async def _vie(app: FastAPI):
 from fastapi.exceptions import RequestValidationError  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-app = FastAPI(title="Dara", version="1.0", description="Chaque euro que Brévane a gagné sans l'encaisser.", lifespan=_vie)
+app = FastAPI(title="Dara", version="1.0", description="Every euro Brévane earned but never collected.", lifespan=_vie)
 
 
 @app.exception_handler(RequestValidationError)
 async def _validation(requete: Request, exc: RequestValidationError) -> JSONResponse:
     champs = ", ".join(str(e["loc"][-1]) for e in exc.errors()[:5])
-    return JSONResponse(status_code=422, content={"detail": f"Requête incomplète ou invalide (champs : {champs})."})
+    return JSONResponse(status_code=422, content={"detail": f"Incomplete or invalid request (fields: {champs})."})
 
 
 def etat(requete: Request) -> Etat:
@@ -60,7 +60,7 @@ def _resume(a: Action, statuts: dict, origines: dict, terrain: bool = False) -> 
 def _detail(e: Etat, action_id: str) -> s.ActionDetail:
     a = e.action(action_id)
     if a is None or a.module not in modules():
-        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+        raise HTTPException(404, "This action does not exist or no longer exists.")
     mod = modules()[a.module]
     # Sans document au journal : le gabarit du module, rempli à l'instant par le code (et affiché comme gabarit).
     doc = e.journal.document(action_id) or document_gabarit(a, mod.redaction)
@@ -72,7 +72,7 @@ def _detail(e: Etat, action_id: str) -> s.ActionDetail:
         if p.negative and p.requete:
             # Preuve d'absence : la requête est rejouée en direct ; elle doit compter 0 ligne.
             (n,) = cur.execute(p.requete).fetchall()[0]
-            preuves.append(s.PreuveRelue(**p.model_dump(), trouvee=n == 0, ligne_socle={"lignes trouvées": n}))
+            preuves.append(s.PreuveRelue(**p.model_dump(), trouvee=n == 0, ligne_socle={"rows found": n}))
             continue
         if p.table in tables and p.ligne is not None:
             # La preuve est relue en direct dans le socle, par fichier et numéro de ligne.
@@ -144,16 +144,16 @@ def _montants_par_statut(e: Etat) -> dict[str, dict[str, float]]:
 
 
 LIBELLES_STATUT = {
-    "a_valider": "À valider",
-    "validee": "Validées",
-    "deposee": "Validées, dans la boîte d'envoi",
-    "encaissee": "Encaissées ou signées",
-    "ignoree": "Ignorées",
+    "a_valider": "To review",
+    "validee": "Approved",
+    "deposee": "Approved, in the outbox",
+    "encaissee": "Collected or signed",
+    "ignoree": "Dismissed",
 }
 LIBELLES_NATURE = {
-    "ponctuel": "Gagné une fois",
-    "recurrent_annuel": "Récurrent, par an",
-    "tresorerie": "Trésorerie à encaisser",
+    "ponctuel": "One-off",
+    "recurrent_annuel": "Recurring, per year",
+    "tresorerie": "Cash to collect",
 }
 
 
@@ -309,9 +309,9 @@ def valider(requete: Request, action_id: str) -> s.ActionDetail:
     e = etat(requete)
     a = e.action(action_id)
     if a is None:
-        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+        raise HTTPException(404, "This action does not exist or no longer exists.")
     if e.journal.statut(action_id) in ("deposee", "encaissee"):
-        raise HTTPException(409, "Cette action est déjà validée.")
+        raise HTTPException(409, "This action is already approved.")
     doc = _document_courant(e, a)
     e.journal.ajouter("validee", action_id, "bureau", {"montant": a.montant})
     # Dara n'envoie rien à personne : le document validé est déposé dans la boîte d'envoi de démonstration.
@@ -324,7 +324,7 @@ def _transition(type_evenement: str, interdits: tuple[str, ...], message: str):
         e = etat(requete)
         a = e.action(action_id)
         if a is None:
-            raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+            raise HTTPException(404, "This action does not exist or no longer exists.")
         if e.journal.statut(action_id) in interdits:
             raise HTTPException(409, message)
         e.journal.ajouter(type_evenement, action_id, "bureau", {"montant": a.montant})
@@ -334,13 +334,13 @@ def _transition(type_evenement: str, interdits: tuple[str, ...], message: str):
 
 
 app.post("/api/actions/{action_id}/ignorer", response_model=s.ActionDetail)(
-    _transition("ignoree", ("ignoree", "encaissee"), "Cette action ne peut plus être ignorée.")
+    _transition("ignoree", ("ignoree", "encaissee"), "This action can no longer be dismissed.")
 )
 app.post("/api/actions/{action_id}/encaisser", response_model=s.ActionDetail)(
-    _transition("encaissee", ("a_valider", "ignoree", "encaissee"), "Seule une action validée peut être marquée encaissée ou signée.")
+    _transition("encaissee", ("a_valider", "ignoree", "encaissee"), "Only an approved action can be marked as collected or signed.")
 )
 app.post("/api/actions/{action_id}/retablir", response_model=s.ActionDetail)(
-    _transition("retablie", ("a_valider",), "Cette action est déjà à valider.")
+    _transition("retablie", ("a_valider",), "This action is already awaiting review.")
 )
 
 
@@ -350,7 +350,7 @@ def regenerer(requete: Request, action_id: str) -> s.ActionDetail:
     e = etat(requete)
     a = e.action(action_id)
     if a is None:
-        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+        raise HTTPException(404, "This action does not exist or no longer exists.")
     mod = modules()[a.module]
     manifeste, consigne = mod.manifeste, mod.redaction
     if ":terrain:" in a.id and a.type_action == "devis_remplacement":
@@ -361,7 +361,7 @@ def regenerer(requete: Request, action_id: str) -> s.ActionDetail:
     try:
         rediger(a, manifeste, consigne, e.journal, forcer=True)
     except routeur.QuotaAtteint as err:
-        raise HTTPException(429, f"Le modèle n'est pas disponible pour l'instant ({err}). Le document actuel reste utilisable.") from err
+        raise HTTPException(429, f"The model is not available right now ({err}). The current document is still usable.") from err
     except RedactionEchouee as err:
         raise HTTPException(502, str(err)) from err
     return _detail(e, action_id)
@@ -372,7 +372,7 @@ def modifier_document(requete: Request, action_id: str, corps: s.DocumentModifie
     e = etat(requete)
     a = e.action(action_id)
     if a is None:
-        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+        raise HTTPException(404, "This action does not exist or no longer exists.")
     from radar.controle import controler
 
     base = _document_courant(e, a)
@@ -497,7 +497,7 @@ def relancer(requete: Request) -> s.ReponseRelance:
 async def flux_execution(requete: Request, execution_id: str) -> StreamingResponse:
     e = etat(requete)
     if execution_id not in e.flux:
-        raise HTTPException(404, "Exécution inconnue.")
+        raise HTTPException(404, "Unknown run.")
     flux = e.flux[execution_id]
 
     async def emettre():
@@ -542,7 +542,7 @@ if config.DOSSIER_WEB.exists():
     @app.get("/{chemin:path}", include_in_schema=False)
     def front(chemin: str):
         if chemin.startswith("api/"):
-            raise HTTPException(404, "Route inconnue.")
+            raise HTTPException(404, "Unknown route.")
         # Chapitre 1 de la démo : la landing est la porte d'entrée du site.
         if chemin == "" and (config.DOSSIER_WEB / "landing.html").is_file():
             return FileResponse(config.DOSSIER_WEB / "landing.html")

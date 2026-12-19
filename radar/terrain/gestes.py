@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from radar.api import schemas as s
 from radar.contrats import Action, ConsigneRedaction, LigneCalcul, Preuve
-from radar.formats import euros, nombre, remplir
+from radar.formats import date_fr, euros, nombre, remplir
 from radar.journal import Journal
 from radar.modules.m3_facturation import REDACTION as REDACTION_M3
 from radar.modules.m3_facturation.detecteur import AGENCES, SOURCES, TYPES
@@ -28,19 +28,19 @@ REDACTION_DEVIS = ConsigneRedaction(
     version="terrain-devis-v1",
     destinataire="{{client_nom}}",
     consigne=(
-        "Rédige le courrier qui accompagne un devis de remplacement demandé par le technicien le jour de sa visite. "
-        "Rappelle la machine, son âge, ses pannes récentes et, si le fluide est le R404A, l'échéance d'entretien. "
-        "Annonce le montant estimé hors taxes, à confirmer par le devis détaillé. Six à dix lignes."
+        "Write, in English, the cover letter for a replacement quote requested by the technician on the day of the visit. "
+        "Recall the machine, its age, its recent breakdowns and, if the refrigerant is R404A, the servicing deadline. "
+        "State the estimated amount excluding VAT, to be confirmed by the detailed quote. Six to ten lines."
     ),
-    gabarit_objet="Remplacement de votre {{materiel}} — proposition",
+    gabarit_objet="Replacement of your {{materiel}} — proposal",
     gabarit_corps=(
-        "Madame, Monsieur,\n\n"
-        "Lors de sa visite du {{date_visite}}, notre technicien {{technicien}} a examiné votre {{materiel}}"
-        "{{phrase_machine}}, qui a connu {{pannes_24_mois}} interventions en deux ans.\n"
+        "Dear Sir or Madam,\n\n"
+        "During the visit on {{date_visite}}, our technician {{technicien}} inspected your {{materiel}}"
+        "{{phrase_machine}}, which has needed {{pannes_24_mois}} call-outs in two years.\n"
         "{{phrase_fluide}}\n\n"
-        "Nous vous proposons son remplacement, pour un montant estimé à {{montant_ht}} hors taxes, "
-        "à confirmer par le devis détaillé.\n\n"
-        "Cordialement,\n{{agence}}"
+        "We recommend replacing it, for an estimated {{montant_ht}} excl. VAT, "
+        "to be confirmed by the detailed quote.\n\n"
+        "Kind regards,\n{{agence}}"
     ),
 )
 
@@ -74,8 +74,8 @@ def _preuve_planif(v: dict) -> Preuve:
         ligne=v["src_ligne"],
         table="planifiees",
         cle=v["planif_id"],
-        libelle="La visite planifiée",
-        extrait={"Visite": v["planif_id"], "Date": str(fil._jour(v["date_prevue"])), "Créneau": v["creneau_prevu"], "Type": v["type"], "Technicien": v["technicien"]},
+        libelle="Scheduled visit",
+        extrait={"Visit": v["planif_id"], "Date": str(fil._jour(v["date_prevue"])), "Slot": v["creneau_prevu"], "Type": v["type"], "Technician": v["technicien"]},
     )
 
 
@@ -85,8 +85,8 @@ def _preuve_journal(ev_id: int | None, technicien: str, quoi: str) -> Preuve:
         ligne=ev_id,
         table="journal",
         cle=f"evenement {ev_id}",
-        libelle=f"Déclaré par {technicien} depuis son téléphone",
-        extrait={"Déclaration": quoi},
+        libelle=f"Reported by {technicien} from the phone",
+        extrait={"Report": quoi},
     )
 
 
@@ -97,7 +97,7 @@ def _pieces_catalogue(cur, pieces) -> list[dict]:
     cat = {r["ref"]: r for r in fil.lignes(cur, "SELECT * FROM catalogue WHERE ref IN (SELECT unnest(?::VARCHAR[]))", [refs])}
     inconnues = [r for r in refs if r not in cat]
     if inconnues:
-        raise GesteInvalide(f"Pièce absente du catalogue : {', '.join(inconnues)}.")
+        raise GesteInvalide(f"Part not in the catalogue: {', '.join(inconnues)}.")
     return [
         {"ref_piece": p.ref_piece, "designation": cat[p.ref_piece]["libelle"], "quantite": p.quantite, "prix_vente_ht": cat[p.ref_piece]["prix_vente_ht"], "_ligne": cat[p.ref_piece]}
         for p in pieces
@@ -115,7 +115,7 @@ def _action_facture(cur, v: dict, ident: str, type_facture: str, formule: str, p
     for li in calcul.lignes:
         libelle = li.libelle
         if li.code == "main_oeuvre":
-            libelle += f" — durée non saisie : {regles.DUREE_PAR_DEFAUT_MIN} min par défaut"
+            libelle += f" — duration not entered: {regles.DUREE_PAR_DEFAUT_MIN} min by default"
         lignes_calcul.append(
             LigneCalcul(libelle=libelle, quantite=li.quantite, unite="h" if li.code == "main_oeuvre" else None, prix_unitaire=li.prix_unitaire, montant=li.montant, source=SOURCES.get(li.code))
         )
@@ -123,10 +123,10 @@ def _action_facture(cur, v: dict, ident: str, type_facture: str, formule: str, p
     for p in pieces:
         c = p["_ligne"]
         preuves.append(
-            Preuve(fichier=c["src_fichier"], ligne=c["src_ligne"], table="catalogue", cle=c["ref"], libelle="Prix de vente au catalogue", extrait={"Référence": c["ref"], "Désignation": c["libelle"], "Prix de vente HT": c["prix_vente_ht"]})
+            Preuve(fichier=c["src_fichier"], ligne=c["src_ligne"], table="catalogue", cle=c["ref"], libelle="Catalogue selling price", extrait={"Reference": c["ref"], "Description": c["libelle"], "Selling price excl. VAT": c["prix_vente_ht"]})
         )
     preuves.append(_preuve_journal(ev_id, tech, quoi))
-    detail = "\n".join(f"- {li.libelle} : {nombre(li.quantite, 1 if li.quantite % 1 else 0)} × {euros(li.prix_unitaire)} = {euros(li.montant)}" for li in calcul.lignes)
+    detail = "\n".join(f"- {li.libelle}: {nombre(li.quantite, 1 if li.quantite % 1 else 0)} × {euros(li.prix_unitaire)} = {euros(li.montant)}" for li in calcul.lignes)
     montant = calcul.total
     nom = v["client_nom"] or v["p_client_nom"] or v["client_ref"]
     libelle_type = TYPES.get(type_facture, type_facture)
@@ -134,8 +134,8 @@ def _action_facture(cur, v: dict, ident: str, type_facture: str, formule: str, p
         id=ident,
         module="m3",
         type_action="facture_a_emettre",
-        titre=f"Facturer le {libelle_type} {v['planif_id']} (terrain)",
-        resume=f"Déclaré depuis le téléphone par {tech} le {jour.strftime('%d/%m/%Y')} chez {nom}. {calcul.regle}",
+        titre=f"Invoice {libelle_type} {v['planif_id']} (field)",
+        resume=f"Reported from the phone by {tech} on {date_fr(jour)} at {nom}. {calcul.regle}",
         site=site,
         client_id=v["client_ref"],
         client_nom=nom,
@@ -146,7 +146,7 @@ def _action_facture(cur, v: dict, ident: str, type_facture: str, formule: str, p
         nature_montant="ponctuel",
         probabilite=1.0,
         echeance=echeance,
-        echeance_libelle="Règle des six semaines : après cette date, l'intervention n'est plus facturée",
+        echeance_libelle="Six-week rule: after this date, the job can no longer be invoiced",
         score=score(montant, 1.0, echeance, jour, DELAI_FACTURATION_JOURS),
         regle_id=f"facturation.{'hors_contrat' if formule == 'HORS CONTRAT' else formule.lower()}.{type_facture}",
         calcul=lignes_calcul,
@@ -158,7 +158,7 @@ def _action_facture(cur, v: dict, ident: str, type_facture: str, formule: str, p
             "client_id": v["client_ref"],
             "agence": AGENCES[site],
             "type_intervention": libelle_type,
-            "materiel": " ".join(x for x in (v["type_equipement"], v["marque"]) if x) or (v["equipement_id"] or "le matériel"),
+            "materiel": " ".join(x for x in (v["type_equipement"], v["marque"]) if x) or (v["equipement_id"] or "the equipment"),
             "technicien": tech,
             "compte_rendu_technicien": note,
             "heures_main_oeuvre": calcul.main_oeuvre_h or None,
@@ -214,23 +214,23 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
     if v.get("m_fichier"):
         preuves.append(
             Preuve(
-                fichier=v["m_fichier"], ligne=v["m_ligne"], table="machines", cle=v["equipement_id"], libelle="La machine",
-                extrait={"Machine": v["equipement_id"], "Type": v["type_equipement"], "Marque": m.get("marque"), "Fluide": m.get("fluide"), "Mise en service": str(fil._jour(m.get("date_mise_en_service")) or "")},
+                fichier=v["m_fichier"], ligne=v["m_ligne"], table="machines", cle=v["equipement_id"], libelle="The machine",
+                extrait={"Machine": v["equipement_id"], "Type": v["type_equipement"], "Brand": m.get("marque"), "Refrigerant": m.get("fluide"), "Commissioned": str(fil._jour(m.get("date_mise_en_service")) or "")},
             )
         )
     for p in pannes[:6]:
         preuves.append(
-            Preuve(fichier=p["src_fichier"], ligne=p["src_ligne"], table="interventions", cle=p["intervention_id"], libelle="Une panne récente sur cette machine",
-                   extrait={"Bon": p["intervention_id"], "Date": str(fil._jour(p["date_intervention"])), "Symptôme": p["symptome"], "Code panne": p["code_panne"]})
+            Preuve(fichier=p["src_fichier"], ligne=p["src_ligne"], table="interventions", cle=p["intervention_id"], libelle="A recent breakdown on this machine",
+                   extrait={"Job": p["intervention_id"], "Date": str(fil._jour(p["date_intervention"])), "Symptom": p["symptome"], "Fault code": p["code_panne"]})
         )
     for d in acceptes[:5]:
         preuves.append(
-            Preuve(fichier=d["src_fichier"], ligne=d["src_ligne"], table="devis", cle=d["devis_id"], libelle="Un devis comparable accepté",
-                   extrait={"Devis": d["devis_id"], "Objet": d["objet"], "Montant HT": d["montant_ht"], "Réponse": str(d["date_reponse"] or "")})
+            Preuve(fichier=d["src_fichier"], ligne=d["src_ligne"], table="devis", cle=d["devis_id"], libelle="A comparable accepted quote",
+                   extrait={"Quote": d["devis_id"], "Subject": d["objet"], "Amount excl. VAT": d["montant_ht"], "Answered": str(d["date_reponse"] or "")})
         )
-    preuves.append(_preuve_journal(ev_id, tech, "« C'est fait, lance le devis »"))
+    preuves.append(_preuve_journal(ev_id, tech, "“Done, send the quote”"))
     phrase_fluide = (
-        "Elle fonctionne au R404A, dont l'entretien ne sera plus possible après le {{fin_entretien_r404a}}." if r404a else ""
+        "It runs on R404A, which can no longer be serviced after {{fin_entretien_r404a}}." if r404a else ""
     )
     faits = {
         "client_nom": nom,
@@ -249,14 +249,14 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
         "taux_signature_pct": round(proba * 100, 1),
     }
     faits["phrase_fluide"] = remplir(phrase_fluide, faits) if r404a else ""
-    morceaux = [x for x in (m.get("marque"), f"mise en service il y a {age} ans" if age is not None else None) if x]
+    morceaux = [x for x in (m.get("marque"), f"commissioned {age} years ago" if age is not None else None) if x]
     faits["phrase_machine"] = f" ({', '.join(morceaux)})" if morceaux else ""
     return Action(
         id=f"{module}:terrain:{v['planif_id']}",
         module=module,
         type_action="devis_remplacement",
-        titre=f"Devis de remplacement : {materiel} {m.get('marque') or ''}".strip() + (" au R404A" if r404a else ""),
-        resume=f"Demandé par {tech} sur place le {jour.strftime('%d/%m/%Y')} chez {nom} : le devis part le jour même.",
+        titre=f"Replacement quote: {materiel} {m.get('marque') or ''}".strip() + (" (R404A)" if r404a else ""),
+        resume=f"Requested on site by {tech} on {date_fr(jour)} at {nom}: the quote goes out the same day.",
         site=site,
         client_id=v["client_ref"],
         client_nom=nom,
@@ -268,11 +268,11 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
         contribution_resultat=contribution,
         probabilite=proba,
         echeance=jour,
-        echeance_libelle="Le devis part le jour de la visite",
+        echeance_libelle="The quote goes out on the day of the visit",
         score=score(contribution, proba, jour, jour),
         regle_id=f"terrain.devis_remplacement.{'r404a' if r404a else 'machine'}",
         calcul=[
-            LigneCalcul(libelle=f"Prix médian de {len(acceptes)} devis acceptés « {objet} »", montant=montant, source="table devis"),
+            LigneCalcul(libelle=f"Median price of {len(acceptes)} accepted “{objet}” quotes", montant=montant, source="table devis"),
         ],
         preuves=preuves,
         faits=faits,
@@ -282,20 +282,20 @@ def _action_devis(cur, v: dict, journal: Journal, tech: str, ev_id: int | None) 
 def appliquer(cur, journal: Journal, g: GesteTerrain) -> s.ReponseGeste:
     v = fil.planifiee(cur, g.planif_id)
     if v is None:
-        raise GesteInvalide("Cette intervention n'existe pas.")
+        raise GesteInvalide("This job does not exist.")
     tech = nom_technicien(cur, g.technicien_id)
     acteur = f"technicien:{g.technicien_id}"
     jour = fil._jour(v["date_prevue"])
     pieces = _pieces_catalogue(cur, g.pieces)
     if g.type in ("compte_rendu", "piece_posee") and not pieces and not (g.note or "").strip():
-        raise GesteInvalide("Rien à enregistrer : ajouter au moins une pièce ou un compte rendu.")
+        raise GesteInvalide("Nothing to save: add at least one part or a report.")
 
     ident: str | None = None
     if g.type in ("compte_rendu", "piece_posee") and pieces:
         ident = f"m3:terrain:{g.planif_id}"
     elif g.type == "devis_demande":
         if not v["equipement_id"]:
-            raise GesteInvalide("Aucune machine sur cette intervention : pas de devis de remplacement possible.")
+            raise GesteInvalide("No machine on this job, so no replacement quote is possible.")
         m = fil.valeurs_machine(v, fil.fiches_completees(journal))
         ident = f"{'m2' if m.get('fluide') == regles.FLUIDE_A_REMPLACER else 'm1'}:terrain:{g.planif_id}"
     contrat = fil.contrat_actif(cur, v["client_ref"], jour)
@@ -325,7 +325,7 @@ def appliquer(cur, journal: Journal, g: GesteTerrain) -> s.ReponseGeste:
     consigne = REDACTION_M3
     if g.type in ("compte_rendu", "piece_posee") and pieces:
         type_facture = v["type"] if v["type"] in ("depannage", "revisite") else "depannage"
-        quoi = "Pièces posées : " + ", ".join(f"{p['quantite']} × {p['ref_piece']}" for p in pieces) + (f". Compte rendu : {g.note}" if g.note else "")
+        quoi = "Parts fitted: " + ", ".join(f"{p['quantite']} × {p['ref_piece']}" for p in pieces) + (f". Report: {g.note}" if g.note else "")
         action = _action_facture(cur, v, ident, type_facture, formule, pieces, tech, g.note, ev.id, quoi)
     elif g.type == "devis_demande":
         action = _action_devis(cur, v, journal, tech, ev.id)
@@ -335,10 +335,10 @@ def appliquer(cur, journal: Journal, g: GesteTerrain) -> s.ReponseGeste:
             "machine_completee",
             None,
             acteur,
-            {"equipement_id": v["equipement_id"], "planif_id": g.planif_id, "valeurs": {"dernier_controle": str(jour)}, "source": f"contrôle d'étanchéité fait par {tech}"},
+            {"equipement_id": v["equipement_id"], "planif_id": g.planif_id, "valeurs": {"dernier_controle": str(jour)}, "source": f"leak check done by {tech}"},
         )
         if ident:
-            action = _action_facture(cur, v, ident, "controle_etancheite", "HORS CONTRAT", [], tech, g.note, ev.id, "Contrôle d'étanchéité fait")
+            action = _action_facture(cur, v, ident, "controle_etancheite", "HORS CONTRAT", [], tech, g.note, ev.id, "Leak check done")
 
     if action is not None:
         journal.ajouter("creee", action.id, acteur, {"action": action.model_dump(mode="json"), "planif_id": g.planif_id})

@@ -7,18 +7,18 @@ FAITS = {"montant_ht": 1105.0, "numero_bon": "LY26-5799", "date_intervention": "
 
 
 def test_document_a_variables_conforme():
-    corps = remplir("Facture du bon {{numero_bon}} du {{date_intervention}} : {{montant_ht}} pour {{client_nom}}.", FAITS)
-    assert "1\u202f105,00\u00a0€" in corps and "26 novembre 2026" in corps
+    corps = remplir("Invoice for job {{numero_bon}} on {{date_intervention}}: {{montant_ht}} for {{client_nom}}.", FAITS)
+    assert "€1,105.00" in corps and "26 November 2026" in corps
     assert controler("Facture", corps, FAITS).conforme
 
 
 def test_chiffre_invente_rejete():
-    v = controler("Facture", "Vous nous devez 1 250 € pour le bon LY26-5799.", FAITS)
+    v = controler("Facture", "You owe us €1,250 for job LY26-5799.", FAITS)
     assert not v.conforme and any("250" in e for e in v.ecarts)
 
 
 def test_identifiant_invente_rejete():
-    assert not controler("Facture", "Bon LY26-9999.", FAITS).conforme
+    assert not controler("Facture", "Job LY26-9999.", FAITS).conforme
 
 
 def test_variable_inconnue_rejetee():
@@ -27,5 +27,5 @@ def test_variable_inconnue_rejetee():
 
 def test_date_iso_n_autorise_pas_ses_morceaux():
     faits = {"date_intervention": "2026-11-26", "nb_pannes": 6}
-    assert not controler("Objet", "Vous avez eu 11 pannes.", faits).conforme
-    assert controler("Objet", "Intervention du 26 novembre 2026 : 6 pannes.", faits).conforme
+    assert not controler("Objet", "You had 11 breakdowns.", faits).conforme
+    assert controler("Objet", "Visit on 26 November 2026: 6 breakdowns.", faits).conforme

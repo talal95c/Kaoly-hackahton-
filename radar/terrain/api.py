@@ -38,11 +38,11 @@ def _etat(requete: Request):
 def _visite(cur, planif_id: str, technicien_id: str) -> dict:
     v = fil.planifiee(cur, planif_id)
     if v is None:
-        raise HTTPException(404, "Cette intervention n'existe pas.")
+        raise HTTPException(404, "This job does not exist.")
     if fil.technicien(cur, technicien_id) is None:
-        raise HTTPException(404, "Ce technicien n'existe pas ou n'a pas d'intervention cette semaine.")
+        raise HTTPException(404, "This technician does not exist or has no jobs this week.")
     if v.get("technicien") and v["technicien"] != technicien_id:
-        raise HTTPException(403, "Cette intervention est affectée à un autre technicien.")
+        raise HTTPException(403, "This job is assigned to another technician.")
     return v
 
 
@@ -57,18 +57,18 @@ def lire_profil(requete: Request, technicien_id: str) -> s.ProfilTerrain:
     e = _etat(requete)
     profil = fil.profil(e.curseur(), e.journal, technicien_id)
     if profil is None:
-        raise HTTPException(404, "Profil introuvable.")
+        raise HTTPException(404, "Profile not found.")
     return profil
 
 
 @routeur.get("/fil", response_model=s.FilTerrain)
 def lire_fil(requete: Request, technicien_id: str, jour: date | None = None) -> s.FilTerrain:
     if jour is not None and not DEBUT_SEMAINE <= jour <= FIN_SEMAINE:
-        raise HTTPException(422, "Le fil couvre la semaine du 1er au 5 décembre 2026.")
+        raise HTTPException(422, "The feed covers the week of 1–5 December 2026.")
     e = _etat(requete)
     res = fil.fil(e.curseur(), e.journal, technicien_id, jour)
     if res is None:
-        raise HTTPException(404, "Ce technicien n'existe pas ou n'a pas d'intervention cette semaine.")
+        raise HTTPException(404, "This technician does not exist or has no jobs this week.")
     return res
 
 
@@ -77,7 +77,7 @@ def lire_carte(requete: Request, planif_id: str) -> s.CarteIntervention:
     e = _etat(requete)
     c = fil.carte(e.curseur(), e.journal, planif_id)
     if c is None:
-        raise HTTPException(404, "Cette intervention n'existe pas.")
+        raise HTTPException(404, "This job does not exist.")
     return c
 
 
@@ -139,7 +139,7 @@ def lire_photos_test() -> list[PhotoTest]:
 def _photo(ident: str) -> dict:
     p = next((p for p in _photos() if str(p["id"]) == ident), None)
     if p is None or not p["_fichier"].exists():
-        raise HTTPException(404, "Photo de test inconnue.")
+        raise HTTPException(404, "Unknown test photo.")
     return p
 
 
@@ -152,20 +152,20 @@ def servir_photo_test(ident: str) -> FileResponse:
 def _ecarts(v: dict, lu: dict, teq: float | None, freq: int | None) -> list[str]:
     ecarts = []
     if lu["fluide"] and v.get("fluide") and lu["fluide"].upper() != str(v["fluide"]).upper():
-        ecarts.append(f"La fiche dit {v['fluide']}, la plaque dit {lu['fluide']}.")
+        ecarts.append(f"The record says {v['fluide']}, the plate says {lu['fluide']}.")
     if lu["fluide"] and not v.get("fluide"):
-        ecarts.append(f"Fluide absent de la fiche : la plaque dit {lu['fluide']}.")
+        ecarts.append(f"Refrigerant missing from the record: the plate says {lu['fluide']}.")
     if lu["charge_kg"] is not None:
         if v.get("charge_kg") is None:
-            ecarts.append(f"Charge absente de la fiche : la plaque dit {lu['charge_kg']:g} kg.")
+            ecarts.append(f"Charge missing from the record: the plate says {lu['charge_kg']:g} kg.")
         elif abs(float(v["charge_kg"]) - lu["charge_kg"]) > 0.05:
-            ecarts.append(f"La fiche dit {float(v['charge_kg']):g} kg, la plaque dit {lu['charge_kg']:g} kg.")
+            ecarts.append(f"The record says {float(v['charge_kg']):g} kg, the plate says {lu['charge_kg']:g} kg.")
     if lu["marque"] and v.get("marque") and fil._norm_simple(lu["marque"]) != fil._norm_simple(v["marque"]):
-        ecarts.append(f"La fiche dit {v['marque']}, la plaque dit {lu['marque']}.")
+        ecarts.append(f"The record says {v['marque']}, the plate says {lu['marque']}.")
     if lu["annee"] and v.get("date_mise_en_service") and fil._jour(v["date_mise_en_service"]).year != lu["annee"]:
-        ecarts.append(f"Mise en service {fil._jour(v['date_mise_en_service']).year} dans la fiche, plaque de {lu['annee']}.")
+        ecarts.append(f"Commissioned in {fil._jour(v['date_mise_en_service']).year} per the record, plate dated {lu['annee']}.")
     if freq and v.get("frequence_controle_mois") != freq:
-        ecarts.append(f"Avec ces valeurs : {teq:.1f} t éq. CO2, contrôle d'étanchéité tous les {freq} mois.")
+        ecarts.append(f"With these values: {teq:.1f} t CO2e, leak check every {freq} months.")
     return ecarts
 
 
@@ -188,15 +188,15 @@ async def lire_plaque(
         p = _photo(photo_test)
         image = p["_fichier"].read_bytes()
         mime = mimetypes.guess_type(p["_fichier"].name)[0] or "image/jpeg"
-        origine = f"photo de test {photo_test}"
+        origine = f"test photo {photo_test}"
     else:
-        raise HTTPException(422, "Envoyer une photo de la plaque, ou choisir une photo de test.")
+        raise HTTPException(422, "Send a photo of the nameplate, or pick a test photo.")
     if len(image) > regles.TAILLE_MAX_PHOTO_OCTETS:
-        raise HTTPException(413, "Photo trop lourde (8 Mo au plus).")
+        raise HTTPException(413, "Photo too large (8 MB max).")
     if not image:
-        raise HTTPException(422, "La photo est vide.")
+        raise HTTPException(422, "The photo is empty.")
     if not mime.startswith("image/"):
-        raise HTTPException(415, "Ce fichier n'est pas une image.")
+        raise HTTPException(415, "This file is not an image.")
     try:
         lu, appel = ia.lire_plaque(e.journal, image, mime)
     except ia.IAIndisponible as err:
@@ -208,7 +208,7 @@ async def lire_plaque(
         "geste_terrain",
         None,
         f"technicien:{technicien_id}",
-        {"planif_id": planif_id, "type": "photo_plaque", "libelle": "Plaque photographiée" + (f" : {lu['fluide']}" if lu["fluide"] else ""),
+        {"planif_id": planif_id, "type": "photo_plaque", "libelle": "Nameplate photographed" + (f" : {lu['fluide']}" if lu["fluide"] else ""),
          "technicien_id": technicien_id, "origine": origine, "lecture": lu, "ecarts": ecarts, "modele": appel.modele},
     )
     return LecturePlaque(**lu, modele_ia=appel.modele, duree_ms=appel.duree_ms, teq_co2=round(teq, 2) if teq is not None else None, frequence_controle_mois=freq, ecarts=ecarts)
@@ -220,17 +220,17 @@ def confirmer_plaque(requete: Request, corps: ConfirmationPlaque) -> ReponseConf
     cur = e.curseur()
     v = _visite(cur, corps.planif_id, corps.technicien_id)
     if not v["equipement_id"]:
-        raise HTTPException(422, "Aucune machine sur cette intervention.")
+        raise HTTPException(422, "No machine on this job.")
     tech = gestes.nom_technicien(cur, corps.technicien_id)
     fluide = ia.normaliser_fluide(corps.fluide) if corps.fluide else None
     valeurs = {"fluide": fluide, "charge_kg": corps.charge_kg, "annee": corps.annee}
     teq = fluides.teq_co2(corps.charge_kg, fluide)
     valeurs.update(teq_co2=round(teq, 3) if teq is not None else None, frequence_controle_mois=fluides.frequence_controle_mois(teq))
     acteur = f"technicien:{corps.technicien_id}"
-    e.journal.ajouter("machine_completee", None, acteur, {"equipement_id": v["equipement_id"], "planif_id": corps.planif_id, "valeurs": valeurs, "source": f"photo de la plaque confirmée par {tech}"})
+    e.journal.ajouter("machine_completee", None, acteur, {"equipement_id": v["equipement_id"], "planif_id": corps.planif_id, "valeurs": valeurs, "source": f"nameplate photo confirmed by {tech}"})
     ev = e.journal.ajouter(
         "geste_terrain", None, acteur,
-        {"planif_id": corps.planif_id, "type": "plaque_confirmee", "libelle": "Plaque confirmée" + (f" : {fluide}" if fluide else "") + (f", {corps.charge_kg:g} kg" if corps.charge_kg else ""),
+        {"planif_id": corps.planif_id, "type": "plaque_confirmee", "libelle": "Nameplate confirmed" + (f" : {fluide}" if fluide else "") + (f", {corps.charge_kg:g} kg" if corps.charge_kg else ""),
          "technicien_id": corps.technicien_id, "valeurs": valeurs},
     )
     carte = fil.carte(cur, e.journal, corps.planif_id)
@@ -248,12 +248,12 @@ async def dicter(
     _visite(cur, planif_id, technicien_id)
     donnees = await audio.read(regles.TAILLE_MAX_AUDIO_OCTETS + 1)
     if len(donnees) > regles.TAILLE_MAX_AUDIO_OCTETS:
-        raise HTTPException(413, "Enregistrement trop long (20 Mo au plus).")
+        raise HTTPException(413, "Recording too long (20 MB max).")
     if not donnees:
-        raise HTTPException(422, "L'enregistrement est vide.")
+        raise HTTPException(422, "The recording is empty.")
     mime = (audio.content_type or "audio/webm").split(";")[0]
     if not mime.startswith(("audio/", "video/")):
-        raise HTTPException(415, "Ce fichier n'est pas un enregistrement audio.")
+        raise HTTPException(415, "This file is not an audio recording.")
     if mime.startswith("video/"):
         mime = "audio/" + mime.split("/", 1)[1]
     catalogue = cur.execute("SELECT ref, libelle, prix_vente_ht FROM catalogue").fetchall()
@@ -284,7 +284,7 @@ async def dicter(
             else:
                 pieces[ref] = PieceDictee(ref=ref, designation=par_ref[ref][0], quantite=q, prix_vente_ht=par_ref[ref][1], trouvee_au_catalogue=True)
         else:
-            hors.append(PieceDictee(ref=None, designation=str(p.get("designation") or "Pièce non reconnue"), quantite=q, prix_vente_ht=None, trouvee_au_catalogue=False))
+            hors.append(PieceDictee(ref=None, designation=str(p.get("designation") or "Unrecognised part"), quantite=q, prix_vente_ht=None, trouvee_au_catalogue=False))
     duree = tr.duree_ms + (ex.duree_ms if ex else 0)
     modeles = tr.modele if ex is None or ex.modele == tr.modele else f"{tr.modele} + {ex.modele}"
     return Dictee(transcription=tr.texte, pieces=[*pieces.values(), *hors], modele_ia=modeles, duree_ms=duree)
@@ -295,22 +295,22 @@ def texte_parle(carte: s.CarteIntervention, libelles: dict[str, str]) -> str:
     """Trois phrases au plus, composées par le code à partir de la carte."""
     phrases = []
     if carte.piece_attendue:
-        phrases.append(f"Pièce à emporter : {libelles.get(carte.piece_attendue, carte.piece_attendue)}.")
+        phrases.append(f"Part to bring: {libelles.get(carte.piece_attendue, carte.piece_attendue)}.")
     elif carte.pieces_a_emporter:
-        phrases.append(f"Pièce à emporter : {carte.pieces_a_emporter[0].designation}.")
+        phrases.append(f"Part to bring: {carte.pieces_a_emporter[0].designation}.")
     types = {sg.type: sg for sg in carte.signaux}
     if "r404a" in types:
-        phrases.append("Machine au R 404 A : proposer le remplacement.")
+        phrases.append("This machine runs on R 404 A: offer a replacement.")
     if "garantie" in types:
-        phrases.append("Machine sous garantie : garder la pièce remplacée.")
+        phrases.append("Machine under warranty: keep the replaced part.")
     if "etancheite" in types:
-        phrases.append("Contrôle d'étanchéité à faire.")
+        phrases.append("A leak check is due.")
     if not phrases:
-        phrases.append(f"{carte.client_nom} : rien de particulier à signaler.")
+        phrases.append(f"{carte.client_nom}: nothing special to report.")
     return " ".join(phrases[:3])
 
 
-@routeur.get("/voix", responses={200: {"content": {"audio/wav": {}}, "description": "Le résumé parlé de la carte"}})
+@routeur.get("/voix", responses={200: {"content": {"audio/wav": {}}, "description": "Spoken summary of the job card"}})
 def voix(requete: Request, planif_id: str, technicien_id: str) -> Response:
     e = _etat(requete)
     cur = e.curseur()
@@ -323,7 +323,7 @@ def voix(requete: Request, planif_id: str, technicien_id: str) -> Response:
         audio, mime, cache, duree = ia.synthetiser(e.journal, texte)
     except ia.IAIndisponible as err:
         raise HTTPException(503, str(err)) from err
-    e.journal.ajouter("geste_terrain", None, f"technicien:{technicien_id}", {"planif_id": planif_id, "type": "voix_ecoutee", "libelle": "Résumé écouté", "technicien_id": technicien_id, "texte": texte})
+    e.journal.ajouter("geste_terrain", None, f"technicien:{technicien_id}", {"planif_id": planif_id, "type": "voix_ecoutee", "libelle": "Summary played", "technicien_id": technicien_id, "texte": texte})
     from urllib.parse import quote
 
     return Response(content=audio, media_type=mime, headers={"X-Dara-Texte": quote(texte), "X-Dara-Cache": "oui" if cache else "non", "X-Dara-Duree-Ms": str(duree), "Cache-Control": "no-store"})

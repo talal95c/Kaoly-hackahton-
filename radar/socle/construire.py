@@ -119,7 +119,7 @@ def _v(con, sql: str):
 
 
 def _fmt(x: float) -> str:
-    return f"{x:,.0f}".replace(",", " ")
+    return f"{x:,.0f}"
 
 
 # --------------------------------------------------------------------------- lecture
@@ -133,7 +133,7 @@ def _lire(con, dossier: Path, trace: _Traceur) -> None:
             f"CAST(row_number() OVER () + 1 AS INTEGER) AS src_ligne "
             f"FROM read_csv('{_q(str(dossier / rel))}', {opts})"
         )
-        detail = "séparateur ';', BOM UTF-8, décimales à virgule" if sep == ";" else "CSV ','"
+        detail = "';' separator, UTF-8 BOM, comma decimals" if sep == ";" else "CSV ','"
         trace("lecture", f"data/{rel}", _n(con, f"_b_{nom}"), t0, detail)
     for nom, rel in JSONL.items():
         t0 = time.perf_counter()
@@ -151,17 +151,17 @@ def _simples(con, trace: _Traceur) -> None:
     for nom in SIMPLES:
         t0 = time.perf_counter()
         con.execute(f"CREATE OR REPLACE TABLE {nom} AS SELECT * FROM _b_{nom} ORDER BY src_ligne")
-        trace("normalisation", nom, _n(con, nom), t0, "colonnes du fichier, dates typées")
+        trace("normalisation", nom, _n(con, nom), t0, "file columns, typed dates")
     t0 = time.perf_counter()
     con.execute("""CREATE OR REPLACE TABLE courriels AS
         SELECT id, thread, boite, TRY_CAST(date AS TIMESTAMP) AS date, de, a, objet, corps, pieces_jointes,
                src_fichier, src_ligne FROM _b_courriels ORDER BY src_ligne""")
-    trace("normalisation", "courriels", _n(con, "courriels"), t0, "pièces jointes : noms de fichiers seulement")
+    trace("normalisation", "courriels", _n(con, "courriels"), t0, "attachments: file names only")
     t0 = time.perf_counter()
     con.execute("""CREATE OR REPLACE TABLE teams AS
         SELECT id, canal, TRY_CAST(date AS TIMESTAMP) AS date, auteur, texte, nullif(reponse_a, '') AS reponse_a,
                src_fichier, src_ligne FROM _b_teams ORDER BY src_ligne""")
-    trace("normalisation", "teams", _n(con, "teams"), t0, "fils de discussion via reponse_a")
+    trace("normalisation", "teams", _n(con, "teams"), t0, "threads via reponse_a")
     vals = ", ".join(f"('{k}', {v})" for k, v in PRG.items())
     con.execute(f"""CREATE OR REPLACE TABLE prg_fluides AS
         SELECT fluide, prg, 'data/documents/memo_fluides_frigorigenes_2026.md' AS src_fichier, 7 AS src_ligne
@@ -200,8 +200,8 @@ def _clients(con, trace: _Traceur) -> None:
     nd = _v(con, "SELECT count(DISTINCT groupe_id) FROM clients WHERE nb_comptes_groupe > 1")
     npl = _v(con, "SELECT count(DISTINCT groupe_id) FROM clients WHERE doublon_paris_lyon")
     trace("normalisation", "clients", _n(con, "clients"), t0,
-          f"Sellsy + EBP unifiés ; {nd} groupes de comptes en double (SIRET sans espaces, sinon nom + CP), "
-          f"dont {npl} présents à Paris et à Lyon")
+          f"Sellsy + EBP merged; {nd} duplicate account groups (SIRET without spaces, else name + postcode), "
+          f"of which {npl} exist in both Paris and Lyon")
 
 
 def _contrats(con, trace: _Traceur) -> None:
@@ -212,7 +212,7 @@ def _contrats(con, trace: _Traceur) -> None:
                TRY_CAST(nb_equipements AS INTEGER) AS nb_equipements, fr_date(date_fin) AS date_fin, statut,
                fr_date(dernier_renouvellement) AS dernier_renouvellement, src_fichier, src_ligne
         FROM _b_contrats ORDER BY src_ligne""")
-    trace("normalisation", "contrats", _n(con, "contrats"), t0, "Essentiel / Confort / Premium, dates typées")
+    trace("normalisation", "contrats", _n(con, "contrats"), t0, "Essentiel / Confort / Premium, typed dates")
 
 
 def _machines(con, trace: _Traceur, dref: date) -> None:
@@ -241,8 +241,8 @@ def _machines(con, trace: _Traceur, dref: date) -> None:
     sans_charge = _n(con, "machines", "charge_kg IS NULL")
     r404 = _n(con, "machines", "fluide = 'R404A'")
     trace("normalisation", "machines", _n(con, "machines"), t0,
-          f"charge à virgule convertie, {sans_charge} charges absentes (NULL) ; t éq. CO2 = charge × PRG ÷ 1000 ; "
-          f"{r404} machines au R404A")
+          f"comma charges converted, {sans_charge} missing charges (NULL); t CO2e = charge × GWP ÷ 1000; "
+          f"{r404} R404A machines")
 
 
 # --------------------------------------------------------------------------- interventions
@@ -346,9 +346,9 @@ def _interventions(con, trace: _Traceur) -> None:
     amb = _n(con, "interventions", "technicien_ambigu")
     amb_ok = _n(con, "interventions", "technicien_ambigu AND technicien_id IS NOT NULL")
     trace("normalisation", "interventions", n, t0,
-          f"Paris + Lyon unifiés ; {nb_dup} doublons Paris retirés ; {neg} durées négatives -> NULL ; "
-          f"durées '1h16' converties ; {amb} bons à initiales partagées dont {amb_ok} résolus ; "
-          f"formule du contrat actif à la date de la demande")
+          f"Paris + Lyon merged; {nb_dup} Paris duplicates removed; {neg} negative durations -> NULL; "
+          f"'1h16' durations converted; {amb} work orders with shared initials, {amb_ok} resolved; "
+          f"active contract plan at request date")
 
 
 def _factures(con, trace: _Traceur) -> None:
@@ -372,7 +372,7 @@ def _factures(con, trace: _Traceur) -> None:
     ORDER BY site DESC, src_ligne""")
     sans = _n(con, "factures", "site = 'lyon' AND nature = 'intervention' AND intervention_id IS NULL")
     trace("normalisation", "factures", _n(con, "factures"), t0,
-          f"Sage + EBP unifiés, montants '1 140,00' convertis ; {sans} factures lyonnaises sans numéro de bon")
+          f"Sage + EBP merged, '1 140,00' amounts converted; {sans} Lyon invoices without a work order number")
 
 
 def _pieces(con, trace: _Traceur) -> None:
@@ -392,7 +392,7 @@ def _pieces(con, trace: _Traceur) -> None:
     ORDER BY source, src_fichier, src_ligne""")
     txt = _n(con, "pieces_posees", "source = 'texte_libre'")
     trace("normalisation", "pieces_posees", _n(con, "pieces_posees"), t0,
-          f"{txt} pièces lyonnaises retrouvées dans le texte libre des observations (bons 'résolu' seulement)")
+          f"{txt} Lyon parts found in free-text notes ('résolu' work orders only)")
 
 
 # --------------------------------------------------------------------------- règles + rapprochement
@@ -426,8 +426,8 @@ def _facturation(con, trace: _Traceur, dref: date, tmp_dir: Path) -> None:
         deplacement: 'DOUBLE', main_oeuvre_h: 'DOUBLE', main_oeuvre: 'DOUBLE', pieces: 'DOUBLE', controle: 'DOUBLE',
         regle: 'VARCHAR', detail: 'VARCHAR'}})""")
     fichier.unlink(missing_ok=True)
-    trace("regles", "facturation attendue", _n(con, "_calc"), t0,
-          "grille 2026 + formule du contrat à date : déplacement, main-d'œuvre à la demi-heure (1 h min), pièces")
+    trace("regles", "expected billing", _n(con, "_calc"), t0,
+          "2026 price grid + contract plan at date: travel, labour per half hour (1 h min), parts")
 
     # Rapprochement des factures lyonnaises sans numéro de bon (logique a2_expected)
     t0 = time.perf_counter()
@@ -457,8 +457,8 @@ def _facturation(con, trace: _Traceur, dref: date, tmp_dir: Path) -> None:
     n_r = _n(con, "_rappro")
     n_ex = _n(con, "_rappro", "montant_exact")
     trace("rapprochement", "factures", n_r, t0,
-          f"{n_r} des {n_un} factures lyonnaises sans bon rattachées (même client, 0 à 90 jours après la visite), "
-          f"dont {n_ex} au centime près")
+          f"{n_r} of {n_un} Lyon invoices without a work order matched (same customer, 0 to 90 days after the visit), "
+          f"{n_ex} to the cent")
 
     t0 = time.perf_counter()
     con.execute(f"""CREATE OR REPLACE TABLE facturation AS
@@ -498,9 +498,9 @@ def _facturation(con, trace: _Traceur, dref: date, tmp_dir: Path) -> None:
     ORDER BY i.site DESC, i.src_ligne""")
     n_ef, eur = con.execute(
         "SELECT count(*), coalesce(sum(montant_attendu_ht), 0) FROM facturation WHERE encore_facturable").fetchall()[0]
-    trace("regles", "facturation", _n(con, "facturation"), t0,
-          f"{n_ef} interventions encore facturables au {dref:%d/%m/%Y} ({_fmt(eur)} € HT), "
-          f"délai de {R.DELAI_FACTURATION_JOURS // 7} semaines")
+    trace("regles", "billing", _n(con, "facturation"), t0,
+          f"{n_ef} jobs still billable on {dref:%d %b %Y} (€{_fmt(eur)} excl. VAT), "
+          f"{R.DELAI_FACTURATION_JOURS // 7}-week window")
 
 
 # --------------------------------------------------------------------------- point d'entrée

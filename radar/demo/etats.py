@@ -9,7 +9,7 @@ import math
 from datetime import date
 
 from radar import config
-from radar.formats import date_fr, nombre
+from radar.formats import date_fr, nombre, objet_en, type_en
 
 # ---------------------------------------------------------------- l'état des devis
 #
@@ -34,26 +34,26 @@ _SITES = {"Gennevilliers": "paris", "Vénissieux": "lyon"}
 
 
 def _date_courte(d: date, ref: date) -> str:
-    """« 3 décembre », ou « 3 décembre 2025 » hors de l'année de référence."""
+    """« 3 December », or « 3 December 2025 » outside the reference year."""
     return date_fr(d) if d.year != ref.year else date_fr(d).rsplit(" ", 1)[0]
 
 
 def _quand(d: date, ref: date) -> str:
     n = (ref - d).days
     if 2 <= n < 30:
-        return f"il y a {n} jours"
-    return f"le {_date_courte(d, ref)}"
+        return f"{n} days ago"
+    return f"on {_date_courte(d, ref)}"
 
 
 def _etat_export(statut: str, demande: date | None, envoi: date | None, reponse: date | None, ref: date) -> tuple[str, str, date | None] | None:
     if statut == "accepte":
-        return "signe", (f"Signé le {_date_courte(reponse, ref)}" if reponse else "Signé"), reponse
+        return "signe", (f"Signed on {_date_courte(reponse, ref)}" if reponse else "Signed"), reponse
     if statut == "a_envoyer" or (statut in ("en_attente", "sans_reponse") and envoi is None):
-        return "demande", (f"Demandé {_quand(demande, ref)}, pas encore envoyé" if demande else "Demandé, pas encore envoyé"), demande
+        return "demande", (f"Requested {_quand(demande, ref)}, not sent yet" if demande else "Requested, not sent yet"), demande
     if statut in ("en_attente", "sans_reponse"):
         if (ref - envoi).days <= DELAI_RELANCE_JOURS:
-            return "envoye", f"Envoyé {_quand(envoi, ref)}", envoi
-        return "relance", f"À relancer : envoyé {_quand(envoi, ref)}, sans réponse", envoi
+            return "envoye", f"Sent {_quand(envoi, ref)}", envoi
+        return "relance", f"Follow up: sent {_quand(envoi, ref)}, no reply", envoi
     return None
 
 
@@ -73,15 +73,15 @@ def ligne_demo(etat, action_id: str | None) -> dict | None:
     redige = next((e for e in reversed(evs) if e.type == "redigee"), None)
     cree = next(e for e in reversed(evs) if e.type == "creee")
     if envoi is not None and statut in ("validee", "deposee", "encaissee"):
-        cle, libelle, quand = "envoye", "Envoyé aujourd'hui", envoi
+        cle, libelle, quand = "envoye", "Sent today", envoi
     elif redige is not None:
-        cle, libelle, quand = "pret", "Prêt à envoyer", redige
+        cle, libelle, quand = "pret", "Ready to send", redige
     else:
-        cle, libelle, quand = "demande", "Demandé à l'instant", cree
+        cle, libelle, quand = "demande", "Requested just now", cree
     return {
         "id": action_id,
         "client_nom": a.client_nom if a else "",
-        "objet": f"Remplacement {(a.faits.get('materiel') if a else None) or 'équipement'}",
+        "objet": f"Replacement: {type_en((a.faits.get('materiel') if a else None) or 'équipement')}",
         "montant_ht": a.montant if a else None,
         "etat": cle,
         "libelle_etat": libelle,
@@ -114,7 +114,7 @@ def devis_etats(etat, action_demo: str | None) -> dict:
             {
                 "id": ident,
                 "client_nom": client,
-                "objet": objet,
+                "objet": objet_en(objet),
                 "montant_ht": float(montant) if montant is not None else None,
                 "etat": cle,
                 "libelle_etat": libelle,
@@ -135,8 +135,8 @@ def devis_etats(etat, action_demo: str | None) -> dict:
         "lignes": lignes,
         "comptes": comptes,
         "source": (
-            f"data/commerce/devis.csv (devis demandés depuis 12 mois, hors refusés ; les {NB_LIGNES} derniers mouvements), "
-            "et le journal de Dara pour le devis de la démo"
+            f"data/commerce/devis.csv (quotes requested in the last 12 months, excluding declined; the {NB_LIGNES} latest updates), "
+            "and Dara's log for the live quote"
         ),
     }
 
@@ -215,15 +215,15 @@ def plan_remplacement(cur, machines: int, fin: date, mois_creux: set[int]) -> di
     rythme = machines / len(mois) if mois else 0
     ecart = rythme / capacite if capacite else None
     phrase_ecart = (
-        f" Ce rythme représente {nombre(ecart, 1)} fois cette capacité : il faut renforcer les équipes de pose ou commencer maintenant."
+        f" That pace is {nombre(ecart, 1)}× this capacity: add installation crews or start now."
         if ecart and ecart > 1.05
-        else " Ce rythme tient dans cette capacité."
+        else " That pace fits within this capacity."
     )
     methode = (
-        f"{nombre(machines)} machines au R404A à remplacer en {len(mois)} mois, d'ici le {date_fr(fin)} : "
-        f"{round(rythme)} poses par mois en moyenne. Capacité mesurée sur deux ans d'interventions : chaque mois, "
-        f"les heures laissées libres par rapport au mois de pointe, plus les heures d'installation déjà faites, "
-        f"divisées par {nombre(duree_pose_h, 1)} h (durée médiane d'une installation), soit {capacite} poses par mois en moyenne. "
-        f"Le plan répartit le parc au prorata de cette capacité : les mois creux en reçoivent le plus.{phrase_ecart}"
+        f"{nombre(machines)} R404A machines to replace in {len(mois)} months, by {date_fr(fin)}: "
+        f"{round(rythme)} installations a month on average. Capacity measured on two years of jobs: each month, "
+        f"the hours left free compared with the peak month, plus installation hours already worked, "
+        f"divided by {nombre(duree_pose_h, 1)} h (median installation time), i.e. {capacite} installations a month on average. "
+        f"The plan spreads the fleet in proportion to this capacity: quiet months get the most.{phrase_ecart}"
     )
     return {"plan_mensuel": plan, "capacite_mensuelle": capacite, "methode_plan": methode}

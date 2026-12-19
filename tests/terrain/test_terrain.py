@@ -66,8 +66,8 @@ def test_carte_de_demo(client):
     carte = next(c for c in fil["cartes"] if c["planif_id"] == "PLAN-2026-0023")
     types = {sg["type"]: sg for sg in carte["signaux"]}
     assert "r404a" in types and "etancheite" in types
-    assert "17 ans" in types["r404a"]["detail"] and "6 pannes" in types["r404a"]["detail"]
-    assert "6 mois" in types["etancheite"]["detail"]
+    assert "17-year-old" in types["r404a"]["detail"] and "6 breakdowns" in types["r404a"]["detail"]
+    assert "6 months" in types["etancheite"]["detail"]
     assert carte["client_nom"] == "Hôtel Le Opale Centre 62"
     assert len(carte["pieces_a_emporter"]) >= 1
     # Sans jour : premier jour où il a des interventions.
@@ -77,7 +77,7 @@ def test_carte_de_demo(client):
 
 def test_jour_hors_semaine(client):
     r = client.get("/api/terrain/fil", params={"technicien_id": "E062", "jour": "2026-12-10"})
-    assert r.status_code == 422 and "décembre" in r.json()["detail"]
+    assert r.status_code == 422 and "December" in r.json()["detail"]
 
 
 def test_recherche_pieces(client):
@@ -99,7 +99,7 @@ def test_compte_rendu_cree_une_facture_m3(client):
     assert action.montant == pytest.approx(round(sum(li.montant for li in action.calcul), 2)) == pytest.approx(a["montant"])
     prix = e.curseur().execute("SELECT prix_vente_ht FROM catalogue WHERE ref = 'COMP-GLA-100'").fetchall()[0][0]
     assert any(li.montant == prix for li in action.calcul)
-    assert any("Déclaré par Maxime Bourgeois" in p.libelle for p in action.preuves)
+    assert any("Reported by Maxime Bourgeois" in p.libelle for p in action.preuves)
     assert e.journal.document(a["id"]) is not None
     # Rejoué : la carte garde le geste, l'action est remplacée (même id).
     client.post("/api/terrain/gestes", json=corps)
