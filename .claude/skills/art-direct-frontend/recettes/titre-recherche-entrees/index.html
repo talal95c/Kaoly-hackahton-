@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — titre, recherche et entrées par situation</title>
+<!--
+  Recette : service ponctuel (gri-titre-recherche-et-entrees). Une phrase qui nomme la tâche, un champ de recherche, des entrées par situation de vie.
+  - Le champ a un libellé visible, 16 px au moins (pas de zoom iOS), un bouton explicite.
+  - Les entrées sont des liens texte, larges, sans icônes décoratives.
+  - Aucune animation ; focus très visible.
+-->
+<style>
+  body { margin: 0; font: 18px/1.5 Arial, sans-serif; color: #0b0c0c; }
+  .bandeau { background: #1d70b8; color: #fff; padding: 32px 16px 40px; }
+  .bandeau > div, main { max-width: 960px; margin: 0 auto; }
+  h1 { margin: 0 0 20px; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; max-width: 18ch; }
+  label { display: block; margin-bottom: 8px; font-weight: 700; }
+  .champ { display: flex; max-width: 600px; } input { flex: 1; font: inherit; font-size: 18px; padding: 10px; border: 2px solid #0b0c0c; border-right: 0; min-width: 0; }
+  button { font: inherit; font-weight: 700; padding: 0 18px; min-height: 48px; border: 0; background: #0b0c0c; color: #fff; cursor: pointer; }
+  :focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; box-shadow: 0 4px 0 #0b0c0c; }
+  main { padding: 32px 16px; } ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 32px; }
+  li a { display: block; padding: 10px 0; font-weight: 700; color: #1d70b8; border-bottom: 1px solid #b1b4b6; }
+  li span { display: block; font-weight: 400; color: #505a5f; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="bandeau"><div>
+  <h1>Faire une démarche auprès de la mairie</h1>
+  <form role="search" onsubmit="event.preventDefault()"><label for="q">Que cherchez-vous ?</label><div class="champ"><input id="q" name="q" type="search" autocomplete="off"><button>Rechercher</button></div></form>
+</div></div>
+<main><h2>Selon votre situation</h2>
+<ul>
+  <li><a href="#">J'emménage<span>Inscription sur les listes, ordures, stationnement</span></a></li>
+  <li><a href="#">J'attends un enfant<span>Déclaration de naissance, crèche</span></a></li>
+  <li><a href="#">Mon enfant va à l'école<span>Inscription, cantine, périscolaire</span></a></li>
+  <li><a href="#">Je fais des travaux<span>Déclaration préalable, permis</span></a></li>
+</ul></main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+// En production, FastAPI sert web/dist et l'API sur la même origine : le front appelle /api/... en relatif.
+// En développement, le proxy vise l'adresse donnée par RADAR_API_CIBLE (aucune valeur par défaut).
+const cible = process.env.RADAR_API_CIBLE;
+
+export default defineConfig({
+  plugins: [react()],
+  server: cible ? { proxy: { "/api": { target: cible, changeOrigin: true } } } : {},
+  preview: cible ? { proxy: { "/api": { target: cible, changeOrigin: true } } } : {},
+  build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 1500 },
+});

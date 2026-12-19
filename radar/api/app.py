@@ -1,0 +1,492 @@
+"""Assemblage de l'API de Radar. Un seul service : l'API et le front compilé, sur une seule origine."""
+
+from __future__ import annotations
+
+import asyncio
+import importlib
+import json
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+
+from radar import config
+from radar.api import schemas as s
+from radar.api.etat import Etat
+from radar.contrats import Action, Document, Execution
+from radar.redaction import appels_du_jour, document_gabarit, rediger, routeur
+from radar.registre import modules
+from radar.registre import schema as schema_registre
+
+
+@asynccontextmanager
+async def _vie(app: FastAPI):
+    app.state.etat = Etat()
+    yield
+
+
+app = FastAPI(title="Radar", version="1.0", description="Chaque euro que Brévane a gagné sans l'encaisser.", lifespan=_vie)
+
+
+def etat(requete: Request) -> Etat:
+    return requete.app.state.etat
+
+
+# ---------------------------------------------------------------- projections
+def _resume(a: Action, statuts: dict, origines: dict, terrain: bool = False) -> s.ActionResume:
+    return s.ActionResume(
+        **a.model_dump(include=set(s.ActionResume.model_fields) & set(Action.model_fields)),
+        code_module=modules()[a.module].manifeste.code,
+        statut=statuts.get(a.id, "a_valider"),
+        origine_document=origines.get(a.id),
+        origine_terrain=terrain,
+    )
+
+
+def _detail(e: Etat, action_id: str) -> s.ActionDetail:
+    a = e.action(action_id)
+    if a is None:
+        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+    mod = modules()[a.module]
+    # Sans document au journal : le gabarit du module, rempli à l'instant par le code (et affiché comme gabarit).
+    doc = e.journal.document(action_id) or document_gabarit(a, mod.redaction)
+    cur = e.curseur()
+    tables = {t for (t,) in cur.execute("SELECT table_name FROM information_schema.tables").fetchall()}
+    preuves = []
+    for p in a.preuves:
+        ligne: dict = {}
+        if p.table in tables and p.ligne is not None:
+            # La preuve est relue en direct dans le socle, par fichier et numéro de ligne.
+            res = cur.execute(f'SELECT * FROM "{p.table}" WHERE src_fichier = ? AND src_ligne = ? LIMIT 1', [p.fichier, p.ligne])
+            valeurs = res.fetchone()
+            if valeurs:
+                ligne = {d[0]: (v if isinstance(v, (int, float, bool)) or v is None else str(v)) for d, v in zip(res.description, valeurs)}
+        preuves.append(s.PreuveRelue(**p.model_dump(), trouvee=bool(ligne), ligne_socle=ligne))
+    return s.ActionDetail(
+        action=a,
+        statut=e.journal.statut(action_id),
+        module=mod.manifeste,
+        document=doc,
+        preuves=preuves,
+        evenements=[ev for ev in e.journal.evenements(action_id=action_id) if ev.type != "appel_ia_precalcule"],
+    )
+
+
+# ---------------------------------------------------------------- général
+@app.get("/api/sante")
+def sante() -> dict:
+    return {"ok": True}
+
+
+@app.get("/api/meta", response_model=s.Meta)
+def meta(requete: Request) -> s.Meta:
+    e = etat(requete)
+    cur = e.curseur()
+    compte = lambda t: cur.execute(f"SELECT count(*) FROM {t}").fetchone()[0]  # noqa: E731
+    construit = cur.execute("SELECT json FROM executions").fetchone()
+    return s.Meta(
+        date_reference=config.date_reference(),
+        socle_construit_le=Execution.model_validate_json(construit[0]).fin if construit else None,
+        clients=compte("clients"),
+        machines=compte("machines"),
+        actions=compte("actions") + len(e.journal.actions_terrain()),
+        ia_disponible=routeur.ia_disponible(),
+        appels_ia_du_jour=appels_du_jour(e.journal),
+        plafond_ia_quotidien=config.PLAFOND_IA_QUOTIDIEN,
+    )
+
+
+def _montants_par_statut(e: Etat) -> dict[str, dict[str, float]]:
+    """Par module : montants validés et encaissés, lus dans le journal puis chiffrés dans le socle."""
+    statuts = e.journal.statuts()
+    bouges = [a for a, st in statuts.items() if st in ("validee", "deposee", "encaissee")]
+    res: dict[str, dict[str, float]] = {}
+    if not bouges:
+        return res
+    lignes = e.curseur().execute("SELECT id, module, montant FROM actions WHERE id IN (SELECT unnest(?))", [bouges]).fetchall()
+    lignes += [(a.id, a.module, a.montant) for a in e.journal.actions_terrain() if a.id in bouges]
+    for ident, mod, montant in lignes:
+        r = res.setdefault(mod, {"valide": 0.0, "encaisse": 0.0, "validees": 0})
+        r["valide"] += montant
+        r["validees"] += 1
+        if statuts[ident] == "encaissee":
+            r["encaisse"] += montant
+    return res
+
+
+def _detecte(e: Etat) -> dict[str, tuple[int, float, float]]:
+    d = {
+        m: (n, tot or 0.0, att or 0.0)
+        for m, n, tot, att in e.curseur()
+        .execute("SELECT module, count(*), sum(montant), sum(montant * probabilite) FROM actions GROUP BY 1")
+        .fetchall()
+    }
+    for a in e.journal.actions_terrain():
+        n, tot, att = d.get(a.module, (0, 0.0, 0.0))
+        d[a.module] = (n + 1, tot + a.montant, att + a.montant * a.probabilite)
+    return d
+
+
+@app.get("/api/modules", response_model=list[s.ModuleEtat])
+def lire_modules(requete: Request) -> list[s.ModuleEtat]:
+    e = etat(requete)
+    detecte, bouges = _detecte(e), _montants_par_statut(e)
+    ignorees: dict[str, int] = {}
+    for ident, st in e.journal.statuts().items():
+        if st == "ignoree":
+            ignorees[ident.split(":")[0]] = ignorees.get(ident.split(":")[0], 0) + 1
+    cur = e.curseur()
+    res = []
+    for ident, mod in modules().items():
+        n, tot, _ = detecte.get(ident, (0, 0.0, 0.0))
+        b = bouges.get(ident, {})
+        validees = int(b.get("validees", 0))
+        res.append(
+            s.ModuleEtat(
+                manifeste=mod.manifeste,
+                indicateurs=mod.indicateurs(cur, config.date_reference()) if mod.indicateurs else [],
+                actions=n,
+                montant_detecte=round(tot, 2),
+                a_valider=n - validees - ignorees.get(ident, 0),
+                validees=validees,
+                montant_valide=round(b.get("valide", 0.0), 2),
+                montant_encaisse=round(b.get("encaisse", 0.0), 2),
+            )
+        )
+    return res
+
+
+# ---------------------------------------------------------------- file d'actions
+@app.get("/api/actions", response_model=s.PageActions)
+def lire_actions(
+    requete: Request,
+    module: str | None = None,
+    site: Literal["paris", "lyon"] | None = None,
+    statut: Literal["a_valider", "validee", "deposee", "encaissee", "ignoree"] | None = None,
+    q: str | None = None,
+    tri: Literal["score", "montant", "echeance"] = "score",
+    page: int = Query(1, ge=1),
+    taille: int = Query(25, ge=1, le=100),
+) -> s.PageActions:
+    e = etat(requete)
+    statuts, origines = e.journal.statuts(), e.journal.origines_documents()
+    cond, params = ["1=1"], []
+    if module:
+        cond.append("module = ?")
+        params.append(module)
+    if site:
+        cond.append("site = ?")
+        params.append(site)
+    if q and q.strip():
+        for mot in q.lower().split()[:5]:
+            cond.append("recherche LIKE ?")
+            params.append(f"%{mot}%")
+    if statut == "a_valider":
+        cond.append("id NOT IN (SELECT unnest(?))")
+        params.append([a for a, st in statuts.items() if st != "a_valider"])
+    elif statut:
+        cond.append("id IN (SELECT unnest(?))")
+        params.append([a for a, st in statuts.items() if st == statut])
+    ordre = {"score": "score DESC, montant DESC", "montant": "montant DESC", "echeance": "echeance ASC NULLS LAST, score DESC"}[tri]
+    where = " AND ".join(cond)
+    cur = e.curseur()
+    total, somme = cur.execute(f"SELECT count(*), coalesce(sum(montant), 0) FROM actions WHERE {where}", params).fetchone()
+
+    # Les actions nées d'un geste de terrain vivent dans le journal : elles passent en tête de la première page.
+    def garde(a: Action) -> bool:
+        st = statuts.get(a.id, "a_valider")
+        mots = (q or "").lower().split()
+        texte = f"{a.id} {a.titre} {a.client_nom} {a.client_id} {a.machine_id or ''}".lower()
+        return (not module or a.module == module) and (not site or a.site == site) and (not statut or st == statut) and all(m in texte for m in mots)
+
+    terrain = [a for a in reversed(e.journal.actions_terrain()) if garde(a)]
+    lignes = cur.execute(
+        f"SELECT json FROM actions WHERE {where} ORDER BY {ordre}, id LIMIT ? OFFSET ?", [*params, taille, (page - 1) * taille]
+    ).fetchall()
+    elements = [_resume(Action.model_validate_json(j), statuts, origines) for (j,) in lignes]
+    if page == 1:
+        elements = [_resume(a, statuts, origines, terrain=True) for a in terrain] + elements
+    return s.PageActions(
+        total=total + len(terrain),
+        montant_total=round(somme + sum(a.montant for a in terrain), 2),
+        page=page,
+        taille=taille,
+        elements=elements,
+    )
+
+
+@app.get("/api/actions/{action_id}", response_model=s.ActionDetail)
+def lire_action(requete: Request, action_id: str) -> s.ActionDetail:
+    return _detail(etat(requete), action_id)
+
+
+def _document_courant(e: Etat, a: Action) -> Document:
+    """Le document du journal, sinon une rédaction (cache, modèle ou gabarit) inscrite au journal."""
+    mod = modules()[a.module]
+    return e.journal.document(a.id) or rediger(a, mod.manifeste, mod.redaction, e.journal)
+
+
+@app.post("/api/actions/{action_id}/valider", response_model=s.ActionDetail)
+def valider(requete: Request, action_id: str) -> s.ActionDetail:
+    e = etat(requete)
+    a = e.action(action_id)
+    if a is None:
+        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+    if e.journal.statut(action_id) in ("deposee", "encaissee"):
+        raise HTTPException(409, "Cette action est déjà validée.")
+    doc = _document_courant(e, a)
+    e.journal.ajouter("validee", action_id, "bureau", {"montant": a.montant})
+    # Radar n'envoie rien à personne : le document validé est déposé dans la boîte d'envoi de démonstration.
+    e.journal.ajouter("deposee", action_id, "radar", {"document": doc.model_dump(mode="json")})
+    return _detail(e, action_id)
+
+
+def _transition(type_evenement: str, interdits: tuple[str, ...], message: str):
+    def route(requete: Request, action_id: str) -> s.ActionDetail:
+        e = etat(requete)
+        a = e.action(action_id)
+        if a is None:
+            raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+        if e.journal.statut(action_id) in interdits:
+            raise HTTPException(409, message)
+        e.journal.ajouter(type_evenement, action_id, "bureau", {"montant": a.montant})
+        return _detail(e, action_id)
+
+    return route
+
+
+app.post("/api/actions/{action_id}/ignorer", response_model=s.ActionDetail)(
+    _transition("ignoree", ("ignoree", "encaissee"), "Cette action ne peut plus être ignorée.")
+)
+app.post("/api/actions/{action_id}/encaisser", response_model=s.ActionDetail)(
+    _transition("encaissee", ("a_valider", "ignoree", "encaissee"), "Seule une action validée peut être marquée encaissée ou signée.")
+)
+app.post("/api/actions/{action_id}/retablir", response_model=s.ActionDetail)(
+    _transition("retablie", ("a_valider",), "Cette action est déjà à valider.")
+)
+
+
+@app.post("/api/actions/{action_id}/rediger", response_model=s.ActionDetail)
+def regenerer(requete: Request, action_id: str) -> s.ActionDetail:
+    """Régénère le document en direct avec le modèle du niveau déclaré par le module."""
+    e = etat(requete)
+    a = e.action(action_id)
+    if a is None:
+        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+    mod = modules()[a.module]
+    try:
+        rediger(a, mod.manifeste, mod.redaction, e.journal, forcer=True)
+    except routeur.QuotaAtteint as err:
+        raise HTTPException(429, f"Le modèle n'est pas disponible pour l'instant ({err}). Le gabarit du module reste utilisable.") from err
+    return _detail(e, action_id)
+
+
+@app.put("/api/actions/{action_id}/document", response_model=s.ActionDetail)
+def modifier_document(requete: Request, action_id: str, corps: s.DocumentModifie) -> s.ActionDetail:
+    e = etat(requete)
+    a = e.action(action_id)
+    if a is None:
+        raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
+    from radar.controle import controler
+
+    base = _document_courant(e, a)
+    doc = base.model_copy(
+        update={
+            "objet": corps.objet.strip(),
+            "corps": corps.corps.strip(),
+            "origine": "modifie",
+            "redige_le": datetime.now(UTC),
+            "controle": controler(corps.objet, corps.corps, a.faits),
+        }
+    )
+    e.journal.ajouter("modifiee", action_id, "bureau", {"document": doc.model_dump(mode="json")})
+    return _detail(e, action_id)
+
+
+# ---------------------------------------------------------------- compteur et boîte d'envoi
+@app.get("/api/compteur", response_model=s.Compteur)
+def compteur(requete: Request) -> s.Compteur:
+    e = etat(requete)
+    detecte, bouges = _detecte(e), _montants_par_statut(e)
+    lignes = []
+    for ident, mod in modules().items():
+        n, tot, att = detecte.get(ident, (0, 0.0, 0.0))
+        b = bouges.get(ident, {})
+        lignes.append(
+            s.LigneCompteur(
+                module=ident,
+                code=mod.manifeste.code,
+                nom=mod.manifeste.nom,
+                nature_montant=mod.manifeste.nature_montant,
+                actions=n,
+                detecte=round(tot, 2),
+                attendu=round(att, 2),
+                valide=round(b.get("valide", 0.0), 2),
+                encaisse=round(b.get("encaisse", 0.0), 2),
+            )
+        )
+
+    def total(garde) -> s.TotalCompteur:
+        ls = [li for li in lignes if garde(li)]
+        return s.TotalCompteur(
+            detecte=round(sum(li.detecte for li in ls), 2),
+            attendu=round(sum(li.attendu for li in ls), 2),
+            valide=round(sum(li.valide for li in ls), 2),
+            encaisse=round(sum(li.encaisse for li in ls), 2),
+        )
+
+    return s.Compteur(
+        objectif_annuel=config.OBJECTIF_ANNUEL,
+        date_reference=config.date_reference(),
+        lignes=lignes,
+        resultat=total(lambda li: li.nature_montant != "tresorerie"),
+        tresorerie=total(lambda li: li.nature_montant == "tresorerie"),
+    )
+
+
+@app.get("/api/boite-envoi", response_model=list[s.EnvoiDemo])
+def boite_envoi(requete: Request) -> list[s.EnvoiDemo]:
+    e = etat(requete)
+    statuts = e.journal.statuts()
+    envois = []
+    for ev in reversed(e.journal.evenements(type="deposee")):
+        if statuts.get(ev.action_id) not in ("deposee", "encaissee") or any(x.action_id == ev.action_id for x in envois):
+            continue
+        a = e.action(ev.action_id)
+        if a is None:
+            continue
+        doc = Document.model_validate(ev.donnees["document"])
+        envois.append(
+            s.EnvoiDemo(
+                action_id=a.id,
+                module=a.module,
+                code_module=modules()[a.module].manifeste.code,
+                titre=a.titre,
+                client_nom=a.client_nom,
+                destinataire=doc.destinataire,
+                type_document=doc.type_document,
+                objet=doc.objet,
+                corps=doc.corps,
+                montant=a.montant,
+                depose_le=ev.horodatage,
+                origine=doc.origine,
+            )
+        )
+    return envois
+
+
+# ---------------------------------------------------------------- architecture et exécutions
+def _usage(e: Etat) -> s.UsageIA:
+    appels = e.journal.evenements(type="appel_ia") + e.journal.evenements(type="appel_ia_precalcule")
+    par: dict[str, list[dict]] = {}
+    for ev in appels:
+        par.setdefault(ev.donnees.get("modele", "?"), []).append(ev.donnees)
+    lignes = [
+        s.UsageModele(
+            modele=m,
+            niveau=ds[0].get("niveau", ""),
+            appels=len(ds),
+            jetons_entree=sum(d.get("jetons_entree", 0) for d in ds),
+            jetons_sortie=sum(d.get("jetons_sortie", 0) for d in ds),
+            cout_eur=round(sum(d.get("cout_eur", 0) for d in ds), 5),
+            duree_moyenne_ms=round(sum(d.get("duree_ms", 0) for d in ds) / len(ds), 0),
+            rejets_controleur=sum(1 for d in ds if not d.get("conforme", True)),
+        )
+        for m, ds in sorted(par.items())
+    ]
+    documents = sum(1 for ev in appels if ev.donnees.get("conforme"))
+    cout = round(sum(li.cout_eur for li in lignes), 5)
+    return s.UsageIA(
+        appels=len(appels),
+        documents=documents,
+        cout_eur=cout,
+        cout_moyen_par_document_eur=round(cout / documents, 5) if documents else 0.0,
+        appels_du_jour=appels_du_jour(e.journal),
+        plafond_quotidien=config.PLAFOND_IA_QUOTIDIEN,
+        par_modele=lignes,
+    )
+
+
+def _construction() -> list[s.LigneConstruction]:
+    chemin = config.RACINE / "orchestration" / "registre-construction.jsonl"
+    lignes = []
+    if chemin.exists():
+        for brut in chemin.read_text(encoding="utf-8").splitlines():
+            try:
+                lignes.append(s.LigneConstruction.model_validate(json.loads(brut)))
+            except ValueError:
+                continue
+    return lignes
+
+
+@app.get("/api/architecture", response_model=s.Architecture)
+def architecture(requete: Request) -> s.Architecture:
+    e = etat(requete)
+    return s.Architecture(
+        schema_execution=schema_registre.schema_execution(),
+        schema_construction=schema_registre.schema_construction(),
+        modules=[m.manifeste for m in modules().values()],
+        executions=e.executions(),
+        usage_ia=_usage(e),
+        construction=_construction(),
+    )
+
+
+@app.get("/api/executions", response_model=list[Execution])
+def lire_executions(requete: Request) -> list[Execution]:
+    return etat(requete).executions()
+
+
+@app.post("/api/executions", response_model=s.ReponseRelance)
+def relancer(requete: Request) -> s.ReponseRelance:
+    """Rejoue toute la chaîne sur les fichiers bruts. Suivre /api/executions/flux pour les traces en direct."""
+    ident, deja = etat(requete).relancer()
+    return s.ReponseRelance(execution_id=ident, deja_en_cours=deja)
+
+
+@app.get("/api/executions/flux")
+async def flux_execution(requete: Request, execution_id: str) -> StreamingResponse:
+    e = etat(requete)
+    if execution_id not in e.flux:
+        raise HTTPException(404, "Exécution inconnue.")
+    flux = e.flux[execution_id]
+
+    async def emettre():
+        envoyes = 0
+        while True:
+            traces = flux["traces"]
+            while envoyes < len(traces):
+                yield f"data: {json.dumps(traces[envoyes], ensure_ascii=False, default=str)}\n\n"
+                envoyes += 1
+            if flux["fini"] and envoyes >= len(flux["traces"]):
+                break
+            await asyncio.sleep(0.1)  # on attend la prochaine trace réelle du calcul en cours
+
+    return StreamingResponse(emettre(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# ---------------------------------------------------------------- routes découvertes (terrain, carte, veille…)
+# Un paquet radar/<nom>/api.py qui exporte `routeur` est branché sans modifier ce fichier.
+for _paquet in ("terrain", "carte", "veille", "fiches"):
+    try:
+        app.include_router(importlib.import_module(f"radar.{_paquet}.api").routeur)
+    except ModuleNotFoundError:
+        pass
+
+
+# ---------------------------------------------------------------- front compilé (même origine)
+if config.DOSSIER_WEB.exists():
+    if (config.DOSSIER_WEB / "assets").exists():
+        app.mount("/assets", StaticFiles(directory=config.DOSSIER_WEB / "assets"), name="assets")
+
+    @app.get("/{chemin:path}", include_in_schema=False)
+    def front(chemin: str):
+        if chemin.startswith("api/"):
+            raise HTTPException(404, "Route inconnue.")
+        fichier = config.DOSSIER_WEB / chemin
+        if chemin and fichier.is_file() and config.DOSSIER_WEB in fichier.resolve().parents:
+            return FileResponse(fichier)
+        return FileResponse(config.DOSSIER_WEB / "index.html")

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — lecteur audio persistant</title>
+<!--
+  Recette : un seul lecteur, hors du flux, qui survit à la recherche ; l'élément en cours reste repérable.
+  - Lecture en un toucher depuis chaque entrée ; cibles ≥ 44 px.
+  - Le filtrage ne touche jamais à l'élément <audio> : la lecture continue même si l'entrée sort du filtre.
+  - Media Session : titre et commandes sur l'écran verrouillé quand le navigateur le permet.
+  - La liste garde une marge basse égale à la hauteur du lecteur (le dernier élément et le focus ne passent pas dessous).
+  - Sons de substitution générés en WAV dans le navigateur ; les remplacer par les vrais fichiers (et le dire sur la page tant qu'ils manquent).
+-->
+<style>
+  body { margin: 0; font: 17px/1.4 system-ui, sans-serif; background: #f3efe6; color: #1c1a17; }
+  main { max-width: 680px; margin: 0 auto; padding: 16px 16px calc(var(--h-lecteur, 88px) + 24px); }
+  input { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border: 2px solid #1c1a17; border-radius: 8px; }
+  ul { list-style: none; padding: 0; margin: 16px 0 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #d8d0c0; scroll-margin-bottom: calc(var(--h-lecteur, 88px) + 16px); }
+  li[hidden] { display: none; }
+  li[aria-current="true"] { background: #fff7e6; }
+  .cote { font: 13px ui-monospace, monospace; color: #8a2a1f; }
+  button { min-width: 44px; min-height: 44px; border-radius: 50%; border: 0; background: #8a2a1f; color: #fff; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #1c1a17; outline-offset: 2px; }
+  .lecteur { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: #1c1a17; color: #fff; }
+  .lecteur[hidden] { display: none; }
+  .lecteur .titre { flex: 1; min-width: 0; } .lecteur .titre small { display: block; opacity: .7; }
+  .note { font-size: 14px; color: #6a6153; }
+</style>
+</head>
+<body>
+<main>
+  <label>Chercher un village ou un nom <input id="q" type="search"></label>
+  <p class="note">Extraits provisoires : sons de substitution générés.</p>
+  <ul id="liste"></ul>
+</main>
+<section class="lecteur" aria-label="Lecteur" hidden>
+  <button id="pp" aria-label="Pause">❚❚</button>
+  <div class="titre" role="status"><span id="t"></span><small id="s"></small></div>
+</section>
+<audio id="a" preload="none"></audio>
+<script>
+  const D = [['VO-014', 'La Marion sus un pomièr', 'Lagrasse', 330], ['VO-022', 'Complainte du berger de Bouisse', 'Bouisse', 262], ['VO-060', 'Bourrée du Mont Alaric', 'Camplong-d’Aude', 392]];
+  function wav(f) { // 4 s de note avec enveloppe
+    const sr = 22050, n = sr * 4, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const t = i / sr, e = Math.min(1, t * 8) * Math.exp(-t * 0.6); v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * f * t * (1 + 0.003 * Math.sin(t * 30))) * e * 9000, true); }
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  const liste = document.getElementById('liste'), a = document.getElementById('a'), lect = document.querySelector('.lecteur'), pp = document.getElementById('pp');
+  liste.innerHTML = D.map(([c, t, v], i) => `<li data-i="${i}"><button aria-label="Écouter ${t}">▶</button><div><span class="cote">${c}</span> · ${v}<br>${t}</div></li>`).join('');
+  let encours = -1;
+  document.documentElement.style.setProperty('--h-lecteur', '88px');
+  liste.addEventListener('click', (e) => {
+    const li = e.target.closest('li'); if (!li || !e.target.closest('button')) return;
+    const i = +li.dataset.i; const [c, t, v, f] = D[i];
+    if (encours !== i) { if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src); a.src = wav(f); encours = i; }
+    a.play(); lect.hidden = false;
+    document.getElementById('t').textContent = t; document.getElementById('s').textContent = `${c} · ${v}`;
+    liste.querySelectorAll('li').forEach((x) => x.setAttribute('aria-current', String(+x.dataset.i === i)));
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t, artist: v, album: c });
+  });
+  pp.onclick = () => (a.paused ? a.play() : a.pause());
+  a.onplay = () => { pp.textContent = '❚❚'; pp.setAttribute('aria-label', 'Pause'); };
+  a.onpause = () => { pp.textContent = '▶'; pp.setAttribute('aria-label', 'Reprendre'); };
+  new ResizeObserver(() => document.documentElement.style.setProperty('--h-lecteur', `${lect.getBoundingClientRect().height}px`)).observe(lect);
+  const n = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  document.getElementById('q').addEventListener('input', (e) => {
+    const q = n(e.target.value); liste.querySelectorAll('li').forEach((li) => { li.hidden = !n(li.textContent).includes(q); }); // l'audio n'est pas touché
+  });
+</script>
+</body>
+</html>

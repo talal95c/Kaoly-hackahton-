@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — seuil à un geste</title>
+<!--
+  Recette : quand l'expérience commence par du son (ou des capteurs), le geste exigé par le navigateur devient l'entrée.
+  - Un seul contrôle à l'écran, plein cadre, avec sa raison en une ligne.
+  - Pendant le premier son, le contenu se déploie derrière : pas d'écran d'attente.
+  - Ne pas utiliser si le premier geste du sujet est de chercher : le son vient alors après la recherche.
+  - Clavier : le bouton a le focus au chargement ; Entrée ou Espace l'activent.
+  - Mouvement réduit : le déploiement est immédiat.
+-->
+<style>
+  body { margin: 0; min-height: 100svh; font: 18px/1.4 system-ui, sans-serif; background: #1d2bff; color: #fff; }
+  .seuil { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; transition: opacity 400ms ease-out; }
+  .seuil button { width: 96px; height: 96px; border-radius: 50%; border: 2px solid #fff; background: transparent; color: #fff; font-size: 30px; cursor: pointer; }
+  .seuil button:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  .ouvert .seuil { opacity: 0; pointer-events: none; }
+  .seuil[hidden] { display: none; }
+  main { opacity: 0; transition: opacity 400ms ease-out; padding: 24px; }
+  .ouvert main { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .seuil, main { transition: none; } }
+</style>
+</head>
+<body>
+<div class="seuil"><div><button id="go" aria-label="Écouter le son de démonstration" aria-describedby="pourquoi" autofocus>▶</button><p id="pourquoi">Écouter une évocation de Lagrasse, 1964.<br>Son de substitution généré, pas un enregistrement original.</p></div></div>
+<main aria-live="polite" inert><h1>La Marion sus un pomièr</h1><p>Élise Barthès, chant · cote VO-014</p><p>Son de substitution généré pour cette démonstration.</p></main>
+<script>
+  document.getElementById('go').addEventListener('click', () => {
+    const ctx = new AudioContext(); const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.value = 330; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.05); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.5);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 2.6);
+    document.getElementById('go').disabled = true; document.querySelector('.seuil').inert = true; document.querySelector('main').inert = false;
+    document.body.classList.add('ouvert'); document.querySelector('main h1').setAttribute('tabindex', '-1'); document.querySelector('main h1').focus();
+    setTimeout(() => document.querySelector('.seuil').hidden = true, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 400);
+    o.onended = () => ctx.close();
+  });
+</script>
+</body>
+</html>

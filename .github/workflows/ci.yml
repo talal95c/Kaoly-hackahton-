@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.13
+      - run: uv sync --frozen
+      - name: Construire le socle
+        run: uv run python -m radar.socle.construire
+      - name: Tests
+        run: uv run pytest -q
+      - name: Aucun chiffre de référence en dur
+        run: python3 orchestration/scripts/controle_chiffres_en_dur.py
+      - name: Périmètre d'écriture de la PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 orchestration/scripts/controle_perimetre.py
+      - name: Contrôle de soumission des organisateurs
+        continue-on-error: true # tant que le README n'est pas final
+        run: python3 scripts/check_submission.py
+      - name: Fraîcheur du schéma
+        continue-on-error: true # TODO : retirer quand radar.registre.schema --verifier est stable
+        run: uv run python -m radar.registre.schema --verifier
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Présence du front
+        id: front
+        run: |
+          if [ -f web/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.front.outputs.present == 'true'
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        if: steps.front.outputs.present == 'true'
+        with:
+          node-version: 22
+      - name: Installer et construire
+        if: steps.front.outputs.present == 'true'
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build

@@ -14,3 +14,17 @@ node_modules/
 dist/
 .next/
 *.zip
+
+# Radar
+.claude/worktrees/
+var/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite-*
+.pytest_cache/
+.ruff_cache/
+web/node_modules/
+web/dist/
+docs/research/.cache/
+docs/research/out/

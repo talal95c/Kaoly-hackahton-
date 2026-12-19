@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — bandeau défilant pausable</title>
+<!--
+  Recette : marquee (bandeau qui défile sans fin) qui respecte la personne.
+  - Le contenu doit désigner quelque chose de réel et changeant (programme, arrivages, dates), sinon c'est un tic (S1-18).
+  - Pause au survol, au focus et par un bouton visible (WCAG 2.2.2 : tout mouvement de plus de 5 s doit pouvoir être arrêté).
+  - Le texte n'est lu qu'une fois par les lecteurs d'écran (la copie est aria-hidden).
+  - Mouvement réduit : bandeau immobile, en liste qui passe à la ligne.
+-->
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #111; color: #f4f1e8; }
+  .bandeau { display: flex; align-items: center; gap: 12px; border-block: 1px solid #444; padding: 0 0 0 16px; }
+  .fenetre { overflow: hidden; flex: 1; }
+  .piste { display: flex; width: max-content; animation: defile 40s linear infinite; }
+  .piste ul { display: flex; gap: 48px; margin: 0; padding: 14px 24px; list-style: none; white-space: nowrap; }
+  .piste li b { font-weight: 600; }
+  .bandeau:hover .piste, .bandeau:focus-within .piste, .bandeau.arrete .piste { animation-play-state: paused; }
+  button { min-width: 44px; min-height: 44px; background: none; color: inherit; border: 0; border-left: 1px solid #444; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #f4f1e8; outline-offset: -4px; }
+  @keyframes defile { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .piste { animation: none; width: auto; } .piste ul { flex-wrap: wrap; white-space: normal; gap: 8px 32px; } .piste ul[aria-hidden] { display: none; } button { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bandeau" role="region" aria-label="Arrivages de la semaine">
+  <div class="fenetre"><div class="piste">
+    <ul><li><b>Lundi</b> papier vergé, 3 rames</li><li><b>Mardi</b> fil de lin n° 18</li><li><b>Jeudi</b> cuir de chèvre teint</li><li><b>Vendredi</b> colle d’amidon</li></ul>
+    <ul aria-hidden="true"><li><b>Lundi</b> papier vergé, 3 rames</li><li><b>Mardi</b> fil de lin n° 18</li><li><b>Jeudi</b> cuir de chèvre teint</li><li><b>Vendredi</b> colle d’amidon</li></ul>
+  </div></div>
+  <button type="button" aria-pressed="false" aria-label="Arrêter le défilement">❚❚</button>
+</div>
+<script>
+  const b = document.querySelector('button'), z = document.querySelector('.bandeau');
+  b.addEventListener('click', () => { const on = z.classList.toggle('arrete'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Reprendre le défilement' : 'Arrêter le défilement'); b.textContent = on ? '▶' : '❚❚'; });
+</script>
+</body>
+</html>

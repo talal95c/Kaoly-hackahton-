@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — couverture à idée unique</title>
+<!--
+  Recette : premier écran tenu par une seule idée, sans titres secondaires, avec un mot ajusté à la largeur.
+  - Le mot principal est ajusté à la largeur réelle (mesure après chargement des polices), quelle que soit la longueur.
+  - Une seule phrase d'appui, une seule action ; pas d'eyebrow, pas de chiffres décoratifs.
+  - Test de la vignette : à 240 px de large, l'idée doit rester lisible (critique.mjs produit cette miniature).
+  - Remplacer le mot et l'image par l'idée propre au sujet du jour ; sans idée, ce gabarit ne sert à rien.
+-->
+<style>
+  body { margin: 0; background: #f0e9dc; color: #141210; font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif; }
+  .couv { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 16px; box-sizing: border-box; }
+  .marque { font-weight: 700; letter-spacing: .02em; }
+  .mot { align-self: center; justify-self: start; width: max-content; margin: 0; font-weight: 900; line-height: .82; letter-spacing: -.04em; white-space: nowrap; text-transform: uppercase; }
+  .pied { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+  .pied p { margin: 0; max-width: 34ch; font-size: 18px; font-family: Georgia, serif; }
+  a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; background: #141210; color: #f0e9dc; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #141210; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="couv">
+  <div class="marque">Atelier Brun &amp; Fils</div>
+  <h1 class="mot" id="mot">Chêne</h1>
+  <div class="pied"><p>Cette année, nous n'avons travaillé qu'une essence. Voici pourquoi.</p><a href="#lire">Lire l'histoire</a></div>
+</main>
+<script>
+  const mot = document.getElementById('mot');
+  function ajuster() {
+    mot.style.fontSize = '100px';
+    const cs = getComputedStyle(mot.parentElement); const dispo = mot.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    mot.style.fontSize = `${Math.floor(100 * dispo / mot.scrollWidth)}px`;
+  }
+  document.fonts.ready.then(ajuster); addEventListener('resize', ajuster); ajuster();
+</script>
+</body>
+</html>

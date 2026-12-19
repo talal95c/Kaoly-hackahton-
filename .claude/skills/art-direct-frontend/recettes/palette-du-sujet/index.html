@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — palette tirée du sujet</title>
+<!--
+  Recette : une palette se tire d'un objet ou d'une image du sujet, pas d'une tendance.
+  - Charger une photo locale (bois, étiquette, affiche, document) ; regroupement des pixels en 5 couleurs (k-moyennes).
+  - Rôles : fond (groupe le plus étendu), encre (plus fort contraste avec le fond), accent (plus forte chroma).
+  - Le contraste encre/fond est affiché ; un écran témoin est composé avec ces couleurs.
+  - Nommer ensuite chaque couleur par ce qu'elle désigne dans le sujet (« vernis », « tampon payé »).
+  Méthode identique à l'outil palettes.mjs de l'atelier, qui a mesuré les palettes de la base.
+-->
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; padding: 16px; max-width: 900px; margin: 0 auto; }
+  label.fichier { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid #111; cursor: pointer; }
+  label.fichier:focus-within { outline: 3px solid #1a6dff; outline-offset: 2px; }
+  input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .nuancier { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 16px 0; }
+  .nuancier div { padding: 48px 8px 8px; font-size: 13px; border: 1px solid #0002; }
+  .temoin { padding: 32px; } .temoin h2 { margin: 0 0 8px; font-size: 32px; } .temoin a { display: inline-block; margin-top: 12px; padding: 10px 16px; text-decoration: none; }
+  canvas { display: none; }
+</style>
+</head>
+<body>
+<h1>Palette tirée d'une image du sujet</h1>
+<label class="fichier">Choisir une image <input type="file" id="f" accept="image/*"></label>
+<p id="info" role="status">Aucune image. Un dégradé de démonstration est utilisé.</p>
+<div class="nuancier" id="n"></div>
+<section class="temoin" id="t"><h2>Atelier du Trait</h2><p>Un violoncelle commence par une façon d'écouter.</p><a href="#">Parler de mon instrument</a></section>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c'), g = c.getContext('2d', { willReadFrequently: true });
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = (p) => 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]);
+  const ctr = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const chroma = (p) => Math.max(...p) - Math.min(...p);
+  const hex = (p) => '#' + p.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  function analyser() {
+    const d = g.getImageData(0, 0, c.width, c.height).data, px = [];
+    for (let i = 0; i < d.length; i += 16) px.push([d[i], d[i + 1], d[i + 2]]);
+    const K = 5, tri = [...px].sort((a, b) => L(a) - L(b)); let cent = Array.from({ length: K }, (_, k) => tri[Math.floor((k + .5) * tri.length / K)]);
+    let lab = [];
+    for (let it = 0; it < 10; it++) {
+      lab = px.map((p) => { let m = 0, md = 1e9; cent.forEach((q, k) => { const dd = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (dd < md) { md = dd; m = k; } }); return m; });
+      cent = cent.map((q, k) => { const s = [0, 0, 0, 0]; px.forEach((p, i) => { if (lab[i] === k) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; } }); return s[3] ? [s[0] / s[3], s[1] / s[3], s[2] / s[3]] : q; });
+    }
+    const part = cent.map((_, k) => lab.filter((x) => x === k).length / lab.length);
+    const ordre = cent.map((p, k) => ({ p, part: part[k] })).sort((a, b) => b.part - a.part);
+    const fond = ordre[0], encre = ordre.slice(1).sort((a, b) => ctr(b.p, fond.p) - ctr(a.p, fond.p))[0];
+    const accent = ordre.filter((x) => x !== fond && x !== encre).sort((a, b) => chroma(b.p) - chroma(a.p))[0];
+    document.getElementById('n').innerHTML = ordre.map((x) => `<div style="background:${hex(x.p)};color:${L(x.p) > .3 ? '#111' : '#fff'}">${x === fond ? 'fond' : x === encre ? 'encre' : x === accent ? 'accent' : 'secondaire'}<br>${hex(x.p)} · ${Math.round(x.part * 100)} %</div>`).join('');
+    const t = document.getElementById('t'); t.style.background = hex(fond.p); t.style.color = hex(encre.p);
+    const a = t.querySelector('a'); a.style.background = hex(accent.p); a.style.color = ctr(accent.p, [255, 255, 255]) > ctr(accent.p, [0, 0, 0]) ? '#fff' : '#111';
+    document.getElementById('info').textContent = `Contraste encre sur fond : ${ctr(encre.p, fond.p).toFixed(1)}:1 ${ctr(encre.p, fond.p) >= 4.5 ? '(suffisant pour le texte courant)' : '(insuffisant : assombrir l’encre ou éclaircir le fond)'}.`;
+  }
+  function demo() { c.width = 200; c.height = 120; const gr = g.createLinearGradient(0, 0, 200, 120); gr.addColorStop(0, '#2a1a10'); gr.addColorStop(.5, '#b8783a'); gr.addColorStop(1, '#efe3cc'); g.fillStyle = gr; g.fillRect(0, 0, 200, 120); analyser(); }
+  document.getElementById('f').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const i = new Image(); i.onload = () => { c.width = 200; c.height = Math.round(200 * i.height / i.width); g.drawImage(i, 0, 0, c.width, c.height); analyser(); }; i.src = URL.createObjectURL(f); };
+  demo();
+</script>
+</body>
+</html>

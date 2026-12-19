@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — transition partagée (View Transitions)</title>
+<!--
+  Recette : une vignette devient l'image du détail ; l'œil suit ce qui devient quoi.
+  - document.startViewTransition() quand disponible, changement immédiat sinon ou en mouvement réduit.
+  - Un seul view-transition-name à la fois (posé juste avant la transition, retiré après), sinon la transition est sautée.
+  - L'ancien état est une image fixe non interactive pendant la sortie : durée courte (250 ms).
+  - Fréquence : occasionnelle. Sur une navigation faite cent fois par jour, préférer le changement immédiat.
+  - Retour (Échap ou bouton) : même transition en sens inverse, focus rendu à la vignette d'origine.
+-->
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f5f2ea; color: #191714; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 16px; }
+  .grille button { padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .grille button:focus-visible { outline: 3px solid #191714; outline-offset: 3px; }
+  .img { aspect-ratio: 4/5; border-radius: 6px; }
+  .detail { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .detail .img { aspect-ratio: 4/5; }
+  .detail button { min-height: 44px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  .detail button:focus-visible { outline: 3px solid #191714; outline-offset: 3px; }
+  @media (max-width: 700px) { .detail { grid-template-columns: 1fr; } }
+  ::view-transition-group(*) { animation-duration: 250ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+</style>
+</head>
+<body>
+<main id="vue"></main>
+<script>
+  const P = [['Pichet à anse', '#c8743a'], ['Bol à thé', '#4a6b5a'], ['Assiette creuse', '#b9a27c'], ['Vase haut', '#2f3a55']];
+  const vue = document.getElementById('vue'); let origine = 0;
+  const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function transition(maj, el) {
+    if (!document.startViewTransition || reduit()) { maj(); return; }
+    if (el) el.style.viewTransitionName = 'piece';
+    const t = document.startViewTransition(() => { if (el) el.style.viewTransitionName = ''; maj(); const n = vue.querySelector('[data-vt]'); if (n) n.style.viewTransitionName = 'piece'; });
+    t.finished.finally(() => vue.querySelectorAll('[data-vt]').forEach((n) => (n.style.viewTransitionName = '')));
+  }
+  function grille(focus) {
+    vue.innerHTML = `<div class="grille">${P.map(([n, c], i) => `<button data-i="${i}" ${i === focus ? 'data-vt' : ''}><div class="img" style="background:${c}"></div>${n}</button>`).join('')}</div>`;
+    vue.querySelectorAll('button').forEach((b) => b.onclick = () => { origine = +b.dataset.i; transition(() => detail(origine), b.querySelector('.img')); });
+    if (focus != null) vue.querySelector(`[data-i="${focus}"]`).focus();
+  }
+  function detail(i) {
+    const [n, c] = P[i];
+    vue.innerHTML = `<div class="detail"><div class="img" data-vt style="background:${c}"></div><div><h1>${n}</h1><p>Grès tourné, cuisson au bois.</p><button id="retour">Retour (Échap)</button></div></div>`;
+    const r = document.getElementById('retour'); r.onclick = retour; r.focus();
+  }
+  function retour() { transition(() => grille(origine), vue.querySelector('[data-vt]')); }
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && vue.querySelector('.detail')) retour(); });
+  grille();
+</script>
+</body>
+</html>

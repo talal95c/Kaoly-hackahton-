@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — résumé d'erreurs focalisé</title>
+<!--
+  Recette : à l'envoi d'un formulaire invalide, un résumé des erreurs apparaît en tête et reçoit le focus ;
+  chaque erreur est un lien vers son champ ; chaque champ porte aussi son message (aria-describedby, aria-invalid).
+  - Messages qui disent quoi faire, avec un exemple.
+  - Aucune animation ; le résumé se voit sans défilement.
+-->
+<style>
+  body { margin: 0; font: 18px/1.5 system-ui, sans-serif; } main { max-width: 600px; margin: 0 auto; padding: 16px; }
+  .resume { border: 4px solid #b10e1e; padding: 16px; margin-bottom: 24px; } .resume h2 { margin: 0 0 8px; font-size: 20px; }
+  .resume a { color: #b10e1e; font-weight: 700; } label { display: block; font-weight: 700; margin-top: 16px; }
+  input { font: inherit; font-size: 18px; width: 100%; box-sizing: border-box; padding: 10px; border: 2px solid #0b0c0c; }
+  input[aria-invalid=true] { border-color: #b10e1e; } .erreur { color: #b10e1e; font-weight: 700; margin: 4px 0; }
+  button { margin-top: 24px; min-height: 48px; padding: 0 20px; font: inherit; font-weight: 700; background: #00703c; color: #fff; border: 0; }
+  :focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Demander un rendez-vous</h1>
+  <div class="resume" id="resume" tabindex="-1" hidden><h2>Il y a un problème</h2><ul id="liste"></ul></div>
+  <form id="f" novalidate>
+    <label for="nom">Nom</label><p class="erreur" id="e-nom" hidden></p><input id="nom" autocomplete="name">
+    <label for="tel">Téléphone</label><p class="erreur" id="e-tel" hidden></p><input id="tel" type="tel" autocomplete="tel" inputmode="tel">
+    <button>Envoyer la demande</button>
+  </form>
+</main>
+<script>
+  const regles = { nom: [(v) => v.trim().length > 1, 'Indiquez votre nom.'], tel: [(v) => /^0[1-9](\s?\d{2}){4}$/.test(v.trim()), 'Indiquez un numéro à 10 chiffres, par exemple 06 12 34 56 78.'] };
+  document.getElementById('f').onsubmit = (e) => {
+    e.preventDefault(); const err = [];
+    for (const [id, [ok, msg]] of Object.entries(regles)) {
+      const i = document.getElementById(id), p = document.getElementById('e-' + id), bon = ok(i.value);
+      i.setAttribute('aria-invalid', String(!bon)); p.hidden = bon; p.textContent = bon ? '' : msg;
+      if (bon) i.removeAttribute('aria-describedby'); else { i.setAttribute('aria-describedby', 'e-' + id); err.push([id, msg]); }
+    }
+    const r = document.getElementById('resume');
+    if (err.length) { document.getElementById('liste').innerHTML = err.map(([id, m]) => `<li><a href="#${id}">${m}</a></li>`).join(''); r.hidden = false; r.focus(); }
+    else { r.hidden = true; alert('Demande enregistrée (démonstration, aucun envoi).'); }
+  };
+  document.getElementById('liste').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); document.getElementById(a.hash.slice(1)).focus(); } });
+</script>
+</body>
+</html>

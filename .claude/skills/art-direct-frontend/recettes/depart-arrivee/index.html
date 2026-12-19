@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — départ et arrivée</title>
+<!--
+  Recette : le déplacement est une séquence (gri-depart-arrivee). Deux champs, un choix d'heure, une action, puis les étapes.
+  - Bouton d'inversion des champs accessible au clavier (libellé explicite).
+  - Résultat en liste ordonnée d'étapes, couleurs de lignes doublées d'un nom de ligne.
+  - Démo : itinéraire fictif calculé localement.
+-->
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f6f6f4; }
+  form { background: #fff; padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px; max-width: 520px; margin: 0 auto; }
+  label { font-size: 13px; color: #555; } input, select { font: inherit; font-size: 16px; padding: 10px; border: 1px solid #bbb; width: 100%; box-sizing: border-box; }
+  .champs { display: grid; gap: 8px; } button { min-height: 44px; min-width: 44px; font: inherit; cursor: pointer; }
+  .go { grid-column: 1 / -1; background: #111; color: #fff; border: 0; font-weight: 700; }
+  ol { max-width: 520px; margin: 16px auto; padding: 0 16px; list-style: none; } li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #ddd; }
+  .ligne { font-weight: 700; color: #fff; text-align: center; border-radius: 4px; padding: 2px 0; align-self: start; }
+  :focus-visible { outline: 3px solid #1a6dff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<form id="f">
+  <div class="champs"><label>Départ <input id="a" value="Gare"></label><label>Arrivée <input id="b" value="Musée des Beaux-Arts"></label>
+  <label>Quand <select><option>Partir maintenant</option><option>Arriver à…</option></select></label></div>
+  <button type="button" id="inv" aria-label="Inverser départ et arrivée">⇅</button>
+  <button class="go">Itinéraire</button>
+</form>
+<ol id="r" aria-live="polite"></ol>
+<script>
+  const r = document.getElementById('r');
+  document.getElementById('inv').onclick = () => { const a = document.getElementById('a'), b = document.getElementById('b'); [a.value, b.value] = [b.value, a.value]; };
+  document.getElementById('f').onsubmit = (e) => { e.preventDefault();
+    const a = document.getElementById('a').value, b = document.getElementById('b').value;
+    r.innerHTML = [['🚶', '#777', `Marcher jusqu'à l'arrêt ${a} · 3 min`], ['T2', '#c0392b', 'Tram T2 direction Centre · 4 arrêts · 9 min'], ['🚶', '#777', `Marcher jusqu'à ${b} · 5 min`]]
+      .map(([l, c, t]) => `<li><span class="ligne" style="background:${c}">${l}</span><span>${t}</span></li>`).join(''); };
+</script>
+</body>
+</html>

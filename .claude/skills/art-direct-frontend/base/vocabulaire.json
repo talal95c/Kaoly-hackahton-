@@ -1,0 +1,9 @@
+{
+  "facettes": {
+    "dimension": ["composition", "typographie", "couleur", "image", "mouvement", "interaction", "contenu", "navigation", "son", "donnees"],
+    "intensite": ["sobre", "affirme", "spectaculaire"],
+    "cout": ["faible", "moyen", "eleve"],
+    "support": ["mobile-d-abord", "bureau-d-abord", "les-deux"],
+    "periode": ["intemporel", "date"]
+  }
+}

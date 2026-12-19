@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — tracé SVG progressif</title>
+<!--
+  Recette : un trait se dessine selon la position de défilement (tec-trace-svg-progressif) : plan, trajet, geste d'atelier.
+  - Longueur mesurée par getTotalLength() ; stroke-dashoffset piloté par la progression.
+  - Arrêt et retour redonnent le même tracé (piloté par la position).
+  - Mouvement réduit : tracé complet affiché d'emblée.
+  - Le contour en filigrane évite un premier écran vide : le trait se dessine par-dessus un repère visible.
+-->
+<style>
+  body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #f4f0e6; color: #222; }
+  .piste { height: 300svh; } .scene { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 16px; }
+  svg { width: 100%; max-height: 90svh; } path { fill: none; stroke: #7a3b1d; stroke-width: 3; } path.guide { stroke: #7a3b1d33; stroke-width: 1.5; stroke-dasharray: 4 6; }
+  @media (max-width: 700px) { .scene { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: start; padding-top: 16px; box-sizing: border-box; } svg { height: 100%; max-height: 62svh; } h1 { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="piste"><div class="scene">
+  <div><h1>La voûte</h1><p>La table se creuse au rabot ; le contour se relève au compas.</p><p id="pc" role="status"></p></div>
+  <svg viewBox="0 0 300 500" aria-hidden="true"><path class="guide" d="M150 20 C 60 20 50 110 90 150 C 40 180 30 230 80 260 C 20 300 20 440 150 480 C 280 440 280 300 220 260 C 270 230 260 180 210 150 C 250 110 240 20 150 20 Z"/><path id="p" d="M150 20 C 60 20 50 110 90 150 C 40 180 30 230 80 260 C 20 300 20 440 150 480 C 280 440 280 300 220 260 C 270 230 260 180 210 150 C 250 110 240 20 150 20 Z"/></svg>
+</div></div>
+<script>
+  const p = document.getElementById('p'), L = p.getTotalLength(), piste = document.querySelector('.piste');
+  p.style.strokeDasharray = L;
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  function rendre() {
+    const r = piste.getBoundingClientRect(); const x = reduit.matches ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    p.style.strokeDashoffset = L * (1 - x); document.getElementById('pc').textContent = `Contour relevé à ${Math.round(x * 100)} %`;
+  }
+  addEventListener('scroll', rendre, { passive: true }); reduit.addEventListener('change', rendre); rendre();
+</script>
+</body>
+</html>

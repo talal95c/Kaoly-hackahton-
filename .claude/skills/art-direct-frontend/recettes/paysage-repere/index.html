@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — paysage à repère d'échelle</title>
+<!--
+  Recette : héros paysage avec un repère minuscule qui donne l'échelle et le sens (ici une silhouette sur un chemin).
+  - Le repère est nommé (#repere) : le recadrage mobile s'ancre sur lui au lieu du centre de l'image.
+  - Sur format portrait, le texte monte et le repère passe sous l'action : le regard descend titre → bouton → repère.
+  - Vérification : mesurer la part visible de #repere à 390 et 1440 px (elle doit rester 100 %).
+  - Variante au défilement, seulement si elle révèle une information nouvelle (par ex. ce qu'il y a derrière la crête).
+  - Peinture vectorielle d'étude ; remplacer par une illustration propre au sujet, en gardant le repère et son ancrage.
+-->
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, sans-serif; color: #fff; background: #2a1712; }
+  .scene { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .texte { position: absolute; inset: 22% 16px auto; text-align: center; }
+  h1 { margin: 0 auto 22px; max-width: 16ch; font-size: clamp(30px, 5.2vw, 68px); line-height: 1.04; font-weight: 600; text-wrap: balance; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; text-decoration: none; color: #20120d; background: #fff; }
+  a.second { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+  a:focus-visible { outline: 3px solid #ffd9a8; outline-offset: 3px; }
+  @media (max-aspect-ratio: 3/4) { .texte { inset: 9% 16px auto; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<main class="scene">
+  <svg id="paysage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16202e"/><stop offset="1" stop-color="#3a2a3a"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#ciel)"/>
+    <path d="M0 0 H520 C 470 260 560 420 470 640 L 0 900Z" fill="#2c4060"/>
+    <path d="M1600 0 H1080 C 1140 280 1040 440 1130 650 L 1600 900Z" fill="#26385a"/>
+    <path d="M0 900 L 760 600 Q 800 585 840 600 L 1600 900Z" fill="#a2321f"/>
+    <g id="repere" fill="#120a08"><rect x="795" y="560" width="10" height="26" rx="4"/><circle cx="800" cy="553" r="6"/></g>
+  </svg>
+  <div class="texte">
+    <h1>Livrez l'automatisation, pas le code de liaison</h1>
+    <div class="actions"><a href="#essai">Essayer</a><a class="second" href="#doc">Lire la doc</a></div>
+  </div>
+</main>
+<script>
+  // Ancrage du cadrage sur le repère quand l'écran est en portrait.
+  const svg = document.getElementById('paysage');
+  function cadrer() {
+    if (innerWidth < innerHeight) {
+      const largeur = 900 * innerWidth / innerHeight;           // largeur de viewBox visible à hauteur pleine
+      svg.setAttribute('viewBox', `${800 - largeur / 2} 0 ${largeur} 900`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+    } else { svg.setAttribute('viewBox', '0 0 1600 900'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); }
+  }
+  addEventListener('resize', cadrer); cadrer();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — saisie et rendu dans la même vue</title>
+<!--
+  Recette : l'écran de départ est déjà l'outil (gri-saisie-et-rendu). Chaque frappe met le rendu à jour, à la même place.
+  - Aucun écran d'accueil ; une valeur d'exemple est déjà saisie.
+  - Le rendu a une description textuelle mise à jour (role="status") pour les lecteurs d'écran.
+  - Pas d'animation du rendu : le changement est immédiat.
+-->
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; min-height: 100svh; }
+  aside { border-right: 1px solid #ddd; padding: 16px; } label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  input[type=range] { width: 100%; min-height: 44px; } output { font-variant-numeric: tabular-nums; }
+  svg { width: 100%; height: 100%; } #desc { padding: 0 16px; color: #555; }
+  @media (max-width: 700px) { body { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid #ddd; } svg { height: 60svh; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1 style="font-size:20px;margin:0">Taux d'intérêt composé</h1>
+  <label for="c">Capital <output id="oc">1 000</output> €</label><input id="c" type="range" min="100" max="10000" step="100" value="1000">
+  <label for="t">Taux annuel <output id="ot">3</output> %</label><input id="t" type="range" min="0" max="12" step="0.5" value="3">
+  <label for="n">Durée <output id="on">20</output> ans</label><input id="n" type="range" min="1" max="40" value="20">
+</aside>
+<main><svg id="g" viewBox="0 0 600 400" role="img" aria-labelledby="desc"></svg><p id="desc" role="status"></p></main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  function rendre() {
+    const c = +$('c').value, t = +$('t').value / 100, n = +$('n').value;
+    $('oc').textContent = c.toLocaleString('fr-FR'); $('ot').textContent = $('t').value; $('on').textContent = n;
+    const pts = Array.from({ length: n + 1 }, (_, i) => c * (1 + t) ** i); const max = pts.at(-1);
+    $('g').innerHTML = pts.map((v, i) => `<rect x="${20 + i * 560 / (n + 1)}" y="${380 - 340 * v / max}" width="${Math.max(2, 560 / (n + 1) - 2)}" height="${340 * v / max}" fill="#2b4c7e"/>`).join('');
+    $('desc').textContent = `Après ${n} ans : ${Math.round(max).toLocaleString('fr-FR')} €.`;
+  }
+  document.querySelectorAll('input').forEach((i) => i.addEventListener('input', rendre)); rendre();
+</script>
+</body>
+</html>

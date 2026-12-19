@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — image tramée qui réagit à la lumière</title>
+<!--
+  Recette : tramage ordonné (matrice de Bayer 8×8) d'une image, éclairée par une lumière qui suit le pointeur.
+  - Tramage ordonné : stable quand l'image bouge (la diffusion d'erreur scintille).
+  - La « profondeur » est ici une forme procédurale (une tête stylisée) ; remplacer drawSource() par une
+    vraie photo + sa carte de profondeur (dessinées dans le canevas source) pour un portrait réel.
+  - Calcul en espace linéaire pour que les gris ne s'éclaircissent pas trop vite.
+  - Mouvement réduit ou pointeur absent : lumière fixe, une seule image calculée.
+  - Le contenu (nom, phrase) reste en HTML, au-dessus du canevas, lisible et focalisable.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; background: #0b0d10; color: #dfe6ea; font: 16px/1.4 ui-monospace, Menlo, monospace; display: grid; }
+  canvas { grid-area: 1 / 1; width: 100%; height: 100svh; image-rendering: pixelated; display: block; }
+  header { grid-area: 1 / 1; align-self: center; display: flex; justify-content: space-between; gap: 24px; padding: 0 24px; pointer-events: none; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: clamp(22px, 3vw, 34px); letter-spacing: .04em; text-transform: uppercase; }
+  p { margin: 0; max-width: 30ch; text-transform: uppercase; font-size: 13px; letter-spacing: .06em; }
+  a { pointer-events: auto; color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  /* Écran étroit : le texte quitte la figure et se pose en bas sur un voile, pour rester lisible. */
+  @media (max-width: 700px) { header { align-self: end; flex-direction: column; gap: 8px; padding: 16px; background: linear-gradient(transparent, #0b0d10 35%); } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+  <h1>Atelier Vasseur</h1>
+  <p>Atelier fictif — silhouette procédurale d’étude. <a href="#contact">Prendre rendez-vous</a></p>
+</header>
+<script>
+  const c = document.getElementById('c'); const ctx = c.getContext('2d');
+  const src = document.createElement('canvas'); const sctx = src.getContext('2d', { willReadFrequently: true });
+  const BAYER = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map((v) => (v + 0.5) / 64);
+  const PIX = 3; // taille d'un point tramé, en pixels CSS
+  let W, H, alb, haut, lum = { x: 0.3, y: 0.35 };
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function drawSource() {
+    // Forme procédurale : un buste éclairé ; remplacer par une photo et sa carte de profondeur.
+    W = Math.ceil(innerWidth / PIX); H = Math.ceil(innerHeight / PIX);
+    src.width = W; src.height = H; alb = new Float32Array(W * H); haut = new Float32Array(W * H);
+    const cx = W * 0.5, cy = H * 0.45, rx = Math.min(W, H) * 0.18, ry = rx * 1.3;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const dx = (x - cx) / rx, dy = (y - cy) / ry; const tete = 1 - dx * dx - dy * dy;
+      const ex = (x - cx) / (rx * 2.6), ey = (y - (cy + ry * 1.9)) / (ry * 1.1); const epaules = 1 - ex * ex - ey * ey;
+      const h = Math.max(tete > 0 ? Math.sqrt(tete) : 0, epaules > 0 ? Math.sqrt(epaules) * 0.7 : 0);
+      haut[i] = h; alb[i] = h > 0 ? 0.75 : 0.04 + 0.03 * ((x ^ y) & 1);
+    }
+  }
+  function render() {
+    const img = ctx.createImageData(W, H); const d = img.data;
+    const lx = lum.x * W, ly = lum.y * H;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      // Normale depuis le gradient de hauteur, lumière directionnelle vers le pointeur.
+      const nx = (haut[i - 1] - haut[i + 1]) * 6, ny = (haut[i - W] - haut[i + W]) * 6, nz = 1;
+      let vx = lx - x, vy = ly - y, vz = Math.min(W, H) * 0.4; const vl = Math.hypot(vx, vy, vz); vx /= vl; vy /= vl; vz /= vl;
+      const nl = Math.hypot(nx, ny, nz); const diff = Math.max(0, (nx * vx + ny * vy + nz * vz) / nl);
+      const lin = alb[i] * (0.12 + 0.88 * diff);                  // luminance linéaire
+      const seuil = BAYER[(y & 7) * 8 + (x & 7)];
+      const on = Math.pow(lin, 1 / 2.2) > seuil;                    // comparaison en espace perçu
+      const o = i * 4; d[o] = on ? 210 : 8; d[o + 1] = on ? 228 : 10; d[o + 2] = on ? 236 : 14; d[o + 3] = 255;
+    }
+    c.width = W; c.height = H; ctx.putImageData(img, 0, 0);
+  }
+  let attente = false;
+  addEventListener('pointermove', (e) => {
+    if (reduit.matches) return;
+    lum = { x: e.clientX / innerWidth, y: e.clientY / innerHeight };
+    if (!attente) { attente = true; requestAnimationFrame(() => { attente = false; render(); }); }
+  });
+  addEventListener('resize', () => { drawSource(); render(); });
+  drawSource(); render();
+</script>
+</body>
+</html>

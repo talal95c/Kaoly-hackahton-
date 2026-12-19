@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — révélation de titre par lignes</title>
+<!--
+  Recette : le titre se révèle ligne par ligne, par masque, une seule fois, quand il entre dans le cadre.
+  - Les lignes sont calculées après rendu (donc justes pour la police et la largeur réelles), recalculées au redimensionnement.
+  - Le texte reste un seul élément h2 lisible par les lecteurs d'écran (les lignes sont aria-hidden, le texte d'origine est conservé).
+  - Durée de départ : 600 ms par ligne, décalage 80 ms ; à réserver à un écran d'entrée vu une fois, jamais sur une action fréquente.
+  - Mouvement réduit : titre affiché immédiatement.
+  - Sans JavaScript : titre visible normalement.
+-->
+<style>
+  body { margin: 0; background: #faf7f0; color: #1d1a16; font: 18px/1.5 Georgia, serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  section { min-height: 90svh; display: grid; align-content: center; }
+  h2 { font-size: clamp(36px, 8vw, 104px); line-height: .98; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  .ligne { display: block; overflow: hidden; padding-bottom: .06em; }
+  .ligne > span { display: block; transform: translateY(105%); transition: transform 600ms cubic-bezier(.2, .7, .1, 1); }
+  .vu .ligne > span { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .ligne > span { transform: none; transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section><p>Défiler vers le bas.</p></section>
+  <section><h2 class="revele">Les collectages des Corbières, village par village</h2><p>Douze enregistrements faits entre 1962 et 1987.</p></section>
+  <section><h2 class="revele">Une voix, un lieu, une cote</h2></section>
+</main>
+<script>
+  function decouper(h) {
+    const texte = h.dataset.texte ?? h.textContent.trim(); h.dataset.texte = texte;
+    h.textContent = texte;                                   // retour à l'état simple pour mesurer
+    const mots = texte.split(' '); h.innerHTML = mots.map((m) => `<span class="m">${m}</span>`).join(' ');
+    const lignes = []; let top = null;
+    for (const s of h.querySelectorAll('.m')) { const t = s.offsetTop; if (t !== top) { lignes.push([]); top = t; } lignes.at(-1).push(s.textContent); }
+    h.setAttribute('aria-label', texte);
+    h.innerHTML = lignes.map((l, i) => `<span class="ligne" aria-hidden="true"><span style="transition-delay:${i * 80}ms">${l.join(' ')}</span></span>`).join('');
+  }
+  const titres = [...document.querySelectorAll('.revele')];
+  const relancer = () => titres.forEach((h) => { const vu = h.classList.contains('vu'); decouper(h); if (vu) h.classList.add('vu'); });
+  relancer();
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { threshold: 0.4 });
+  titres.forEach((h) => io.observe(h));
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(relancer, 150); });
+</script>
+</body>
+</html>

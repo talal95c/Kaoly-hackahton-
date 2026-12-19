@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — registre au clavier</title>
+<!--
+  Recette : liste dense d'outil quotidien.
+  - Pointeur de ligne (contour) distinct de la sélection (fond) ; ↑ ↓ déplacent, Espace sélectionne, Entrée ouvre le détail, Échap revient.
+  - Une touche par action fréquente (R règlement, / recherche, ? aide), désactivées pendant la saisie dans un champ.
+  - Aucune animation sur ces actions. Montants en chiffres tabulaires, alignés à droite, signe moins U+2212.
+  - Le focus revient à la ligne d'origine en fermant le détail.
+  - Un seul arrêt de tabulation pour toute la liste (roving tabindex), les flèches font le reste. La recherche ne laisse focaliser que les lignes visibles.
+-->
+<style>
+  :root { --encre: #16181b; --filet: #d9d6cf; --pointeur: #1f4fd1; --sel: #e7edff; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--encre); background: #fbfaf7; display: grid; grid-template-columns: minmax(0,1fr) 340px; grid-template-rows: auto 1fr auto; min-height: 100svh; }
+  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 2px solid var(--encre); }
+  input { font: inherit; font-size: 16px; padding: 6px 10px; border: 1px solid var(--filet); min-width: 260px; }
+  main { min-width: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--filet); text-align: left; white-space: nowrap; }
+  td.client { white-space: normal; }
+  th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr[aria-selected="true"] { background: var(--sel); }
+  tr:focus { outline: 2px solid var(--pointeur); outline-offset: -2px; }
+  .etat-retard { color: #a3271c; } .etat-retard::before { content: "▲ "; }
+  .etat-payee::before { content: "● "; } .etat-avoir::before { content: "− "; }
+  aside { border-left: 1px solid var(--filet); padding: 16px; }
+  kbd { border: 1px solid var(--filet); border-radius: 3px; padding: 0 4px; font-size: 12px; }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; } header { flex-wrap: wrap; } header label { min-width: 0; width: 100%; } input { min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; } th, td { padding-inline: 6px; } tbody tr { height: 44px; } aside button { min-height: 44px; } aside { border-left: 0; border-top: 1px solid var(--filet); } th:nth-child(4), td:nth-child(4) { white-space: normal; } }
+  footer { grid-column: 1 / -1; padding: 6px 16px; border-top: 1px solid var(--filet); font-size: 12px; }
+</style>
+</head>
+<body>
+<header><strong>Registre</strong><label>Rechercher <input id="q" type="search" placeholder="N°, client, montant"></label></header>
+<main>
+  <table aria-label="Factures">
+    <thead><tr><th>N°</th><th>Client</th><th class="n">TTC €</th><th>État</th></tr></thead>
+    <tbody id="lignes"></tbody>
+  </table>
+  <p id="vide" role="status" hidden>Aucune facture ne correspond à la recherche.</p>
+</main>
+<aside id="detail" aria-live="polite"><p>Entrée ouvre la ligne courante ici.</p></aside>
+<footer><kbd>↑</kbd><kbd>↓</kbd> ligne · <kbd>Espace</kbd> sélection · <kbd>Entrée</kbd> ouvrir · <kbd>R</kbd> règlement · <kbd>/</kbd> chercher · <kbd>Échap</kbd> revenir</footer>
+<script>
+  const F = [['F-0412', 'SCI Les Tilleuls', 14976, 'envoyée'], ['F-0411', 'Mairie de Saint-Amand-en-Puisaye — services techniques', 3858.6, 'envoyée'], ['F-0410', 'Mme Hélène Roux', 94.6, 'retard'], ['A-0031', 'SCI Les Tilleuls', -780, 'avoir'], ['F-0409', 'Ébénisterie Coste', 2328, 'payee']];
+  const fmt = (v) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { minimumFractionDigits: 2 });
+  const tb = document.getElementById('lignes'); const detail = document.getElementById('detail');
+  tb.innerHTML = F.map(([n, c, m, e], i) => `<tr tabindex="${i ? -1 : 0}" aria-selected="false" data-i="${i}"><td>${n}</td><td class="client">${c}</td><td class="n">${fmt(m)}</td><td class="etat-${e}">${e === 'payee' ? 'payée' : e === 'retard' ? 'en retard' : e}</td></tr>`).join('');
+  const lignes = [...tb.rows]; let cur = 0;
+  const q = document.getElementById('q');
+  const visibles = () => lignes.filter(r => !r.hidden);
+  const aller = (i) => {
+    const cible = lignes[i] && !lignes[i].hidden ? lignes[i] : visibles()[0];
+    lignes.forEach(r => r.tabIndex = -1);
+    if (!cible) { q.focus(); return; }
+    cur = +cible.dataset.i; cible.tabIndex = 0; cible.focus();
+  };
+  const deplacer = delta => { const v = visibles(), index = v.indexOf(lignes[cur]); const cible = v[Math.max(0,Math.min(v.length-1,index+delta))]; if (cible) aller(+cible.dataset.i); };
+  const normaliser = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  q.addEventListener('input', () => {
+    lignes.forEach(r => { r.hidden = !normaliser(r.textContent).includes(normaliser(q.value)); r.tabIndex = -1; });
+    const v = visibles(); document.getElementById('vide').hidden = v.length > 0;
+    if (v.length) { if (lignes[cur].hidden) cur = +v[0].dataset.i; lignes[cur].tabIndex = 0; }
+  });
+  tb.addEventListener('focusin',e => { const r=e.target.closest('tr'); if(r) { lignes.forEach(x=>x.tabIndex=-1); cur=+r.dataset.i; r.tabIndex=0; } });
+  tb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { deplacer(1); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { deplacer(-1); e.preventDefault(); }
+    else if (e.key === ' ') { const r = lignes[cur]; r.setAttribute('aria-selected', String(r.getAttribute('aria-selected') !== 'true')); e.preventDefault(); }
+    else if (e.key === 'Enter') { const [n, c, m] = F[cur]; detail.innerHTML = `<h2>${n}</h2><p>${c}</p><p style="font-variant-numeric:tabular-nums">TTC ${fmt(m)} €</p><button id="fermer">Fermer (Échap)</button>`; detail.querySelector('button').onclick = () => aller(cur); detail.querySelector('button').focus(); }
+    else if (e.key.toLowerCase() === 'r') { detail.innerHTML = `<h2>Règlement ${F[cur][0]}</h2><label>Montant <input id="mt" value="${fmt(F[cur][2])}"></label>`; detail.querySelector('input').focus(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const champ = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (e.key === 'Escape') { aller(cur); return; }
+    if (champ) return;
+    if (e.key === '/') { e.preventDefault(); document.getElementById('q').focus(); }
+  });
+  lignes[0].focus();
+</script>
+</body>
+</html>

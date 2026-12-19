@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — affiche asymétrique</title>
+<!--
+  Recette : une forme immense occupe les deux tiers, l'information pratique tient en table minuscule (gri-affiche-asymetrique).
+  - L'échelle fait la hiérarchie : pas de titres secondaires.
+  - Mobile : la forme passe en haut, la table dessous, même ordre de lecture.
+  - Remplacer les anneaux par une forme propre au sujet (onde, plan, instrument), dessinée en SVG.
+-->
+<style>
+  body { margin: 0; background: #f2efe8; color: #111; font: 15px/1.35 "Helvetica Neue", Arial, sans-serif; }
+  .affiche { min-height: 100svh; display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding: 24px; box-sizing: border-box; }
+  svg { width: 100%; height: 100%; max-height: 92svh; }
+  .table { align-self: end; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px; }
+  .table dt { text-align: right; color: #555; } .table dd { margin: 0; }
+  h1 { grid-column: 1 / -1; margin: 0 0 12px; font-size: 13px; font-weight: 700; text-transform: lowercase; letter-spacing: .02em; }
+  a { color: inherit; } a:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .billet { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-top: 12px; background: #111; color: #f2efe8; text-decoration: none; }
+  @media (max-width: 700px) { .affiche { grid-template-columns: 1fr; } svg { max-height: 60svh; } }
+</style>
+</head>
+<body>
+<main class="affiche">
+  <svg viewBox="0 0 600 600" role="img" aria-label="Cercles concentriques noirs et blancs"><g fill="none" stroke="#111"><circle cx="420" cy="380" r="60" stroke-width="40"/><circle cx="420" cy="380" r="150" stroke-width="40"/><circle cx="420" cy="380" r="240" stroke-width="40"/><circle cx="420" cy="380" r="330" stroke-width="40"/></g></svg>
+  <dl class="table">
+    <h1>orchestre de chambre — saison 2027</h1>
+    <dt>quand</dt><dd>samedi 12 juin, 20 h</dd>
+    <dt>où</dt><dd>Halle aux grains</dd>
+    <dt>programme</dt><dd>Beethoven, quatuors op. 59</dd>
+    <dt>durée</dt><dd>1 h 40 avec entracte</dd>
+    <dt>tarif</dt><dd>18 € · 9 € réduit</dd>
+    <dt></dt><dd><a class="billet" href="#billets">Billets</a></dd>
+  </dl>
+</main>
+</body>
+</html>
