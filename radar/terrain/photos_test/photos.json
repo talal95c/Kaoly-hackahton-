@@ -1,0 +1,67 @@
+[
+ {
+  "id": "compresseur_lg",
+  "fichier": "compresseur_lg.jpg",
+  "legende": "Compresseur frigorifique LG NSA24LACG, étiquette R134a",
+  "source": "https://commons.wikimedia.org/wiki/File:0416999-2h.JPG",
+  "auteur": "Kshew12",
+  "licence": "CC BY-SA 3.0",
+  "attendu": {
+   "fluide": "R134a",
+   "charge_kg": null,
+   "annee": null
+  }
+ },
+ {
+  "id": "embraco_fgt80ha",
+  "fichier": "embraco_fgt80ha.jpg",
+  "legende": "Compresseur Embraco FGT 80HA, étiquette R134a, date 06/DEC/99",
+  "source": "https://commons.wikimedia.org/wiki/File:Embraco_compressor.jpg",
+  "auteur": "Kristoferb",
+  "licence": "CC BY-SA 3.0",
+  "attendu": {
+   "fluide": "R134a",
+   "charge_kg": null,
+   "annee": 1999
+  }
+ },
+ {
+  "id": "embraco_em2z60hlt",
+  "fichier": "embraco_em2z60hlt.jpg",
+  "legende": "Compresseur Embraco EM2Z 60HLT, R134a, date 06/NOV/09",
+  "source": "https://commons.wikimedia.org/wiki/File:Embraco_Compressor.JPG",
+  "auteur": "Ente75",
+  "licence": "CC0",
+  "attendu": {
+   "fluide": "R134a",
+   "charge_kg": null,
+   "annee": 2009
+  }
+ },
+ {
+  "id": "bouteille_r404a",
+  "fichier": "bouteille_r404a.jpg",
+  "legende": "Bouteille de fluide Kryon 404A (R404A), 750 g net",
+  "source": "https://commons.wikimedia.org/wiki/File:R404a_K%C3%A4ltemittel.jpg",
+  "auteur": "Julius Baum",
+  "licence": "CC BY-SA 4.0",
+  "attendu": {
+   "fluide": "R404A",
+   "charge_kg": 0.75,
+   "annee": null
+  }
+ },
+ {
+  "id": "bitzer_4nes",
+  "fichier": "bitzer_4nes.jpg",
+  "legende": "Compresseur Bitzer 4NES-14Y-40P (plaque sans fluide : cas limite)",
+  "source": "https://commons.wikimedia.org/wiki/File:Compressor_Bitzer_4NES-14Y-40P.jpg",
+  "auteur": "(voir page Commons)",
+  "licence": "CC BY-SA 4.0",
+  "attendu": {
+   "fluide": null,
+   "charge_kg": null,
+   "annee": null
+  }
+ }
+]

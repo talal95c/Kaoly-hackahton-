@@ -481,7 +481,10 @@ def relancer(requete: Request) -> s.ReponseRelance:
     return s.ReponseRelance(execution_id=ident, deja_en_cours=deja)
 
 
-@app.get("/api/executions/flux")
+@app.get(
+    "/api/executions/flux",
+    responses={200: {"model": s.TraceExecution, "description": "Flux SSE : chaque message `data:` est une TraceExecution ; le dernier a l'événement `fin`."}},
+)
 async def flux_execution(requete: Request, execution_id: str) -> StreamingResponse:
     e = etat(requete)
     if execution_id not in e.flux:

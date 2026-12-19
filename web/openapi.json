@@ -589,11 +589,461 @@
     ],
     "responses": {
      "200": {
+      "description": "Flux SSE : chaque message `data:` est une TraceExecution ; le dernier a l'événement `fin`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TraceExecution"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/techniciens": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Lire Techniciens",
+    "operationId": "lire_techniciens_api_terrain_techniciens_get",
+    "responses": {
+     "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Technicien"
+         },
+         "type": "array",
+         "title": "Response Lire Techniciens Api Terrain Techniciens Get"
+        }
        }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/fil": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Lire Fil",
+    "operationId": "lire_fil_api_terrain_fil_get",
+    "parameters": [
+     {
+      "name": "technicien_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Technicien Id"
+      }
+     },
+     {
+      "name": "jour",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Jour"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FilTerrain"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/cartes/{planif_id}": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Lire Carte",
+    "operationId": "lire_carte_api_terrain_cartes__planif_id__get",
+    "parameters": [
+     {
+      "name": "planif_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Planif Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CarteIntervention"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/pieces": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Chercher Pieces",
+    "operationId": "chercher_pieces_api_terrain_pieces_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 80,
+       "default": "",
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PieceCatalogue"
+         },
+         "title": "Response Chercher Pieces Api Terrain Pieces Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/gestes": {
+   "post": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Faire Geste",
+    "operationId": "faire_geste_api_terrain_gestes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GesteTerrain"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReponseGeste"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/photos-test": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Lire Photos Test",
+    "operationId": "lire_photos_test_api_terrain_photos_test_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PhotoTest"
+         },
+         "type": "array",
+         "title": "Response Lire Photos Test Api Terrain Photos Test Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/photos-test/{ident}": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Servir Photo Test",
+    "operationId": "servir_photo_test_api_terrain_photos_test__ident__get",
+    "parameters": [
+     {
+      "name": "ident",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ident"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/plaque": {
+   "post": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Lire Plaque",
+    "operationId": "lire_plaque_api_terrain_plaque_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_lire_plaque_api_terrain_plaque_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LecturePlaque"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/plaque/confirmer": {
+   "post": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Confirmer Plaque",
+    "operationId": "confirmer_plaque_api_terrain_plaque_confirmer_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmationPlaque"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReponseConfirmationPlaque"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/dictee": {
+   "post": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Dicter",
+    "operationId": "dicter_api_terrain_dictee_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_dicter_api_terrain_dictee_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Dictee"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/terrain/voix": {
+   "get": {
+    "tags": [
+     "terrain"
+    ],
+    "summary": "Voix",
+    "operationId": "voix_api_terrain_voix_get",
+    "parameters": [
+     {
+      "name": "planif_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Planif Id"
+      }
+     },
+     {
+      "name": "technicien_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Technicien Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Le résumé parlé de la carte",
+      "content": {
+       "application/json": {
+        "schema": {}
+       },
+       "audio/wav": {}
       }
      },
      "422": {
@@ -1087,6 +1537,283 @@
     ],
     "title": "Architecture"
    },
+   "Body_dicter_api_terrain_dictee_post": {
+    "properties": {
+     "planif_id": {
+      "type": "string",
+      "title": "Planif Id"
+     },
+     "technicien_id": {
+      "type": "string",
+      "title": "Technicien Id"
+     },
+     "audio": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Audio"
+     }
+    },
+    "type": "object",
+    "required": [
+     "planif_id",
+     "technicien_id",
+     "audio"
+    ],
+    "title": "Body_dicter_api_terrain_dictee_post"
+   },
+   "Body_lire_plaque_api_terrain_plaque_post": {
+    "properties": {
+     "planif_id": {
+      "type": "string",
+      "title": "Planif Id"
+     },
+     "technicien_id": {
+      "type": "string",
+      "title": "Technicien Id"
+     },
+     "photo": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo"
+     },
+     "photo_test": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Test"
+     }
+    },
+    "type": "object",
+    "required": [
+     "planif_id",
+     "technicien_id"
+    ],
+    "title": "Body_lire_plaque_api_terrain_plaque_post"
+   },
+   "CarteIntervention": {
+    "properties": {
+     "planif_id": {
+      "type": "string",
+      "title": "Planif Id"
+     },
+     "jour": {
+      "type": "string",
+      "format": "date",
+      "title": "Jour"
+     },
+     "creneau": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Creneau"
+     },
+     "client_id": {
+      "type": "string",
+      "title": "Client Id"
+     },
+     "client_nom": {
+      "type": "string",
+      "title": "Client Nom"
+     },
+     "adresse": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adresse"
+     },
+     "ville": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ville"
+     },
+     "machine_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Machine Id"
+     },
+     "machine_libelle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Machine Libelle"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "priorite": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priorite"
+     },
+     "statut": {
+      "type": "string",
+      "title": "Statut"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "piece_attendue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Piece Attendue"
+     },
+     "signaux": {
+      "items": {
+       "$ref": "#/components/schemas/Signal"
+      },
+      "type": "array",
+      "title": "Signaux"
+     },
+     "pieces_a_emporter": {
+      "items": {
+       "$ref": "#/components/schemas/PieceAEmporter"
+      },
+      "type": "array",
+      "title": "Pieces A Emporter"
+     },
+     "gestes": {
+      "items": {
+       "$ref": "#/components/schemas/GesteFait"
+      },
+      "type": "array",
+      "title": "Gestes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "planif_id",
+     "jour",
+     "creneau",
+     "client_id",
+     "client_nom",
+     "adresse",
+     "ville",
+     "machine_id",
+     "machine_libelle",
+     "type",
+     "priorite",
+     "statut",
+     "notes",
+     "piece_attendue",
+     "signaux",
+     "pieces_a_emporter",
+     "gestes"
+    ],
+    "title": "CarteIntervention"
+   },
+   "ConfirmationPlaque": {
+    "properties": {
+     "planif_id": {
+      "type": "string",
+      "title": "Planif Id"
+     },
+     "technicien_id": {
+      "type": "string",
+      "title": "Technicien Id"
+     },
+     "fluide": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fluide"
+     },
+     "charge_kg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Charge Kg"
+     },
+     "annee": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Annee"
+     }
+    },
+    "type": "object",
+    "required": [
+     "planif_id",
+     "technicien_id"
+    ],
+    "title": "ConfirmationPlaque"
+   },
    "Controle": {
     "properties": {
      "conforme": {
@@ -1114,6 +1841,37 @@
     ],
     "title": "Controle",
     "description": "Verdict du contrôleur déterministe sur un document."
+   },
+   "Dictee": {
+    "properties": {
+     "transcription": {
+      "type": "string",
+      "title": "Transcription"
+     },
+     "pieces": {
+      "items": {
+       "$ref": "#/components/schemas/PieceDictee"
+      },
+      "type": "array",
+      "title": "Pieces"
+     },
+     "modele_ia": {
+      "type": "string",
+      "title": "Modele Ia"
+     },
+     "duree_ms": {
+      "type": "integer",
+      "title": "Duree Ms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transcription",
+     "pieces",
+     "modele_ia",
+     "duree_ms"
+    ],
+    "title": "Dictee"
    },
    "Document": {
     "properties": {
@@ -1558,6 +2316,125 @@
     "title": "Execution",
     "description": "Une exécution complète de la chaîne (fichiers bruts → actions)."
    },
+   "FilTerrain": {
+    "properties": {
+     "technicien": {
+      "$ref": "#/components/schemas/Technicien"
+     },
+     "jour": {
+      "type": "string",
+      "format": "date",
+      "title": "Jour"
+     },
+     "jours": {
+      "items": {
+       "type": "string",
+       "format": "date"
+      },
+      "type": "array",
+      "title": "Jours"
+     },
+     "cartes": {
+      "items": {
+       "$ref": "#/components/schemas/CarteIntervention"
+      },
+      "type": "array",
+      "title": "Cartes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "technicien",
+     "jour",
+     "jours",
+     "cartes"
+    ],
+    "title": "FilTerrain"
+   },
+   "GesteFait": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "libelle": {
+      "type": "string",
+      "title": "Libelle"
+     },
+     "horodatage": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Horodatage"
+     },
+     "action_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "libelle",
+     "horodatage"
+    ],
+    "title": "GesteFait"
+   },
+   "GesteTerrain": {
+    "properties": {
+     "planif_id": {
+      "type": "string",
+      "title": "Planif Id"
+     },
+     "technicien_id": {
+      "type": "string",
+      "title": "Technicien Id"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "compte_rendu",
+       "piece_posee",
+       "devis_demande",
+       "controle_fait"
+      ],
+      "title": "Type"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "pieces": {
+      "items": {
+       "$ref": "#/components/schemas/PiecePosee"
+      },
+      "type": "array",
+      "title": "Pieces"
+     }
+    },
+    "type": "object",
+    "required": [
+     "planif_id",
+     "technicien_id",
+     "type"
+    ],
+    "title": "GesteTerrain",
+    "description": "Un geste de terrain. Il s'ajoute au même journal que le bureau."
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -1605,6 +2482,141 @@
     ],
     "title": "Indicateur",
     "description": "Un chiffre mesuré par le module sur le socle, affiché en tête d'écran."
+   },
+   "LecturePlaque": {
+    "properties": {
+     "fluide": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fluide",
+      "description": "Fluide frigorigène lu, normalisé (R404A, R134a…) ; null si illisible"
+     },
+     "charge_kg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Charge Kg"
+     },
+     "annee": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Annee"
+     },
+     "marque": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Marque"
+     },
+     "modele": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modele"
+     },
+     "numero_serie": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Numero Serie"
+     },
+     "confiance": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confiance",
+      "description": "Confiance du modèle dans sa lecture, de 0 à 1"
+     },
+     "modele_ia": {
+      "type": "string",
+      "title": "Modele Ia"
+     },
+     "duree_ms": {
+      "type": "integer",
+      "title": "Duree Ms"
+     },
+     "teq_co2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Teq Co2",
+      "description": "Calculé par le code : charge × PRG ÷ 1 000"
+     },
+     "frequence_controle_mois": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frequence Controle Mois",
+      "description": "Calculée par le code d'après les t éq. CO2"
+     },
+     "ecarts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ecarts",
+      "description": "Différences avec la fiche de la machine, en phrases courtes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fluide",
+     "charge_kg",
+     "annee",
+     "marque",
+     "modele",
+     "numero_serie",
+     "confiance",
+     "modele_ia",
+     "duree_ms",
+     "teq_co2",
+     "frequence_controle_mois",
+     "ecarts"
+    ],
+    "title": "LecturePlaque",
+    "description": "Ce que le modèle a lu sur la plaque signalétique, et ce que le code en déduit."
    },
    "LigneCalcul": {
     "properties": {
@@ -2003,6 +3015,166 @@
     ],
     "title": "PageActions"
    },
+   "PhotoTest": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url",
+      "description": "URL relative servie par l'API : /api/terrain/photos-test/<id>"
+     },
+     "legende": {
+      "type": "string",
+      "title": "Legende"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "licence": {
+      "type": "string",
+      "title": "Licence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "legende",
+     "source",
+     "licence"
+    ],
+    "title": "PhotoTest"
+   },
+   "PieceAEmporter": {
+    "properties": {
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "designation": {
+      "type": "string",
+      "title": "Designation"
+     },
+     "probabilite": {
+      "type": "number",
+      "title": "Probabilite"
+     },
+     "en_stock_vehicule": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "En Stock Vehicule"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ref",
+     "designation",
+     "probabilite"
+    ],
+    "title": "PieceAEmporter"
+   },
+   "PieceCatalogue": {
+    "properties": {
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "designation": {
+      "type": "string",
+      "title": "Designation"
+     },
+     "prix_vente_ht": {
+      "type": "number",
+      "title": "Prix Vente Ht"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ref",
+     "designation",
+     "prix_vente_ht"
+    ],
+    "title": "PieceCatalogue"
+   },
+   "PieceDictee": {
+    "properties": {
+     "ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ref",
+      "description": "Référence du catalogue ; null si la pièce dite ne s'y rattache pas"
+     },
+     "designation": {
+      "type": "string",
+      "title": "Designation"
+     },
+     "quantite": {
+      "type": "integer",
+      "title": "Quantite",
+      "default": 1
+     },
+     "prix_vente_ht": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prix Vente Ht",
+      "description": "Prix du catalogue, jamais celui du modèle"
+     },
+     "trouvee_au_catalogue": {
+      "type": "boolean",
+      "title": "Trouvee Au Catalogue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ref",
+     "designation",
+     "prix_vente_ht",
+     "trouvee_au_catalogue"
+    ],
+    "title": "PieceDictee"
+   },
+   "PiecePosee": {
+    "properties": {
+     "ref_piece": {
+      "type": "string",
+      "title": "Ref Piece"
+     },
+     "quantite": {
+      "type": "integer",
+      "maximum": 99.0,
+      "minimum": 1.0,
+      "title": "Quantite",
+      "default": 1
+     }
+    },
+    "type": "object",
+    "required": [
+     "ref_piece"
+    ],
+    "title": "PiecePosee"
+   },
    "Preuve": {
     "properties": {
      "fichier": {
@@ -2206,6 +3378,70 @@
     "title": "PreuveRelue",
     "description": "Une preuve relue en direct dans le socle au moment de l'affichage."
    },
+   "ReponseConfirmationPlaque": {
+    "properties": {
+     "signaux": {
+      "items": {
+       "$ref": "#/components/schemas/Signal"
+      },
+      "type": "array",
+      "title": "Signaux"
+     },
+     "carte": {
+      "$ref": "#/components/schemas/CarteIntervention"
+     },
+     "geste": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GesteFait"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "action": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ActionResume"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "signaux",
+     "carte"
+    ],
+    "title": "ReponseConfirmationPlaque"
+   },
+   "ReponseGeste": {
+    "properties": {
+     "geste": {
+      "$ref": "#/components/schemas/GesteFait"
+     },
+     "action": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ActionResume"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "L'action apparue dans la file du bureau"
+     }
+    },
+    "type": "object",
+    "required": [
+     "geste",
+     "action"
+    ],
+    "title": "ReponseGeste"
+   },
    "ReponseRelance": {
     "properties": {
      "execution_id": {
@@ -2223,6 +3459,109 @@
      "execution_id"
     ],
     "title": "ReponseRelance"
+   },
+   "Signal": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "r404a",
+       "garantie",
+       "etancheite",
+       "contrat",
+       "impaye",
+       "piece",
+       "historique"
+      ],
+      "title": "Type"
+     },
+     "ton": {
+      "type": "string",
+      "enum": [
+       "alerte",
+       "opportunite",
+       "info"
+      ],
+      "title": "Ton"
+     },
+     "titre": {
+      "type": "string",
+      "title": "Titre"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "action_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "ton",
+     "titre",
+     "detail"
+    ],
+    "title": "Signal",
+    "description": "Ce que Radar sait d'un client ou d'une machine, dit simplement au technicien."
+   },
+   "Technicien": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "prenom": {
+      "type": "string",
+      "title": "Prenom"
+     },
+     "nom": {
+      "type": "string",
+      "title": "Nom"
+     },
+     "site": {
+      "type": "string",
+      "enum": [
+       "paris",
+       "lyon"
+      ],
+      "title": "Site"
+     },
+     "metier": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metier"
+     },
+     "interventions_semaine": {
+      "type": "integer",
+      "title": "Interventions Semaine"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "prenom",
+     "nom",
+     "site",
+     "metier",
+     "interventions_semaine"
+    ],
+    "title": "Technicien"
    },
    "TotalGroupe": {
     "properties": {
@@ -2298,6 +3637,107 @@
     ],
     "title": "Totaux",
     "description": "Les montants de la file, sur le filtre courant. Le résultat (ponctuel, récurrent) et la trésorerie (M7)\nsont des natures différentes : à ne pas additionner."
+   },
+   "TraceExecution": {
+    "properties": {
+     "execution_id": {
+      "type": "string",
+      "title": "Execution Id"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "etape",
+       "fin",
+       "erreur"
+      ],
+      "title": "Type"
+     },
+     "etape": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etape"
+     },
+     "objet": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Objet"
+     },
+     "lignes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lignes"
+     },
+     "actions": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actions"
+     },
+     "euros": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Euros"
+     },
+     "duree_ms": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duree Ms"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "execution_id",
+     "type"
+    ],
+    "title": "TraceExecution",
+    "description": "Un message du flux en direct de « Relancer Radar » (événements SSE sur /api/executions/flux)."
    },
    "UsageIA": {
     "properties": {
