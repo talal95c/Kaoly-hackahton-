@@ -26,7 +26,23 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
   const [recherche, setRecherche] = useState("");
   const catalogue = usePieces(recherche);
 
-  const enregistreur = useEnregistreur(({ audio, nomFichier }) => {
+  const enregistreur = useEnregistreur(({ audio, nomFichier }) => envoyerAudio(audio, nomFichier));
+  const [erreurTest, setErreurTest] = useState<string | null>(null);
+  const [chargeTest, setChargeTest] = useState(false);
+  const noteDeTest = async () => {
+    setErreurTest(null);
+    setChargeTest(true);
+    try {
+      const r = await fetch("/api/demo/note-vocale-test");
+      if (!r.ok) throw new Error();
+      envoyerAudio(await r.blob(), "note-test.wav");
+    } catch {
+      setErreurTest("La note vocale de test n'a pas pu �tre charg�e.");
+    } finally {
+      setChargeTest(false);
+    }
+  };
+  function envoyerAudio(audio: Blob, nomFichier: string) {
     dictee.mutate(
       { planifId: carte.planif_id, technicienId, audio, nomFichier },
       {
@@ -47,7 +63,7 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
         },
       },
     );
-  });
+  }
 
   useEffect(() => {
     if (!ouverte) {
@@ -128,6 +144,10 @@ export function FeuilleDictee({ carte, technicienId, ouverte, onFermer }: { cart
               <p className="discret petit centre">Exemple : « Remplacé le pressostat haute pression, un, et rechargé deux kilos de fluide. »</p>
             </>
           )}
+          {erreurTest ? <p className="petit discret centre">{erreurTest}</p> : null}
+          <Bouton grand plein variante="discret" chargement={chargeTest} onClick={() => void noteDeTest()} disabled={enregistreur.etat !== "repos"}>
+            Utiliser une note vocale de test
+          </Bouton>
           <Bouton grand plein variante="discret" icone="crayon" onClick={() => setTexte("")} disabled={enregistreur.etat !== "repos"}>
             Écrire plutôt
           </Bouton>

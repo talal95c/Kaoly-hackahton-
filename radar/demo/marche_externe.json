@@ -1,0 +1,24 @@
+{
+  "_note": "Constantes externes du marché R404A, chacune avec sa source et sa date. Lues par /api/demo/echelles. Ordres de grandeur, pas des comptages exacts.",
+  "etablissements_france": {
+    "valeur": 166080,
+    "libelle": "établissements d'hébergement et de restauration en France (hôtels-cafés-restaurants, restauration rapide, collective, cafétérias)",
+    "annee_donnee": 2019,
+    "source": "Observatoire AKTO, monographie Hébergement-Restauration 2023",
+    "url": "https://observatoire.akto.fr/content/uploads/sites/3/2024/02/Monographie-HR-2023-National.pdf",
+    "consulte_le": "2026-12-19"
+  },
+  "entreprises_restauration_ue": {
+    "valeur": 1500000,
+    "libelle": "entreprises de restauration dans l'Union européenne (food and beverage service activities)",
+    "annee_donnee": 2022,
+    "source": "Eurostat, repris par Statista",
+    "url": "https://statista.com/statistics/684174/number-of-enterprises-in-the-food-and-beverage-service-industry-in-the-eu",
+    "consulte_le": "2026-12-19"
+  },
+  "reglement": {
+    "libelle": "Règlement (UE) 2024/573, article 13",
+    "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R0573",
+    "fin_entretien": "2030-01-01"
+  }
+}

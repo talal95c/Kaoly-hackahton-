@@ -399,7 +399,7 @@ export default function File() {
             Rôle : <strong>{role.nom}</strong>
             {modulesRole && modulesRole.length === 0 ? <span className="discret"> · ses modules ne sont pas encore branchés</span> : null}
           </span>
-          <Link to="/" className="bouton bouton--discret">
+          <Link to="/aujourdhui" className="bouton bouton--discret">
             Changer de rôle
           </Link>
           {role.modules ? (

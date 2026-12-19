@@ -12,6 +12,8 @@ export interface DefinitionEcran {
   /** 'bureau' : navigation de supervision ; 'terrain' : mise en page mobile ; null : route sans entrée de menu. */
   navigation: "bureau" | "terrain" | null;
   icone?: NomIcone;
+  /** Plein écran : ni en-tête ni navigation (parcours de démo). */
+  plein?: boolean;
 }
 
 export interface ModuleEcran {

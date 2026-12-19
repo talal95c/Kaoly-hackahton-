@@ -352,8 +352,14 @@ def regenerer(requete: Request, action_id: str) -> s.ActionDetail:
     if a is None:
         raise HTTPException(404, "Cette action n'existe pas ou n'existe plus.")
     mod = modules()[a.module]
+    manifeste, consigne = mod.manifeste, mod.redaction
+    if ":terrain:" in a.id and a.type_action == "devis_remplacement":
+        # Devis demandé sur place : sa propre consigne, et le modèle rapide (le bureau l'attend en direct).
+        from radar.terrain.gestes import REDACTION_DEVIS
+
+        manifeste, consigne = manifeste.model_copy(update={"niveau_redaction": "masse"}), REDACTION_DEVIS
     try:
-        rediger(a, mod.manifeste, mod.redaction, e.journal, forcer=True)
+        rediger(a, manifeste, consigne, e.journal, forcer=True)
     except routeur.QuotaAtteint as err:
         raise HTTPException(429, f"Le modèle n'est pas disponible pour l'instant ({err}). Le document actuel reste utilisable.") from err
     except RedactionEchouee as err:
@@ -518,7 +524,7 @@ async def flux_execution(requete: Request, execution_id: str) -> StreamingRespon
 
 # ---------------------------------------------------------------- routes découvertes (terrain, carte, veille…)
 # Un paquet radar/<nom>/api.py qui exporte `routeur` est branché sans modifier ce fichier.
-for _paquet in ("terrain", "carte", "veille", "fiches"):
+for _paquet in ("terrain", "demo", "carte", "veille", "fiches"):
     try:
         app.include_router(importlib.import_module(f"radar.{_paquet}.api").routeur)
     except ModuleNotFoundError:
@@ -537,6 +543,9 @@ if config.DOSSIER_WEB.exists():
     def front(chemin: str):
         if chemin.startswith("api/"):
             raise HTTPException(404, "Route inconnue.")
+        # Chapitre 1 de la démo : la landing est la porte d'entrée du site.
+        if chemin == "" and (config.DOSSIER_WEB / "landing.html").is_file():
+            return FileResponse(config.DOSSIER_WEB / "landing.html")
         fichier = config.DOSSIER_WEB / chemin
         if chemin and fichier.is_file() and config.DOSSIER_WEB in fichier.resolve().parents:
             return FileResponse(fichier)

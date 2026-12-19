@@ -1,3 +1,4 @@
+import type React from "react";
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
@@ -56,13 +57,17 @@ function Introuvable() {
   );
 }
 
+function PleinEcran({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
 function Application() {
   return (
     <Routes>
       <Route path="/radar" element={<EspaceRadar />} />
       <Route path="/radar/actions" element={<Activite />} />
       {ECRANS.map(({ ecran, default: Composant, dossier }) => {
-        const Mise = ecran.navigation === "terrain" ? MiseEnPageTerrain : MiseEnPageBureau;
+        const Mise = ecran.plein ? PleinEcran : ecran.navigation === "terrain" ? MiseEnPageTerrain : MiseEnPageBureau;
         return (
           <Route
             key={dossier}
