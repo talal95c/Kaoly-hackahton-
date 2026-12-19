@@ -139,7 +139,7 @@ def devis(requete: Request) -> dict:
         evenement = {
             "technicien_nom": p[5],
             "metier": (metier[0][0] if metier else None),
-            "ou": f"la {(p[6] or 'machine').lower()} de {p[3]}",
+            "ou": f"la {(p[6] or 'machine').lower()}, chez {p[3]}",
             "dit": dit,
             "gestes": [g.donnees.get("libelle") for g in gestes if g.donnees.get("libelle")],
             "horodatage": gestes[-1].horodatage.isoformat(),
