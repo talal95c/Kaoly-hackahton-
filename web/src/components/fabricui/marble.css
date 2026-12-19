@@ -1,0 +1,60 @@
+.mbl:where(.fui-marble, .fui-marble *) {
+  --mbl-bg: var(--fabric-page);
+  --mbl-lens: #ffffff;
+  --mbl-fade: 56px;          /* the text fades out over this at the top and bottom */
+  --mbl-measure: 46ch;       /* how wide a line of the text runs */
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--mbl-bg);
+  color: #808080;
+}
+[data-theme="light"] .mbl:where(.fui-marble, .fui-marble *) {
+  --mbl-lens: #0a0a0a;
+  color: #a6a6a6;
+}
+
+.mbl-text:where(.fui-marble, .fui-marble *) {
+  position: absolute;
+  inset: 0;
+  padding: var(--mbl-fade) clamp(20px, 6%, 56px);
+  overflow: hidden;
+  font-family: var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  line-height: 1.75;
+  text-wrap: pretty;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--mbl-fade), #000 calc(100% - var(--mbl-fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--mbl-fade), #000 calc(100% - var(--mbl-fade)), transparent);
+}
+.mbl-text:where(.fui-marble, .fui-marble *) > * { max-width: var(--mbl-measure); margin: 0 auto 1.2em; }
+
+.mbl-canvas:where(.fui-marble, .fui-marble *) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* the handle you grab, over the ball (the engine moves it) */
+.mbl-ball:where(.fui-marble, .fui-marble *) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mbl[data-dragging]:where(.fui-marble, .fui-marble *),
+.mbl[data-dragging] .mbl-ball:where(.fui-marble, .fui-marble *) { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.mbl-ball:where(.fui-marble, .fui-marble *):focus-visible { box-shadow: var(--fabric-ring); }
+
+/* no WebGL: a plain glass ball */
+.mbl[data-fallback] .mbl-ball:where(.fui-marble, .fui-marble *) {
+  background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08) 22%, rgb(255 255 255 / 0.02) 60%, rgb(255 255 255 / 0.18) 100%);
+  backdrop-filter: blur(1px) brightness(1.6);
+}
