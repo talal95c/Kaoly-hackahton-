@@ -1,65 +1,327 @@
-import { useQuery } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, MotionConfig, useInView, useScroll, useTransform } from "motion/react";
+import { Accordion, AccordionItem } from "@/components/fabricui/accordion";
+import { Avatar } from "@/components/fabricui/avatar";
+import { Badge } from "@/components/fabricui/badge";
 import { Button } from "@/components/fabricui/button";
+import { CardStack, type CardStackHandle } from "@/components/fabricui/card-stack";
+import { BarChart } from "@/components/fabricui/chart";
+import { CommandMenu, type CommandGroup } from "@/components/fabricui/command";
+import { Drape } from "@/components/fabricui/drape";
+import { Folder, type FolderHandle } from "@/components/fabricui/folder";
 import { Gradient, GRADIENT_COLORS } from "@/components/fabricui/gradient";
-import { Skeleton } from "@/components/fabricui/skeleton";
+import { Marble } from "@/components/fabricui/marble";
+import { Progress } from "@/components/fabricui/progress";
+import { Ripple } from "@/components/fabricui/ripple";
+import { Segmented, Tabs } from "@/components/fabricui/tabs";
+import { TooltipProvider } from "@/components/fabricui/tooltip";
+import type { ActionResume } from "../api/modeles";
+import {
+  ATTENTE,
+  dateLongue,
+  euros,
+  eurosCourts,
+  nombre,
+  useActions,
+  useExecutions,
+  useMeta,
+  useModules,
+  type Total,
+} from "./donnees";
+import { Aimant, Apparait, Compteur, Defile, FondNav, Incline, Lecture, TitreMots } from "./mouvement";
+import { Arbre, Balayage, ChampDePoints, Fenetre, Orbite, Pile } from "./visuels";
 
-type Indicateur = { cle: string; libelle: string; valeur: number; unite: "eur" | "nombre" | "pourcent" | "jours" };
-type Module = {
-  manifeste: { nom: string; promesse: string };
-  indicateurs: Indicateur[];
-  montant_detecte: number;
+/** The woven ID card brings three.js with it: loaded only when the end of the page comes near. */
+const IdCard = lazy(() => import("@/components/fabricui/id-card").then((m) => ({ default: m.IdCard })));
+
+/** The app itself. The landing's main button always leads there. */
+const APP = "/";
+
+/** English names for the seven Radar modules (docs/RADAR.md). Only the modules the API returns are shown as live. */
+const MODULES_EN: Record<string, { nom: string; phrase: string }> = {
+  m1: { nom: "Quotes", phrase: "Every quote leaves the same day, and none goes unanswered." },
+  m2: { nom: "R404A", phrase: "Machines the law will condemn, ranked by urgency." },
+  m3: { nom: "Bill everything", phrase: "Nothing that is done gets lost: every billable job is invoiced." },
+  m4: { nom: "Leak checks", phrase: "Mandatory leak checks, due and proposed." },
+  m5: { nom: "Contracts", phrase: "Renewals sent, lost customers won back." },
+  m6: { nom: "Warranties", phrase: "Parts still under warranty, with the claim ready." },
+  m7: { nom: "Collections", phrase: "Overdue invoices chased in order of value." },
 };
+const CODES = ["m1", "m2", "m3", "m4", "m5", "m6", "m7"];
 
-const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-const pct = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 0 });
-
-function formater(i: Indicateur): string {
-  switch (i.unite) {
-    case "eur": return eur.format(i.valeur);
-    case "pourcent": return pct.format(i.valeur > 1 ? i.valeur / 100 : i.valeur);
-    case "jours": return `${nombre.format(i.valeur)} ${Math.abs(i.valeur) > 1 ? "jours" : "jour"}`;
-    default: return nombre.format(i.valeur);
-  }
-}
-
-const ETAPES = [
-  ["Radar lit vos exports tels quels", "Factures, devis, contrats, plannings : aucun nettoyage, aucune saisie préalable."],
-  ["Le code calcule chaque euro avec sa preuve", "Chaque montant renvoie aux lignes d'origine qui le justifient."],
-  ["L'IA rédige, un contrôleur vérifie", "Relances, devis et courriers sont préparés, puis relus par un second contrôle."],
-  ["Vous validez en un clic", "Rien ne part sans vous."],
+const STATUTS: { cle: string; libelle: string }[] = [
+  { cle: "a_valider", libelle: "To approve" },
+  { cle: "validee", libelle: "Approved" },
+  { cle: "deposee", libelle: "Sent" },
+  { cle: "encaissee", libelle: "Collected" },
 ];
 
-function Carte({ m }: { m?: Module }) {
+const SOURCES: { objet: string; nom: string }[] = [
+  { objet: "interventions", nom: "Jobs" },
+  { objet: "factures", nom: "Invoices" },
+  { objet: "devis", nom: "Quotes" },
+  { objet: "appels", nom: "Calls" },
+  { objet: "courriels", nom: "Emails" },
+];
+
+const COMMANDES: CommandGroup[] = [
+  {
+    name: "Radar",
+    items: [
+      { id: "file", label: "Open the action queue", icon: "fleche", href: APP, words: "app actions approve" },
+      { id: "envois", label: "Outbox", icon: "fleche", href: "/boite-envoi", words: "sent documents" },
+      { id: "terrain", label: "Technician view", icon: "fleche", href: "/terrain", words: "field mobile" },
+    ],
+  },
+  {
+    name: "On this page",
+    items: [
+      { id: "modules", label: "What Radar catches", icon: "diese", href: "#modules", words: "modules agents" },
+      { id: "methode", label: "A 3-step process", icon: "diese", href: "#methode", words: "how it works" },
+      { id: "resultats", label: "Results", icon: "diese", href: "#resultats", words: "money chart" },
+      { id: "actions", label: "Today's top actions", icon: "diese", href: "#actions", words: "cards" },
+      { id: "faq", label: "Questions", icon: "diese", href: "#faq", words: "faq help" },
+    ],
+  },
+];
+const ICONES = {
+  fleche: '<path d="M7 17L17 7"/><path d="M8 7H17V16"/>',
+  diese: '<path d="M5 9H20"/><path d="M4 15H19"/><path d="M10 4L8 20"/><path d="M16 4L14 20"/>',
+};
+
+/** Word for word from the 15 interviews (data/context-en/entretiens). */
+const CITATIONS = [
+  "I'm sure we bill everything we do. The technicians have work orders, the work orders go to billing.",
+  "The work orders, sometimes I forget them in the truck. I bring them back the following Friday.",
+  "I follow up on the large amounts first. The small invoices, I never get to them.",
+  "Our quotes go out in 48 hours. Well, that used to be the case.",
+  "I don't know which customers have three breakdowns a year without a contract. Those are my best prospects and I don't see them.",
+  "The warranty? If I remember to check the box. On paper there wasn't even a box.",
+];
+
+/* ---------- small building blocks ---------- */
+
+function Bouton({ href, children, variante = "clair", fleche }: { href: string; children: string; variante?: "clair" | "sombre"; fleche?: boolean }) {
   return (
-    <article className="l-carte">
-      {m ? <h3>{m.manifeste.nom}</h3> : <Skeleton width="50%" />}
-      {m ? <p className="l-promesse">{m.manifeste.promesse}</p> : <><Skeleton width="100%" /><Skeleton width="80%" /></>}
-      <p className="l-montant">{m ? eur.format(m.montant_detecte) : <Skeleton width={120} height={28} shape="block" />}</p>
-      <span className="l-etiquette">détectés</span>
-      <dl className="l-indic">
-        {(m ? m.indicateurs.slice(0, 2) : [undefined, undefined]).map((i, k) => (
-          <div key={i?.cle ?? k}>
-            <dt>{i ? i.libelle : <Skeleton width="70%" />}</dt>
-            <dd>{i ? formater(i) : <Skeleton width={60} />}</dd>
-          </div>
-        ))}
-      </dl>
-    </article>
+    <Aimant className={fleche ? "l-aimant--large" : ""}>
+      <a href={href} className={`fui-btn fui-btn--lg l-bouton ${variante === "clair" ? "fui-btn--primary" : "fui-btn--soft"}`}>
+        <span className="l-roule" data-texte={children}>
+          <span>{children}</span>
+        </span>
+        {fleche && <span className="l-bouton__fleche">→</span>}
+      </a>
+    </Aimant>
   );
 }
 
-const aller = (url: string) => () => window.location.assign(url);
+function Bande() {
+  return (
+    <div className="l-bande" aria-hidden="true">
+      <i className="l-croix l-croix--hg" />
+      <i className="l-croix l-croix--hd" />
+      <i className="l-croix l-croix--bg" />
+      <i className="l-croix l-croix--bd" />
+    </div>
+  );
+}
+
+function Section({ id, children, className = "" }: { id?: string; children: ReactNode; className?: string }) {
+  return (
+    <section id={id} className={`l-section ${className}`}>
+      {children}
+    </section>
+  );
+}
+
+function TitreSection({ children }: { children: string }) {
+  return (
+    <div className="l-titre-section">
+      <TitreMots lignes={[children]} />
+    </div>
+  );
+}
+
+function Legende({ fort, children }: { fort: string; children: ReactNode }) {
+  return (
+    <p className="l-legende">
+      <strong>{fort}</strong> <span>{children}</span>
+    </p>
+  );
+}
+
+function Logo() {
+  return (
+    <a href="#haut" className="l-logo" aria-label="Radar, back to top">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#fafafa" />
+        <circle cx="8" cy="8" r="4.2" fill="none" stroke="#0a0a0a" strokeWidth="1.4" />
+        <circle cx="8" cy="8" r="1.4" fill="#0a0a0a" />
+      </svg>
+      Radar
+    </a>
+  );
+}
+
+/** Three real actions as a menu; the highlight glides to the one under the pointer. */
+function MenuActions({ actions }: { actions: ActionResume[] }) {
+  const [choisi, setChoisi] = useState(0);
+  return (
+    <ul className="l-menu">
+      {(actions.length ? actions.slice(0, 3) : [null, null, null]).map((a, i) => (
+        <li key={a?.id ?? i} className={i === choisi ? "est-choisi" : ""} onPointerEnter={() => setChoisi(i)}>
+          {i === choisi && <motion.i layoutId="l-menu-fond" className="l-menu__fond" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
+          <span className="l-menu__icone">{i === choisi ? "↗" : "✓"}</span>
+          <span className="l-menu__nom">{a ? a.client_nom : ATTENTE}</span>
+          <span className="l-menu__tag">{a ? euros(a.montant) : ATTENTE}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A fabric folder holding the top three actions; it opens by itself when it comes into view. */
+function Dossier({ actions }: { actions: ActionResume[] }) {
+  const zone = useRef<HTMLDivElement>(null);
+  const dossier = useRef<FolderHandle>(null);
+  const visible = useInView(zone, { amount: 0.8 });
+  const papiers = actions.slice(0, 3);
+  useEffect(() => {
+    if (!visible || !papiers.length) return;
+    const t = window.setTimeout(() => dossier.current?.open(), 500);
+    return () => window.clearTimeout(t);
+  }, [visible, papiers.length]);
+  return (
+    <div ref={zone} className="l-dossier">
+      <Folder key={papiers.length} ref={dossier} label="Drafted documents">
+        {papiers.map((a) => (
+          <div key={a.id} className="l-papier">
+            <b>{a.id.split(":")[1] ?? a.id}</b>
+            <span>{a.client_nom}</span>
+            <strong>{euros(a.montant)}</strong>
+          </div>
+        ))}
+      </Folder>
+    </div>
+  );
+}
+
+/** The top actions as a deck of cloth cards to throw, with the one on top described beside it. */
+function Paquet({ actions }: { actions: ActionResume[] }) {
+  const paquet = useRef<CardStackHandle>(null);
+  const [rang, setRang] = useState(0);
+  const a = actions[rang];
+  return (
+    <div className="l-cadre l-paquet">
+      <div className="l-paquet__texte">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={rang}
+            initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -18, filter: "blur(6px)" }}
+            transition={{ duration: 0.25 }}
+          >
+            <Badge dot variant="danger">
+              Due {dateLongue(a?.echeance)}
+            </Badge>
+            <p className="l-paquet__montant">{euros(a?.montant)}</p>
+            <p className="l-paquet__nom">{a?.client_nom ?? ATTENTE}</p>
+          </motion.div>
+        </AnimatePresence>
+        <div className="l-paquet__gestes">
+          <Button variant="soft" size="lg" aria-label="Previous action" onClick={() => paquet.current?.prev()}>
+            ←
+          </Button>
+          <Button variant="soft" size="lg" aria-label="Next action" onClick={() => paquet.current?.next()}>
+            →
+          </Button>
+          <Bouton href={a ? `/actions/${encodeURIComponent(a.id)}` : APP}>Open this action</Bouton>
+        </div>
+        <p className="l-gris">Grab the card and throw it.</p>
+      </div>
+      <div className="l-paquet__cartes">
+        {actions.length > 0 && (
+          <CardStack ref={paquet} label="Top actions" onIndexChange={setRang}>
+            {actions.map((x, i) => (
+              <div key={x.id} className="l-action">
+                <div className="l-action__tete">
+                  <span>{x.code_module}</span>
+                  <span>
+                    {i + 1} / {actions.length}
+                  </span>
+                </div>
+                <div>
+                  <p className="l-action__montant">{euros(x.montant)}</p>
+                  <p>{x.client_nom}</p>
+                </div>
+                <div className="l-action__pied">
+                  <span>{x.id.split(":")[1] ?? x.id}</span>
+                  <span>{x.site === "paris" ? "Paris" : "Lyon"}</span>
+                </div>
+              </div>
+            ))}
+          </CardStack>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Radar's own badge, hanging from its strap: take hold of it and swing it. */
+function CartePendue({ actions }: { actions?: number }) {
+  const zone = useRef<HTMLDivElement>(null);
+  const proche = useInView(zone, { once: true, margin: "400px 0px" });
+  return (
+    <div ref={zone} className="l-final__visuel">
+      <ChampDePoints />
+      {proche && (
+        <Suspense fallback={null}>
+          <IdCard name="Radar" role="Finds money already earned" org="Brévane" year="2026" member={actions == null ? ATTENTE : `${nombre(actions)} actions`} access="Paris + Lyon" zoom={false} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+/* ---------- page ---------- */
 
 export default function Landing() {
-  const modules = useQuery({
-    queryKey: ["landing", "modules"],
-    queryFn: async () => {
-      const r = await fetch("/api/modules");
-      if (!r.ok) throw new Error("indisponible");
-      return (await r.json()) as Module[];
-    },
+  const meta = useMeta();
+  const modules = useModules();
+  const executions = useExecutions();
+  const top = useActions("?tri=montant&taille=6");
+  const [site, setSite] = useState<"paris" | "lyon">("paris");
+  const parSite = useActions(`?site=${site}&taille=1`);
+  const hero = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const heroOpacite = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
+  const mods = modules.data ?? [];
+  const modsTries = useMemo(() => [...mods].sort((a, b) => a.manifeste.ordre - b.manifeste.ordre), [mods]);
+  const actifs = new Set(mods.map((m) => m.manifeste.id));
+  const detecte = mods.reduce((s, m) => s + m.montant_detecte, 0);
+  const aValider = mods.reduce((s, m) => s + m.a_valider, 0);
+  const premier = modsTries[0];
+  const facturation = mods.find((m) => m.manifeste.id === "m3");
+
+  const derniere = executions.data?.[0];
+  const lignesLues = (derniere as { lignes_lues?: number } | undefined)?.lignes_lues;
+  const sources = SOURCES.map((s) => {
+    const etape = derniere?.etapes?.find((e) => e.etape === "normalisation" && e.objet === s.objet);
+    return { nom: s.nom, lignes: etape?.lignes != null ? `${nombre(etape.lignes)} rows` : ATTENTE };
   });
+
+  const parStatut: Total[] = (top.data?.totaux?.par_statut ?? []) as Total[];
+  const totalStatuts = parStatut.reduce((s, t) => s + t.actions, 0);
+  const actions = top.data?.elements ?? [];
+  const barres = useMemo(
+    () => ({ noms: modsTries.map((m) => m.manifeste.code), montants: modsTries.map((m) => m.montant_detecte) }),
+    [modsTries],
+  );
+
+  const totalSite = parSite.data;
+  const detecteSite = totalSite?.totaux?.par_statut?.reduce((s, t) => s + (t.contribution ?? t.montant), 0);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -100,25 +362,59 @@ export default function Landing() {
             />
             <Bouton href="/radar">Open Radar</Bouton>
           </div>
-        </main>
-      </Gradient>
-
-      <section className="l-section">
-        <h2>Ce que Radar trouve</h2>
-        <div className="l-grille">
-          {modules.data ? modules.data.map((m) => <Carte key={m.manifeste.nom} m={m} />) : [0, 1, 2].map((k) => <Carte key={k} />)}
         </div>
-        {modules.isError && <p className="l-erreur">Les modules ne répondent pas pour le moment.</p>}
-      </section>
+        <Lecture />
+      </header>
 
-      <section className="l-section">
-        <h2>Comment ça marche</h2>
-        <ol className="l-etapes">
-          {ETAPES.map(([t, d]) => (
-            <li key={t}><h3>{t}</h3><p>{d}</p></li>
+      <main>
+        {/* Hero */}
+        <div ref={hero}>
+          <Gradient variant="silk" colors={GRADIENT_COLORS.blue} dither={0} speed={0.8} className="l-hero">
+            <motion.div className="l-hero__contenu" style={{ y: heroY, opacity: heroOpacite }}>
+              <Apparait>
+                <a className="l-badge" href="#resultats">
+                  <Badge variant="solid">New</Badge>
+                  <span>
+                    {premier
+                      ? `${premier.manifeste.code} found ${nombre(premier.actions)} actions worth ${eurosCourts(premier.montant_detecte)}`
+                      : "Reading Paris and Lyon data"}
+                  </span>
+                  <span className="l-badge__chevron" aria-hidden="true">›</span>
+                </a>
+              </Apparait>
+              <TitreMots niveau="h1" lignes={["We find the money", "you already earned."]} delai={0.1} />
+              <Apparait delai={0.55}>
+                <p className="l-hero__sous">
+                  <span>Radar reads every job, invoice and quote,</span>
+                  <span>then prepares the action that recovers it.</span>
+                </p>
+              </Apparait>
+              <Apparait delai={0.7} className="l-rang">
+                <Bouton href={APP}>Open the queue</Bouton>
+                <Bouton href="#methode" variante="sombre">
+                  How it works
+                </Bouton>
+              </Apparait>
+            </motion.div>
+          </Gradient>
+        </div>
+
+        {/* Live figures strip (in place of a logo wall) */}
+        <div className="l-cadre l-chiffres">
+          {[
+            { v: meta.data?.clients, l: "customers" },
+            { v: meta.data?.machines, l: "machines" },
+            { v: modules.data ? aValider : undefined, l: "actions to approve" },
+            { v: modules.data ? detecte : undefined, l: "detected", f: eurosCourts },
+          ].map((c) => (
+            <div key={c.l} className="l-chiffres__case">
+              <strong>
+                <Compteur valeur={c.v} format={c.f ?? nombre} />
+              </strong>
+              <span>{c.l}</span>
+            </div>
           ))}
-        </ol>
-      </section>
+        </div>
 
         <Bande />
 
@@ -473,12 +769,32 @@ export default function Landing() {
       </main>
 
       <footer className="l-pied">
-        <span>Radar · Brévane Froid & Cuisine</span>
-        <nav>
-          <a href="/architecture">Architecture</a>
-          <a href="https://github.com/talal95c/Kaoly-hackahton-" target="_blank" rel="noreferrer">GitHub</a>
-        </nav>
+        <div className="l-cadre l-pied__haut">
+          <Logo />
+          <div className="l-pied__colonnes">
+            <div>
+              <h4>Navigate</h4>
+              <a href="#modules">Modules</a>
+              <a href="#methode">Process</a>
+              <a href="#garde-fous">Safety</a>
+              <a href="#roles">Roles</a>
+              <a href="#donnees">Data</a>
+            </div>
+            <div>
+              <h4>Radar</h4>
+              <a href={APP}>Action queue</a>
+              <a href="/boite-envoi">Outbox</a>
+              <a href="/terrain">Technician view</a>
+              <a href="#faq">FAQ</a>
+            </div>
+          </div>
+        </div>
+        <div className="l-cadre l-pied__bas">
+          <span>© 2026 Brévane Froid & Cuisine</span>
+          <span>Built for the Kaoly Hackathon 2026.</span>
+        </div>
       </footer>
-    </>
+    </TooltipProvider>
+    </MotionConfig>
   );
 }

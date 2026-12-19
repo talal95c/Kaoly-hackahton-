@@ -1,8 +1,8 @@
 import { terrain as individuel } from "../../radar/Profils";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ErreurApi, messageErreur } from "../../api/client";
-import { useFil, useGeste, useProfil, useTechniciens } from "../../api/hooks";
+import { useGeste, useProfil } from "../../api/hooks";
 import type { ActionResume, CarteIntervention, Geste, Technicien } from "../../api/modeles";
 import type { DefinitionEcran } from "../../coquille/ecran";
 import { Bouton, Icone, Montant, Squelette, classes } from "../../design";
