@@ -49,7 +49,7 @@ export default function Architecture() {
         titre="Architecture"
         sousTitre="Ces schémas sont générés par le code (registre des modules, routeur de modèles, définitions d'agents) : ils ne peuvent pas contredire ce qui tourne."
       />
-      <Schema titre="Comment l'IA fait tourner Radar" source={data.schema_execution} />
+      <Schema titre="Comment l'IA fait tourner Dara" source={data.schema_execution} />
 
       <section className="carte" style={{ padding: 24, marginBottom: 24 }} aria-label="Coût de l'IA">
         <h2 style={{ marginTop: 0 }}>Ce que l'IA a coûté, mesuré appel par appel</h2>
@@ -88,7 +88,7 @@ export default function Architecture() {
         )}
       </section>
 
-      <Schema titre="Comment l'IA a construit Radar" source={data.schema_construction} />
+      <Schema titre="Comment l'IA a construit Dara" source={data.schema_construction} />
 
       <section className="carte" style={{ padding: 24, marginBottom: 48 }} aria-label="Registre de construction">
         <h2 style={{ marginTop: 0 }}>Registre de construction : une ligne par sous-agent</h2>

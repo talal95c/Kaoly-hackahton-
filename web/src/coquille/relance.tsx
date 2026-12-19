@@ -1,4 +1,4 @@
-/** « Relancer Radar » : POST /api/executions puis le flux SSE en direct, accessible partout. */
+/** « Relancer Dara » : POST /api/executions puis le flux SSE en direct, accessible partout. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, messageErreur } from "../api/client";
@@ -99,7 +99,7 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
               <Icone nom="radar" taille={22} />
             </span>
             <div>
-              <h2>Relancer Radar</h2>
+              <h2>Relancer Dara</h2>
               <p className="petit discret">
                 {etat === "demarrage" && "Démarrage de l'exécution…"}
                 {etat === "en_cours" && (dejaEnCours ? "Une exécution était déjà en cours : vous la suivez en direct." : "Lecture des fichiers bruts en direct…")}
@@ -116,14 +116,14 @@ export function FournisseurRelance({ children }: { children: ReactNode }) {
               Fermer
             </Bouton>
             <Bouton variante="principal" icone="relancer" chargement={actif} onClick={() => void lancer()}>
-              {etat === "fini" || etat === "erreur" ? "Relancer encore" : "Relancer Radar"}
+              {etat === "fini" || etat === "erreur" ? "Relancer encore" : "Relancer Dara"}
             </Bouton>
           </>
         }
       >
         {etat === "repos" ? (
           <p className="etat__texte">
-            Radar relit chaque fichier de Brévane, rapproche les bons, les factures, les contrats et le parc, puis recalcule chaque action et son montant. Les étapes défilent ici en direct.
+            Dara relit chaque fichier de Brévane, rapproche les bons, les factures, les contrats et le parc, puis recalcule chaque action et son montant. Les étapes défilent ici en direct.
           </p>
         ) : (
           <ol className="flux">

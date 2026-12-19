@@ -146,7 +146,7 @@ function File() {
   const meta = useMeta();
   const modules = useModules();
   useEffect(() => { saisir(q); }, [q]);
-  useEffect(() => { document.title = "Activité · Radar"; }, []);
+  useEffect(() => { document.title = "Activité · Dara"; }, []);
   function changer(champs: Record<string, string>) {
     const suite = new URLSearchParams(params);
     if (!params.size && adv) { suite.set("site", site); suite.set("module", module); }
@@ -182,7 +182,7 @@ function File() {
     <main>
       <header>
         <div>
-          <Link className="retour-radar" to="/radar">← Mon espace Radar</Link>
+          <Link className="retour-radar" to="/radar">← Mon espace Dara</Link>
           <h1>{historique ? "Suivi des dossiers" : direction ? "Détail des indicateurs" : adv ? "Bureau des ventes" : "Activité commerciale"}</h1>
           <p>{meta.data && formatDate(meta.data.date_reference)}</p>
         </div>

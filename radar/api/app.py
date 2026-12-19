@@ -33,7 +33,7 @@ async def _vie(app: FastAPI):
 from fastapi.exceptions import RequestValidationError  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-app = FastAPI(title="Radar", version="1.0", description="Chaque euro que Brévane a gagné sans l'encaisser.", lifespan=_vie)
+app = FastAPI(title="Dara", version="1.0", description="Chaque euro que Brévane a gagné sans l'encaisser.", lifespan=_vie)
 
 
 @app.exception_handler(RequestValidationError)

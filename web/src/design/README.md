@@ -1,10 +1,10 @@
-# Système de design Radar
+# Système de design Dara
 
 Import : `import { Bouton, Carte, … } from "../../design";` — styles globaux dans `design/styles.css` (déjà chargé par `main.tsx`).
 Un écran = `src/ecrans/<nom>/index.tsx` qui exporte `ecran = { chemin, titre, ordre, navigation: 'bureau' | 'terrain' | null, icone? }` et un composant par défaut ; CSS propre à l'écran dans `src/ecrans/<nom>/styles.css`. Enveloppe le contenu dans `<div className="page">` (bureau).
 
 ## Tokens (variables CSS, `styles.css`)
-- Couleurs : `--fond --surface --surface-2 --surface-3 --ligne --ligne-forte --encre --encre-2 --encre-3` ; accent froid `--accent --accent-fort --accent-pale --accent-ligne` ; tons `--alerte(-pale) --attention(-pale) --succes(-pale) --info(-pale)` ; `--balayage` (ambre) réservé à « Radar tourne ».
+- Couleurs : `--fond --surface --surface-2 --surface-3 --ligne --ligne-forte --encre --encre-2 --encre-3` ; accent froid `--accent --accent-fort --accent-pale --accent-ligne` ; tons `--alerte(-pale) --attention(-pale) --succes(-pale) --info(-pale)` ; `--balayage` (ambre) réservé à « Dara tourne ».
 - Texte : `--police --police-mono`, tailles `--t-xs --t-s --t-m --t-l --t-xl --t-xxl --t-geant`. Classes `.num` (chiffres tabulaires), `.mono`, `.discret`, `.petit`, `.visuellement-cache`, `.pile`, `.rang`, `.pousse`.
 - Espaces `--e-1`…`--e-7` (4 → 48 px), `--rayon --rayon-l`, `--ombre --ombre-haute`, `--duree`, `--largeur-max`.
 
@@ -24,7 +24,7 @@ Un écran = `src/ecrans/<nom>/index.tsx` qui exporte `ecran = { chemin, titre, o
 
 ## API (`src/api`)
 `api.*` (client.ts, chemins relatifs `/api/...`, erreurs en français) ; hooks `useMeta useModules useActions useAction useBoiteEnvoi useArchitecture useDecision useModifierDocument`, terrain `useTechniciens useFil usePieces usePhotosTest useGeste useLirePlaque useConfirmerPlaque useDictee` ; types dans `modeles.ts` (alias de `types.ts`, régénéré par `pnpm gen:api`).
-`useRelance()` (coquille/relance.tsx) : `lancer()` ouvre le flux en direct de « Relancer Radar ».
+`useRelance()` (coquille/relance.tsx) : `lancer()` ouvre le flux en direct de « Relancer Dara ».
 
 ## Écrans présents
 - `terrain/` (`/terrain`, mise en page mobile) : version technicien.

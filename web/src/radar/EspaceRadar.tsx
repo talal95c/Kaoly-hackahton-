@@ -92,7 +92,7 @@ export function Insights({ espace, discuter }: { espace: Espace; discuter: (s: S
         <p>{sujet.conseil}</p>
         <small>Ensemble de la catégorie · {sujet.total} dossiers · {formatMontant(sujet.montant)} {dossier.unite_montant}</small>
         <div className="liens-priorite">
-          <Button onClick={()=>{ouvrir(""); montrer(""); discuter(sujet);}}>Demander à Radar <Icone nom="fleche" taille={15}/></Button>
+          <Button onClick={()=>{ouvrir(""); montrer(""); discuter(sujet);}}>Demander à Dara <Icone nom="fleche" taille={15}/></Button>
           {adv ? <Relecture key={dossier.id} id={dossier.id} confirmer={texte=>{
             confirmer(texte); ouvrir(""); montrer("");
           }}/> : <Link to={cheminDocument(dossier.id)}>Voir le document</Link>}
@@ -183,16 +183,16 @@ export function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Pe
     saisir("");
   }
   const soumettre = (event:FormEvent<HTMLFormElement>) => {event.preventDefault(); envoyer(question);};
-  return <section className="radar-espace__chat" aria-label="Conversation avec Radar">
+  return <section className="radar-espace__chat" aria-label="Conversation avec Dara">
     {(dossier || fil.length>0 || demande.isPending) && <div className="discussion">
-      <div className="entete-discussion"><strong>{dossier?.client_nom ?? "Conversation Radar"}</strong>
+      <div className="entete-discussion"><strong>{dossier?.client_nom ?? "Conversation Dara"}</strong>
         <Button variant="ghost" aria-label="Nouvelle conversation" onClick={fermer}><Icone nom="fermer" taille={16}/></Button>
       </div>
       <div className="fil-radar" ref={conversation} aria-live="polite">
         {dossier && <p>{dossier.titre} · {formatMontant(dossier.montant)} {dossier.unite_montant}<br/>{dossier.resume} <Link to={cheminDocument(dossier.id)}>Document</Link></p>}
         {fil.map(({question:q,reponse:r},i)=><article key={i}>
           <p className="question-radar">{q}</p>
-          <small>{r.ia ? "Radar · IA" : "Données internes · IA indisponible"} · {r.site==="lyon"?"Lyon":r.site==="paris"?"Paris":"Paris et Lyon"}</small>
+          <small>{r.ia ? "Dara · IA" : "Données internes · IA indisponible"} · {r.site==="lyon"?"Lyon":r.site==="paris"?"Paris":"Paris et Lyon"}</small>
           {r.brouillon ? <Brouillon reponse={r} equipe={equipe}/> : <p>{r.texte}</p>}
           <div className="sources-radar">{r.dossiers.map((d,i)=><Link key={d.id} to={cheminDocument(d.id)}>{i+1}. {d.client_nom}</Link>)}</div>
         </article>)}
@@ -202,12 +202,12 @@ export function ChatRadar({ sujet, equipe, fermer }: { sujet?: Sujet; equipe: Pe
     {demande.isError && <p role="alert">{demande.error.message}</p>}
     <VoiceBeam stream={mic.stream} borderRadius={24} style={{width:"100%"}}>
       <form className="radar-espace__composer" onSubmit={soumettre}>
-        <Textarea ref={champ} rows={2} resizable={false} aria-label="Demander à Radar" value={question} maxLength={600}
+        <Textarea ref={champ} rows={2} resizable={false} aria-label="Demander à Dara" value={question} maxLength={600}
           placeholder={dossier ? "Que voulez-vous savoir sur ce dossier ?" : "Posez une question sur vos dossiers…"}
           onChange={e=>saisir(e.target.value)}
           onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();envoyer(question);}}}/>
         <div className="commandes-radar">
-          <span><Icone nom="radar" taille={20}/> Radar</span>
+          <span><Icone nom="radar" taille={20}/> Dara</span>
           <Button variant="ghost" type="button" aria-label={micLabel} title={micLabel} aria-pressed={listening} disabled={waiting} onClick={toggleMic}>
             <Icone nom={listening?"stop":"micro"} taille={18}/>
           </Button>
@@ -235,11 +235,11 @@ export function Bureau() {
   const espace = useQuery({queryKey:["espace",profil.id],queryFn:()=>requete<Espace>("/espace?profil="+profil.id)});
   const [discussion, changer] = useState<{sujet?:Sujet; cle:number}>({cle:0});
   const [recents] = useState(lireDocumentsRecents);
-  useEffect(()=>{document.title="Mon espace · Radar"; window.scrollTo(0,0);},[]);
+  useEffect(()=>{document.title="Mon espace · Dara"; window.scrollTo(0,0);},[]);
   const data = espace.data;
   return <div className="radar-espace" data-theme="dark" lang="fr">
     <header className="barre-radar">
-      <nav className="radar-espace__nav" aria-label="Radar">
+      <nav className="radar-espace__nav" aria-label="Dara">
         <a href="/landing.html" aria-label="Accueil"><Icone nom="accueil" taille={16}/></a>
         <Link to={fileProfil}><Icone nom="file" taille={16}/> {direction ? "Détail des indicateurs" : "Activité"}</Link>
       </nav>

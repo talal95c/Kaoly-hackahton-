@@ -1,4 +1,4 @@
-/* Radar — système de design. Tokens d'abord, puis base, puis composants. */
+/* Dara — système de design. Tokens d'abord, puis base, puis composants. */
 :root {
   /* Couleurs : papier neutre, encre, un bleu-vert froid (le métier), ambre réservé au balayage du radar. */
   --fond: #f5f5f2;

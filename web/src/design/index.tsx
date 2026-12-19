@@ -1,4 +1,4 @@
-/** Composants de base de Radar. Voir README.md. */
+/** Composants de base de Dara. Voir README.md. */
 import {
   createContext,
   useCallback,

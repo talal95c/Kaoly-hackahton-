@@ -55,7 +55,7 @@ function Famille({ titre, sous, modules, vert, role }: { titre: string; sous: st
       ) : actions.isError ? (
         <EtatErreur erreur={actions.error} onReessayer={() => void actions.refetch()} />
       ) : actions.data.elements.length === 0 ? (
-        <EtatVide titre="Rien à faire ici" texte="Radar n’a rien trouvé de nouveau dans ces dossiers." />
+        <EtatVide titre="Rien à faire ici" texte="Dara n’a rien trouvé de nouveau dans ces dossiers." />
       ) : (
         <>
           <ol className="au-liste">
@@ -94,8 +94,8 @@ export default function Aujourdhui() {
           <h1 className="au-titre">Aujourd’hui</h1>
           <p className="au-sous">
             {meta.data
-              ? `Radar a lu toute l’entreprise (${formatNombre(meta.data.clients)} clients, ${formatNombre(meta.data.machines)} machines, Paris et Lyon). Voici la journée de ${role.nom === "Direction" ? "la direction" : role.nom}.`
-              : "Radar prépare la journée de chacun."}
+              ? `Dara a lu toute l’entreprise (${formatNombre(meta.data.clients)} clients, ${formatNombre(meta.data.machines)} machines, Paris et Lyon). Voici la journée de ${role.nom === "Direction" ? "la direction" : role.nom}.`
+              : "Dara prépare la journée de chacun."}
           </p>
         </div>
         <Segmented aria-label="Rôle" value={role.id} onValueChange={choisir} options={ROLES.map((r) => ({ value: r.id, label: r.nom }))} />
@@ -106,11 +106,11 @@ export default function Aujourdhui() {
       ) : modules.isPending ? (
         <SqueletteLignes lignes={5} hauteur={64} />
       ) : rattraper.length === 0 && remarque.length === 0 ? (
-        <EtatVide titre="Rien pour ce rôle aujourd’hui" texte="Ses modules ne sont pas encore calculés par Radar." />
+        <EtatVide titre="Rien pour ce rôle aujourd’hui" texte="Ses modules ne sont pas encore calculés par Dara." />
       ) : (
         <div className="au-familles">
           {rattraper.length ? <Famille titre="À rattraper" sous="Ce qui devait déjà être fait." modules={rattraper} role={role} /> : null}
-          {remarque.length ? <Famille titre="Radar a remarqué" sous="Ce que personne n’avait vu." modules={remarque} role={role} vert /> : null}
+          {remarque.length ? <Famille titre="Dara a remarqué" sous="Ce que personne n’avait vu." modules={remarque} role={role} vert /> : null}
         </div>
       )}
     </div>

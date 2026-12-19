@@ -25,12 +25,12 @@ import "./coquille.css";
 
 function Marque({ sousTitre }: { sousTitre: string }) {
   return (
-    <Link to="/radar" className="marque" aria-label="Radar, accueil">
+    <Link to="/radar" className="marque" aria-label="Dara, accueil">
       <span className="marque__logo" aria-hidden>
         <Icone nom="radar" taille={20} />
       </span>
       <span className="marque__textes">
-        <span className="marque__nom">Radar</span>
+        <span className="marque__nom">Dara</span>
         <span className="marque__sous-titre">{sousTitre}</span>
       </span>
     </Link>
@@ -95,7 +95,7 @@ export function MiseEnPageBureau({ children }: { children: ReactNode }) {
               </span>
             ) : null}
             <Bouton variante="principal" icone="relancer" chargement={actif} onClick={actif ? relance.ouvrir : relance.lancer} className="coquille__relancer">
-              <span className="coquille__relancer-texte">{actif ? "Radar tourne…" : "Relancer Radar"}</span>
+              <span className="coquille__relancer-texte">{actif ? "Dara tourne…" : "Relancer Dara"}</span>
             </Bouton>
             <Link to="/radar" className="bouton bouton--discret">Mon espace</Link>
           </div>

@@ -107,7 +107,7 @@ def conversation(req: Request, corps: Question):
     premier = dossiers[0]
     client = ia.client()
     if client and appels_du_jour(journal) < config.PLAFOND_IA_QUOTIDIEN:
-        consigne = """Tu es Radar. Réponds en français en 90 mots maximum dans le champ corps du JSON.
+        consigne = """Tu es Dara, l’assistant de Brévane. Réponds en français en 90 mots maximum dans le champ corps du JSON.
         Le champ objet contient 'brouillon' si une communication est demandée, 'analyse' sinon.
         Dans un brouillon écris seulement le message interne prêt à relire. Aucun envoi ni changement de statut
         n'est possible. Ne prétends jamais avoir agi. Utilise uniquement les faits des dossiers fournis.

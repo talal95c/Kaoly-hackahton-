@@ -74,7 +74,7 @@ def schema_execution() -> str:
         l.append('    fil["Fil du jour<br/>signaux R404A, garantie, contrôle,<br/>pièces à emporter"]')
         l.append(f'    plaque["Photo de la plaque<br/>{vision} (vision)"]')
         l.append(f'    dictee["Dictée du compte rendu<br/>{transcription} (transcription + extraction)"]')
-        l.append(f'    voix["Radar parle<br/>{synthese}"]')
+        l.append(f'    voix["Dara parle<br/>{synthese}"]')
         l.append("  end")
         l.append("  socle --> fil")
         l.append("  fil --> voix")
@@ -129,8 +129,8 @@ def schema_construction() -> str:
 
 def bloc_readme() -> str:
     return (
-        f"{DEBUT}\n\n### Comment l'IA fait tourner Radar\n\n```mermaid\n{schema_execution()}\n```\n\n"
-        f"### Comment l'IA a construit Radar\n\n```mermaid\n{schema_construction()}\n```\n\n{FIN}"
+        f"{DEBUT}\n\n### Comment l'IA fait tourner Dara\n\n```mermaid\n{schema_execution()}\n```\n\n"
+        f"### Comment l'IA a construit Dara\n\n```mermaid\n{schema_construction()}\n```\n\n{FIN}"
     )
 
 

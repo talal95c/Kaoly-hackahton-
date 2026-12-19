@@ -236,7 +236,7 @@ export default function File() {
               action={<Bouton onClick={effacer}>Effacer les filtres</Bouton>}
             />
           ) : (
-            <EtatVide titre="La file est vide" texte="Radar n'a rien trouvé à valider pour le moment. Relancez Radar pour relire les fichiers." />
+            <EtatVide titre="La file est vide" texte="Dara n'a rien trouvé à valider pour le moment. Relancez Dara pour relire les fichiers." />
           )
         ) : (
           <ul className="file-lignes">

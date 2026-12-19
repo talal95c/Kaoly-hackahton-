@@ -491,7 +491,7 @@ export default function File() {
                 action={<Bouton onClick={() => setParams(new URLSearchParams())}>Effacer les filtres</Bouton>}
               />
             ) : modulesRole && modulesRole.length === 0 ? (
-              <EtatVide titre="Les modules de ce rôle ne sont pas encore branchés" texte="Ses actions apparaîtront ici dès que Radar les calcule." action={<Link to="/file?role=direction" className="bouton">Voir toutes les actions</Link>} />
+              <EtatVide titre="Les modules de ce rôle ne sont pas encore branchés" texte="Ses actions apparaîtront ici dès que Dara les calcule." action={<Link to="/file?role=direction" className="bouton">Voir toutes les actions</Link>} />
             ) : (
               <EtatVide titre="Tout est traité" texte="Il ne reste aucune action à valider." />
             )

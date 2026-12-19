@@ -170,14 +170,14 @@ const EVENEMENTS: Record<string, string> = {
   encaissee: "Encaissée",
   retablie: "Remise à valider",
   geste_terrain: "Geste d'un technicien",
-  execution: "Exécution de Radar",
+  execution: "Exécution de Dara",
   rejet_controleur: "Rejetée par le contrôleur",
 };
 export const libelleEvenement = (v: string | null | undefined) => choisir(EVENEMENTS, v);
 
 export function libelleActeur(v: string | null | undefined): string {
   if (!v) return "";
-  if (v === "radar") return "Radar";
+  if (v === "radar") return "Dara";
   if (v === "bureau") return "Bureau";
   if (v.startsWith("technicien:")) return `Technicien ${v.slice("technicien:".length)}`;
   if (v.startsWith("ia:")) return `IA (${v.slice(3)})`;

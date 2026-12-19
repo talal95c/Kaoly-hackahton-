@@ -1,6 +1,6 @@
-# Radar — Brévane 2.0
+# Dara — Brévane 2.0
 
-> **En une phrase :** Radar lit les 20 exports bruts de Brévane, repère chaque euro déjà gagné mais pas encaissé (ou à gagner tout de suite), et prépare l'action qui va avec — facture, relance, avoir, devis de remplacement R404A — avec ses preuves ligne par ligne, rédigée par l'IA, vérifiée par du code, validée en un clic. Sur le terrain, le technicien le nourrit à la voix et en photo depuis son téléphone.
+> **En une phrase :** Dara lit les 20 exports bruts de Brévane, repère chaque euro déjà gagné mais pas encaissé (ou à gagner tout de suite), et prépare l'action qui va avec — facture, relance, avoir, devis de remplacement R404A — avec ses preuves ligne par ligne, rédigée par l'IA, vérifiée par du code, validée en un clic. Sur le terrain, le technicien le nourrit à la voix et en photo depuis son téléphone.
 
 | Champ | Détail |
 |---|---|
@@ -17,7 +17,7 @@
 ## 1. Le problème, et pour qui
 
 - **Pour qui :** l'équipe de Marion, PDG de Brévane sous procédure de sauvegarde (DAF, chargée de recouvrement, ADV, gestionnaire des contrats, QHSE) — et les 62 techniciens en camion. Le tribunal attend environ 1 M€ de résultat en plus par an, du cash au premier semestre, sans embaucher ni licencier.
-- **Ce que disent les données, contre ce que disent les entretiens** (recalculé par Radar sur les fichiers bruts, au 1er décembre 2026) :
+- **Ce que disent les données, contre ce que disent les entretiens** (recalculé par Dara sur les fichiers bruts, au 1er décembre 2026) :
   - « On facture tout ce qu'on fait » (PDG) — à Lyon, 1 047 interventions facturables n'ont jamais été facturées en 24 mois ; 295 sont encore facturables avant la règle des six semaines, pour 66,8 k€. Le bon `LY26-5799` du Bistrot Basilic : un compresseur posé, noté seulement dans le texte libre du bon papier, jamais facturé (1 105,48 € HT).
   - « Le DSO tourne autour de 50 jours » (DAF) — il est de 72 jours ; 978 factures en retard n'ont jamais été relancées (804 k€ TTC), dont 31 facturaient à tort un client sous contrat (un avoir, pas une relance).
   - Rien n'est dit sur le R404A — 8 781 machines au R404A, que le règlement (UE) 2024/573 (art. 13) ne permet plus d'entretenir qu'au fluide recyclé, et plus du tout après 2029 ; 1 964 tombent en panne au moins 3 fois en 2 ans.
@@ -31,7 +31,7 @@
 2. **Les modules**, un dossier chacun, découverts automatiquement : M1 devis, M2 R404A, M3 tout facturer, M5 contrats, M7 recouvrement (M4 étanchéité et M6 garanties coupés faute de temps : leurs signaux restent sur les cartes du technicien). Chacun produit des **actions chiffrées** : montant calculé par des règles en code (grille 2026, conditions des contrats, catalogue), détail du calcul, **preuves relues en direct** dans le socle.
 3. **La rédaction contrôlée** : le modèle écrit le document avec des variables (`{{montant_ht}}`) que le code remplace — il ne tape jamais un chiffre — puis un **contrôleur déterministe** rejette tout nombre, date ou identifiant absent des faits calculés. Deux rejets : gabarit de secours, affiché comme tel.
 4. **Le journal en ajout seul** (la base refuse UPDATE et DELETE) : la file, les totaux et la boîte d'envoi de démonstration en sont des projections. Rien n'est envoyé à personne.
-5. **La version technicien** (`/terrain`, sur téléphone) : le fil du jour avec ce que Radar sait de chaque client et machine ; **photo de la plaque** lue par Gemini (fluide, charge, année) et confirmée d'un geste ; **dictée du compte rendu** → pièces posées validées contre le catalogue → brouillon de facture dans la file du bureau ; **Radar parle** (l'essentiel de la carte, à voix haute) ; « **C'est fait, lance le devis** ».
+5. **La version technicien** (`/terrain`, sur téléphone) : le fil du jour avec ce que Dara sait de chaque client et machine ; **photo de la plaque** lue par Gemini (fluide, charge, année) et confirmée d'un geste ; **dictée du compte rendu** → pièces posées validées contre le catalogue → brouillon de facture dans la file du bureau ; **Dara parle** (l'essentiel de la carte, à voix haute) ; « **C'est fait, lance le devis** ».
 
 ---
 
@@ -40,7 +40,7 @@
 Ouvrir **[l'application](https://radar-production-6553515a.up.railway.app)** :
 
 1. **Bureau** → « Aujourd'hui » (choisir un rôle : ADV, Recouvrement, Direction) → chercher `LY26-5799` → la fiche montre le calcul (86 € de main-d'œuvre + compresseur `COMP-GLA-100` au prix catalogue), les preuves (la ligne 12 888 de `interventions_lyon.csv`, la pièce lue dans le texte libre, l'absence de facture **recomptée à l'instant**), les initiales LMA résolues par le métier. « Régénérer » fait rédiger la facture en direct (~1,5 s), le contrôleur affiche les valeurs vérifiées.
-2. **« Relancer Radar »** (en-tête) : toute la chaîne est rejouée sur les fichiers bruts devant vous — fichiers lus, lignes, rapprochements, actions, euros — en ~5 s.
+2. **« Relancer Dara »** (en-tête) : toute la chaîne est rejouée sur les fichiers bruts devant vous — fichiers lus, lignes, rapprochements, actions, euros — en ~5 s.
 3. **Téléphone** → [`/terrain`](https://radar-production-6553515a.up.railway.app/terrain) : choisir Maxime Bourgeois, le 3 décembre → la carte de l'Hôtel Le Opale (chambre froide `EQ-207240`, R404A, 17 ans, 6 pannes) ; dicter « j'ai changé le compresseur Glacéo 100 » → confirmer → la facture et le devis apparaissent **en tête de « Aujourd'hui » pour l'ADV**, marquée « depuis le terrain ».
 
 ---
@@ -48,7 +48,7 @@ Ouvrir **[l'application](https://radar-production-6553515a.up.railway.app)** :
 ## 4. Valeur pour Brévane, et au-delà
 
 - **Tout de suite :** 66,8 k€ d'interventions encore facturables (le premier lundi) et 804 k€ TTC d'impayés jamais relancés ; un DSO ramené de 72 à 55 jours libère environ 0,8 M€ de trésorerie une fois. Sur un an : 0,7 à 0,95 M€ de marge mesurée avec M1, M3 et M6 (détail : [`docs/RADAR.md`](docs/RADAR.md), section 5). Mêmes équipes, mieux outillées : ni embauche, ni licenciement.
-- **L'offre :** 1 500 € par mois, sans frais d'installation, résiliable — une charge, pas un investissement (pas besoin de l'accord de l'administratrice au-delà de 10 k€). Option sans risque : 3 % de ce que Radar fait encaisser ou signer. L'IA coûte moins d'un millième d'euro par document rédigé (coût mesuré par appel, page Architecture).
+- **L'offre :** 1 500 € par mois, sans frais d'installation, résiliable — une charge, pas un investissement (pas besoin de l'accord de l'administratrice au-delà de 10 k€). Option sans risque : 3 % de ce que Dara fait encaisser ou signer. L'IA coûte moins d'un millième d'euro par document rédigé (coût mesuré par appel, page Architecture).
 - **Au-delà :** toutes les PME de maintenance ont les mêmes fuites, et tout le froid européen la même échéance R404A. Un connecteur par logiciel, une grille tarifaire par entreprise, un module = un dossier.
 
 ---
@@ -59,7 +59,7 @@ Le schéma ci-dessous est **produit par le code** : le registre des modules, la 
 
 <!-- schema:debut (généré par radar/registre/schema.py, ne pas modifier à la main) -->
 
-### Comment l'IA fait tourner Radar
+### Comment l'IA fait tourner Dara
 
 ```mermaid
 flowchart LR
@@ -101,7 +101,7 @@ flowchart LR
     fil["Fil du jour<br/>signaux R404A, garantie, contrôle,<br/>pièces à emporter"]
     plaque["Photo de la plaque<br/>gemini-3.5-flash-lite (vision)"]
     dictee["Dictée du compte rendu<br/>gemini-3.5-flash-lite (transcription + extraction)"]
-    voix["Radar parle<br/>Gradium (voix française)"]
+    voix["Dara parle<br/>Gradium (voix française)"]
   end
   socle --> fil
   fil --> voix
@@ -111,7 +111,7 @@ flowchart LR
   catalogue -->|geste : action M3, M1/M2| journal
 ```
 
-### Comment l'IA a construit Radar
+### Comment l'IA a construit Dara
 
 ```mermaid
 flowchart TB
@@ -168,7 +168,7 @@ Scripts de démo et questions du jury : [`docs/demo/`](docs/demo/).
 
 | Élément | Mode |
 |---|---|
-| Socle, règles, détecteurs, actions | Calculés à la fabrication de l'image ; rejoués en direct par « Relancer Radar » |
+| Socle, règles, détecteurs, actions | Calculés à la fabrication de l'image ; rejoués en direct par « Relancer Dara » |
 | Preuves d'une action | Relues en direct dans le socle à chaque ouverture |
 | Documents du haut de la file | Rédigés à l'avance par le vrai modèle (`radar/redaction/brouillons.jsonl`), affichés comme tels ; « Régénérer » est en direct |
 | Autres documents | Gabarit du module rempli par le code, affiché comme gabarit, jusqu'à « Régénérer » |

@@ -157,7 +157,7 @@ def rediger(
             ecarts = verdict.ecarts
     elif forcer:
         raise routeur.QuotaAtteint(
-            "Plafond quotidien d'appels au modèle atteint : Radar sert les gabarits jusqu'à demain."
+            "Plafond quotidien d'appels au modèle atteint : Dara sert les gabarits jusqu'à demain."
             if plafond_atteint
             else "Aucun modèle n'est configuré sur ce serveur."
         )

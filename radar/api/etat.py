@@ -92,7 +92,7 @@ class Etat:
         try:
             ex = executer(
                 nouveau,
-                declencheur="bouton « Relancer Radar »",
+                declencheur="bouton « Relancer Dara »",
                 tracer=lambda d: flux["traces"].append({"execution_id": ident, "type": "etape", **d}),
             )
             con = duckdb.connect(str(nouveau), read_only=True)

@@ -1,4 +1,4 @@
-/** Appels typés à l'API Radar, toujours en chemins relatifs /api/... (même origine en production). */
+/** Appels typés à l'API Dara, toujours en chemins relatifs /api/... (même origine en production). */
 import type {
   ActionDetail,
   Architecture,
@@ -38,8 +38,8 @@ function messageParStatut(statut: number): string {
   if (statut === 409) return "Cette opération n'est pas possible dans l'état actuel de l'action.";
   if (statut === 422) return "La demande a été refusée : une valeur saisie n'est pas valable.";
   if (statut === 429) return "Le plafond d'appels au modèle est atteint pour aujourd'hui.";
-  if (statut === 502 || statut === 503 || statut === 504) return "Le serveur de Radar ne répond pas pour le moment.";
-  if (statut >= 500) return "Le serveur de Radar a rencontré un problème.";
+  if (statut === 502 || statut === 503 || statut === 504) return "Le serveur de Dara ne répond pas pour le moment.";
+  if (statut >= 500) return "Le serveur de Dara a rencontré un problème.";
   return "La demande n'a pas abouti.";
 }
 
@@ -63,7 +63,7 @@ export async function requete<T>(chemin: string, init?: RequestInit): Promise<T>
       headers: { Accept: "application/json", ...(typeof init?.body === "string" ? { "Content-Type": "application/json" } : {}), ...init?.headers },
     });
   } catch {
-    throw new ErreurApi(0, "Impossible de joindre le serveur de Radar. Vérifiez la connexion puis réessayez.");
+    throw new ErreurApi(0, "Impossible de joindre le serveur de Dara. Vérifiez la connexion puis réessayez.");
   }
   const type = reponse.headers.get("content-type") ?? "";
   if (!reponse.ok) {
@@ -78,7 +78,7 @@ export async function requete<T>(chemin: string, init?: RequestInit): Promise<T>
     throw new ErreurApi(reponse.status, detail ?? messageParStatut(reponse.status));
   }
   if (!type.includes("json")) {
-    throw new ErreurApi(reponse.status, "Le serveur de Radar n'est pas joignable à cette adresse (réponse inattendue).");
+    throw new ErreurApi(reponse.status, "Le serveur de Dara n'est pas joignable à cette adresse (réponse inattendue).");
   }
   return (await reponse.json()) as T;
 }
@@ -142,7 +142,7 @@ export const api = {
     try {
       reponse = await fetch(`/api/terrain/voix${chaineRequete({ planif_id: planifId, technicien_id: technicienId })}`);
     } catch {
-      throw new ErreurApi(0, "Impossible de joindre le serveur de Radar. Vérifiez la connexion puis réessayez.");
+      throw new ErreurApi(0, "Impossible de joindre le serveur de Dara. Vérifiez la connexion puis réessayez.");
     }
     const type = reponse.headers.get("content-type") ?? "";
     if (!reponse.ok) {

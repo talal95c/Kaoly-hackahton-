@@ -30,7 +30,7 @@ const client = new QueryClient({
 function TitreOnglet({ ecran }: { ecran: DefinitionEcran }) {
   const { pathname } = useLocation();
   useEffect(() => {
-    document.title = ecran.chemin === "/" ? "Radar — Brévane Froid & Cuisine" : `${ecran.titre} · Radar`;
+    document.title = ecran.chemin === "/" ? "Dara — Brévane Froid & Cuisine" : `${ecran.titre} · Dara`;
     window.scrollTo(0, 0);
   }, [ecran, pathname]);
   return null;

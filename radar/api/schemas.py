@@ -24,7 +24,7 @@ from radar.contrats import (
 
 
 class Meta(BaseModel):
-    produit: str = "Radar"
+    produit: str = "Dara"
     date_reference: date
     socle_construit_le: datetime | None
     clients: int
@@ -169,8 +169,8 @@ class LigneConstruction(BaseModel):
 
 
 class Architecture(BaseModel):
-    schema_execution: str = Field(description="Diagramme Mermaid généré par le registre : comment l'IA fait tourner Radar")
-    schema_construction: str = Field(description="Diagramme Mermaid : comment l'IA a construit Radar")
+    schema_execution: str = Field(description="Diagramme Mermaid généré par le registre : comment l'IA fait tourner Dara")
+    schema_construction: str = Field(description="Diagramme Mermaid : comment l'IA a construit Dara")
     modules: list[ManifesteModule]
     executions: list[Execution]
     usage_ia: UsageIA
