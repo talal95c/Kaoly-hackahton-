@@ -1,5 +1,17 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect as useEffetDirect } from "react";
+import { useQueryClient as useClientRequetes } from "@tanstack/react-query";
+
+/** Le bureau se met à jour quand le journal bouge (geste d'un technicien, validation dans un autre onglet) : flux SSE, pas de minuteur. */
+function useBureauEnDirect() {
+  const qc = useClientRequetes();
+  useEffetDirect(() => {
+    const source = new EventSource("/api/demo/flux");
+    source.onmessage = () => qc.invalidateQueries();
+    return () => source.close();
+  }, [qc]);
+}
 import { useMeta } from "../api/hooks";
 import { Bouton, Icone } from "../design";
 import { Segmented } from "@/components/fabricui/tabs";
@@ -12,7 +24,7 @@ import "./coquille.css";
 
 function Marque({ sousTitre }: { sousTitre: string }) {
   return (
-    <Link to="/" className="marque" aria-label="Radar, accueil">
+    <Link to="/aujourdhui" className="marque" aria-label="Radar, aujourd'hui">
       <span className="marque__logo" aria-hidden>
         <Icone nom="radar" taille={20} />
       </span>
@@ -51,6 +63,7 @@ function RechercheGlobale() {
 }
 
 export function MiseEnPageBureau({ children }: { children: ReactNode }) {
+  useBureauEnDirect();
   const meta = useMeta();
   const relance = useRelance();
   const navigate = useNavigate();

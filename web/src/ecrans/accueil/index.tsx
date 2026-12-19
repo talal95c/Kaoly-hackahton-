@@ -8,7 +8,7 @@ import { EtatErreur, EtatVide, Montant, SqueletteLignes } from "../../design";
 import { formatDate, formatNombre, libelleSite } from "../../format";
 import { A_RATTRAPER, RADAR_A_REMARQUE, ROLES, lireRole, memoriserRole, modulesDuRole, trouverRole, type IdRole, type Role } from "./roles";
 
-export const ecran: DefinitionEcran = { chemin: "/", titre: "Aujourd’hui", ordre: 0, navigation: "bureau", icone: "accueil" };
+export const ecran: DefinitionEcran = { chemin: "/aujourdhui", titre: "Aujourd’hui", ordre: 0, navigation: "bureau", icone: "accueil" };
 
 /** « D’où ça vient » : la règle du module et la première preuve relue dans les fichiers. */
 function DOuCaVient({ id }: { id: string }) {
